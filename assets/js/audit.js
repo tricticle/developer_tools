@@ -863,17 +863,33 @@ function finish() {
     validateDomainBeforeSitemap();
 }
 
+function getRegistrableDomain(host) {
+    host = host.toLowerCase().replace(/^www\./i, '');
+    const parts = host.split('.');
+    if (parts.length <= 2) return host;
+    const tld = parts[parts.length - 1];
+    const sld = parts[parts.length - 2];
+    if (tld.length === 2 && sld.length <= 3 && parts.length >= 3) {
+        return parts.slice(-3).join('.');
+    }
+    return parts.slice(-2).join('.');
+}
+
 async function validateDomainBeforeSitemap() {
     const finishArea = document.getElementById('finishArea');
     const sitemapBtn = document.getElementById('sitemapDownloadBtn');
     const domainStatus = document.getElementById('domainValidStatus');
 
-    // Get domain from indexed data
-    let domain = '';
+    // Get registered domain from indexed data
+    let originalHost = '';
+    let whoisDomain = '';
     if (indexedData.length > 0) {
-        try { domain = new URL(indexedData[0].url).hostname.replace(/^www\./i,''); } catch {}
+        try {
+            originalHost = new URL(indexedData[0].url).hostname;
+            whoisDomain = getRegistrableDomain(originalHost);
+        } catch {}
     }
-    if (!domain) {
+    if (!originalHost) {
         // No data at all — hide finish area
         if (finishArea) finishArea.classList.add('hidden');
         return;
@@ -888,7 +904,7 @@ async function validateDomainBeforeSitemap() {
     if (sitemapBtn) sitemapBtn.style.display = 'none';
 
     try {
-        const resp = await fetch('?action=whois&domain=' + encodeURIComponent(domain));
+        const resp = await fetch('?action=whois&domain=' + encodeURIComponent(whoisDomain || originalHost));
         const d = await resp.json();
 
         // Domain is valid if RDAP returned at least a registrar or created date or status
@@ -899,14 +915,14 @@ async function validateDomainBeforeSitemap() {
             if (domainStatus) {
                 const exp = d.days_until_expiry;
                 const expStr = exp != null ? (exp < 0 ? ` · ⚠ EXPIRED` : ` · Expires in ${exp}d`) : '';
-                domainStatus.innerHTML = `<span style="display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#6ee7b7;"><i data-lucide="check-circle" style="width:13px;height:13px;"></i> Domain verified: <strong style="color:#fff;">${escapeHtml(domain)}</strong>${escapeHtml(expStr)}</span>`;
+                domainStatus.innerHTML = `<span style="display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#6ee7b7;"><i data-lucide="check-circle" style="width:13px;height:13px;"></i> Domain verified: <strong style="color:#fff;">${escapeHtml(originalHost)}</strong>${escapeHtml(expStr)}</span>`;
                 refreshIcons();
             }
         } else {
             // Domain doesn't exist or RDAP failed
             if (sitemapBtn) sitemapBtn.style.display = 'none';
             if (domainStatus) {
-                domainStatus.innerHTML = `<span style="display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#fca5a5;"><i data-lucide="alert-circle" style="width:13px;height:13px;"></i> Domain not found in registry — sitemap not available for <strong style="color:#fff;">${escapeHtml(domain)}</strong></span>`;
+                domainStatus.innerHTML = `<span style="display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#fca5a5;"><i data-lucide="alert-circle" style="width:13px;height:13px;"></i> Domain not found in registry — sitemap not available for <strong style="color:#fff;">${escapeHtml(originalHost)}</strong></span>`;
                 refreshIcons();
             }
         }
