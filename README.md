@@ -16,7 +16,6 @@ Connect with `tricticle` on the following platforms:
 
 [![GitHub](https://img.shields.io/badge/GitHub-tricticle-181717?logo=github&logoColor=white&style=flat-square)](https://github.com/tricticle)
 [![X](https://img.shields.io/badge/X-tricticle-000000?logo=x&logoColor=white&style=flat-square)](https://x.com/tricticle)
-[![Twitter](https://img.shields.io/badge/Twitter-tricticle-1DA1F2?logo=twitter&logoColor=white&style=flat-square)](https://twitter.com/tricticle)
 [![Telegram](https://img.shields.io/badge/Telegram-tricticle-0088cc?logo=telegram&logoColor=white&style=flat-square)](https://t.me/tricticle)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-tricticle-0A66C2?logo=linkedin&logoColor=white&style=flat-square)](https://linkedin.com/in/tricticle)
 [![Facebook](https://img.shields.io/badge/Facebook-tricticle-1877F2?logo=facebook&logoColor=white&style=flat-square)](https://facebook.com/tricticle)

@@ -580,15 +580,14 @@ if (!in_array($page, $validPages)) {
       <p class="footer-tagline">Free, instant SEO &amp; developer tools — no login required.</p>
       <p class="footer-meta">Built and maintained by <a href="https://github.com/tricticle" target="_blank" rel="noopener">tricticle</a>.</p>
       <div class="footer-social">
-        <a href="https://github.com/tricticle" target="_blank" rel="noopener" aria-label="GitHub">GitHub</a>
-        <a href="https://x.com/tricticle" target="_blank" rel="noopener" aria-label="X">X</a>
-        <a href="https://twitter.com/tricticle" target="_blank" rel="noopener" aria-label="Twitter">Twitter</a>
-        <!-- <a href="https://discord.com/invite/tricticle" target="_blank" rel="noopener" aria-label="Discord">Discord</a> -->
-        <a href="https://t.me/tricticle" target="_blank" rel="noopener" aria-label="Telegram">Telegram</a>
-        <a href="https://linkedin.com/in/tricticle" target="_blank" rel="noopener" aria-label="LinkedIn">LinkedIn</a>
-        <a href="https://facebook.com/tricticle" target="_blank" rel="noopener" aria-label="Facebook">Facebook</a>
-        <a href="https://reddit.com/user/tricticle" target="_blank" rel="noopener" aria-label="Reddit">Reddit</a>
-        <a href="https://youtube.com/@tricticle" target="_blank" rel="noopener" aria-label="YouTube">YouTube</a>
+        <a href="https://github.com/tricticle" target="_blank" rel="noopener" aria-label="GitHub"><i class="fa-brands fa-github"></i> GitHub</a>
+        <a href="https://x.com/tricticle" target="_blank" rel="noopener" aria-label="X"><i class="fa-brands fa-x-twitter"></i> X</a>
+        <!-- <a href="https://discord.com/invite/tricticle" target="_blank" rel="noopener" aria-label="Discord"><i class="fa-brands fa-discord"></i> Discord</a> -->
+        <a href="https://t.me/tricticle" target="_blank" rel="noopener" aria-label="Telegram"><i class="fa-brands fa-telegram"></i> Telegram</a>
+        <a href="https://linkedin.com/in/tricticle" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fa-brands fa-linkedin"></i> LinkedIn</a>
+        <a href="https://facebook.com/tricticle" target="_blank" rel="noopener" aria-label="Facebook"><i class="fa-brands fa-facebook"></i> Facebook</a>
+        <a href="https://reddit.com/user/tricticle" target="_blank" rel="noopener" aria-label="Reddit"><i class="fa-brands fa-reddit"></i> Reddit</a>
+        <a href="https://youtube.com/@tricticle" target="_blank" rel="noopener" aria-label="YouTube"><i class="fa-brands fa-youtube"></i> YouTube</a>
       </div>
     </div>
     <nav class="footer-nav" aria-label="Footer navigation">
@@ -643,7 +642,8 @@ if (!in_array($page, $validPages)) {
 .footer-meta a{color:var(--accent);text-decoration:none;}
 .footer-meta a:hover{color:var(--accent-2);}
 .footer-social{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
-.footer-social a{font-size:12px;color:var(--ink-3);text-decoration:none;border:1px solid var(--border);border-radius:999px;padding:6px 10px;transition:all .15s;}
+.footer-social a{font-size:12px;color:var(--ink-3);text-decoration:none;border:1px solid var(--border);border-radius:999px;padding:6px 10px;transition:all .15s;display:inline-flex;align-items:center;}
+.footer-social a i{width:14px;height:14px;min-width:14px;margin-right:6px;}
 .footer-social a:hover{color:#fff;background:var(--accent);border-color:var(--accent);}
 .beta-tag{font-size:11px;font-weight:700;color:#fff;background:#f97316;border-radius:999px;padding:2px 8px;margin-left:8px;vertical-align:middle;letter-spacing:.08em;text-transform:uppercase;}
 .footer-bottom{border-top:1px solid var(--border);padding:clamp(12px,2vw,16px) clamp(14px,4vw,24px);text-align:center;font-size:12px;color:var(--muted);}
