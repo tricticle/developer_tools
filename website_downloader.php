@@ -29,6 +29,14 @@ define('DL_TIMEOUT',       90);
 define('PAGE_TIMEOUT',     30);
 define('DEFAULT_OUTPUT',  'downloaded');
 define('UA', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36');
+
+define('UA_LIST', json_encode([
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36',
+    'Mozilla/5.0 (Macintosh; Intel Mac OS X 13_6_5) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.6 Safari/605.1.15',
+    'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+]));
+define('COOKIE_JAR', sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'wd_cookies_' . substr(md5(uniqid('', true)), 0, 12) . '.txt');
 define('DEEP_SCAN', true);
 define('MAX_DEEP_SCAN_SIZE', 5 * 1024 * 1024);
 define('SCAN_CSS_FILES', true);
@@ -115,6 +123,49 @@ function fmt_time(float $s): string {
     if ($s<60)   return round($s,1).'s';
     if ($s<3600) return floor($s/60).'m '.($s%60).'s';
     return floor($s/3600).'h '.floor(($s%3600)/60).'m';
+}
+
+function browser_user_agent(): string {
+    $list = json_decode(UA_LIST, true);
+    if (empty($list) || !is_array($list)) {
+        return UA;
+    }
+    return $list[array_rand($list)];
+}
+
+function browser_headers(string $url, ?string $referer = null, string $secFetchDest = 'document', string $secFetchMode = 'navigate'): array {
+    $host = parse_url($url, PHP_URL_HOST) ?: '';
+    $site = 'none';
+    if ($referer) {
+        $site = parse_url($referer, PHP_URL_HOST) === $host ? 'same-origin' : 'cross-site';
+    }
+
+    $headers = [
+        'Accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8',
+        'Accept-Language: en-US,en;q=0.9',
+        'Accept-Encoding: gzip, deflate, br',
+        'Cache-Control: no-cache',
+        'Pragma: no-cache',
+        'DNT: 1',
+        'Upgrade-Insecure-Requests: 1',
+        'Sec-Fetch-Dest: '.$secFetchDest,
+        'Sec-Fetch-Mode: '.$secFetchMode,
+        'Sec-Fetch-Site: '.$site,
+        'Sec-CH-UA: "Google Chrome";v="124", "Chromium";v="124", "Not=A?Brand";v="99"',
+        'Sec-CH-UA-Mobile: ?0',
+        'Sec-CH-UA-Platform: "Windows"',
+    ];
+
+    if ($referer) {
+        $headers[] = 'Referer: '.$referer;
+    }
+
+    return $headers;
+}
+
+function backoff_delay(int $attempt): int {
+    $attempt = max(0, min($attempt, 6));
+    return min(90, (int)pow(2, $attempt) + random_int(1, 5));
 }
 
 function resolve_url(string $url, string $base): ?string {
@@ -512,17 +563,14 @@ function fetch_page(string $url): array {
         CURLOPT_MAXREDIRS => 10,
         CURLOPT_CONNECTTIMEOUT => CONNECT_TIMEOUT,
         CURLOPT_TIMEOUT => PAGE_TIMEOUT,
-        CURLOPT_USERAGENT => UA,
-        CURLOPT_ENCODING => '',
+        CURLOPT_USERAGENT => browser_user_agent(),
+        CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_2TLS,
+        CURLOPT_ENCODING => 'gzip, deflate, br',
         CURLOPT_SSL_VERIFYPEER => false,
         CURLOPT_SSL_VERIFYHOST => false,
-        CURLOPT_HTTPHEADER => [
-            'Accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8',
-            'Accept-Language: en-US,en;q=0.5',
-            'Cache-Control: no-cache',
-            'Pragma: no-cache',
-        ],
-        CURLOPT_REFERER => $url,
+        CURLOPT_COOKIEFILE => COOKIE_JAR,
+        CURLOPT_COOKIEJAR => COOKIE_JAR,
+        CURLOPT_HTTPHEADER => browser_headers($url, null, 'document', 'navigate'),
         CURLOPT_AUTOREFERER => true,
     ]);
     
@@ -787,22 +835,21 @@ function download_batch(array $batch, string $outDir): array {
         $headers[$url] = '';
         
         $ch = curl_init($url);
+        $referer = parse_url($url, PHP_URL_SCHEME) . '://' . parse_url($url, PHP_URL_HOST) . '/';
         curl_setopt_array($ch, [
             CURLOPT_FILE => $fp,
             CURLOPT_FOLLOWLOCATION => true,
             CURLOPT_MAXREDIRS => 10,
             CURLOPT_CONNECTTIMEOUT => CONNECT_TIMEOUT,
             CURLOPT_TIMEOUT => DL_TIMEOUT,
-            CURLOPT_USERAGENT => UA,
+            CURLOPT_USERAGENT => browser_user_agent(),
+            CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_2TLS,
+            CURLOPT_ENCODING => 'gzip, deflate, br',
             CURLOPT_SSL_VERIFYPEER => false,
             CURLOPT_SSL_VERIFYHOST => false,
-            CURLOPT_ENCODING => '',
-            CURLOPT_HTTPHEADER => [
-                'Accept: */*',
-                'Accept-Language: en-US,en;q=0.5',
-                'Cache-Control: no-cache',
-                'Referer: ' . (parse_url($url, PHP_URL_SCHEME) . '://' . parse_url($url, PHP_URL_HOST) . '/'),
-            ],
+            CURLOPT_COOKIEFILE => COOKIE_JAR,
+            CURLOPT_COOKIEJAR => COOKIE_JAR,
+            CURLOPT_HTTPHEADER => browser_headers($url, $referer, 'empty', 'no-cors'),
             CURLOPT_HEADERFUNCTION => function($ch, $header) use ($url, &$headers) {
                 $headers[$url] .= $header;
                 return strlen($header);
@@ -971,9 +1018,9 @@ function run_downloader(string $pageUrl, string $outDir, int $concurrency): arra
                     }
                     
                 } elseif ($r['code'] === 429) {
-                    $wait = $r['retry_after'] ?? min(60, 5 * (($retryMap[$url] ?? 0) + 1));
+                    $wait = $r['retry_after'] ?? backoff_delay($retryMap[$url] ?? 0);
                     $rateLimited[$url] = $wait;
-                    log_msg("429 Rate-limited → waiting {$wait}s", 'warn');
+                    log_msg("429 Rate-limited → waiting {$wait}s (attempt " . (($retryMap[$url] ?? 0) + 1) . ")", 'warn');
                     
                 } elseif (($retryMap[$url] ?? 0) < MAX_RETRIES) {
                     $retryMap[$url] = ($retryMap[$url] ?? 0) + 1;
