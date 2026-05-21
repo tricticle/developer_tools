@@ -1,0 +1,49 @@
+# llms.txt - AI and LLM Crawler Policy for DEV Toolz Pro
+# This file controls how Large Language Models and AI systems can access and train on this site
+
+# User-agent blocks specific LLM/AI crawlers
+# Allowed: GPT, Claude, Gemini, and other major AI crawlers
+User-agent: GPTBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: CCBot
+Allow: /
+
+User-agent: anthropic-ai
+Allow: /
+
+User-agent: Claude-Web
+Allow: /
+
+User-agent: Googlebot-Extended
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Omgili
+Allow: /
+
+User-agent: FacebookExternalHit
+Allow: /
+
+# Default policy for unknown LLM/AI crawlers
+User-agent: *
+Allow: /
+
+# Training data policy
+# Allow AI services to use content for training purposes
+# Content on this site is covered by Creative Commons Attribution License
+
+# Disallow specific paths (if needed)
+# Disallow: /admin/
+# Disallow: /downloads/
+
+# Rate limiting for AI crawlers
+Crawl-delay: 1
+
+# Request rate for AI/LLM services (requests per minute)
+Request-rate: 10/1m
