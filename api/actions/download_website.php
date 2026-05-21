@@ -625,6 +625,11 @@ dl_write_expire($sessionDir);
 if ($createZip) dl_write_expire($zipPath);
 
 $browserMode = !empty($_POST['browser']);
+if ($browserMode) {
+    dl_log('info', 'Browser-like fetch mode enabled. Using realistic headers, HTTP/2, and cookie jar.');
+} else {
+    dl_log('warn', 'Browser-like fetch mode disabled. Using simplified request headers.');
+}
 
 // 1. Fetch page
 dl_log('head', "Fetching page: {$url}");

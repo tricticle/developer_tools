@@ -24,6 +24,7 @@
             </button>
         </div>
         <p class="text-xs" style="color:var(--muted);margin-top:4px;">This tool uses a server-side request to retrieve site files and bypass client-side CORS restrictions.</p>
+        <p class="text-xs" style="color:var(--muted);margin-top:4px;">If your files were updated recently, CDN or Cloudflare cache can delay `robots.txt` / `ads.txt` availability. Wait a few minutes and recheck if the file is still missing.</p>
     </div>
 
     <div id="robotsResult" style="display:none;" class="grid grid-cols-1 lg:grid-cols-3 gap-4">

@@ -63,8 +63,14 @@ async function runRobotsValidation() {
         if (data.robots_variant && data.robots_variant !== data.requested_url) {
             summaryLines.push(`<div style="color:var(--warning);">robots.txt resolved via ${escapeHtml(data.robots_variant)}</div>`);
         }
+        if (data.robots.effective_url && data.robots.effective_url !== data.requested_url + '/robots.txt') {
+            summaryLines.push(`<div style="color:var(--muted);">robots.txt fetched from ${escapeHtml(data.robots.effective_url)}</div>`);
+        }
         if (data.ads_variant && data.ads_variant !== data.requested_url) {
             summaryLines.push(`<div style="color:var(--warning);">ads.txt resolved via ${escapeHtml(data.ads_variant)}</div>`);
+        }
+        if (data.ads.effective_url && data.ads.effective_url !== data.requested_url + '/ads.txt') {
+            summaryLines.push(`<div style="color:var(--muted);">ads.txt fetched from ${escapeHtml(data.ads.effective_url)}</div>`);
         }
         if (data.warnings?.length) {
             summaryLines.push(`<div style="color:var(--warning);font-weight:700;">Warnings:</div>`);

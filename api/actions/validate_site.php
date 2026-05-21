@@ -26,6 +26,30 @@ $files = [
     'ads'    => '/ads.txt',
 ];
 
+function parse_headers(string $raw): array {
+    $map = [];
+    $lines = preg_split('/\r\n|\n|\r/', trim($raw));
+    foreach ($lines as $line) {
+        if (strpos($line, ':') === false) {
+            continue;
+        }
+        [$name, $value] = explode(':', $line, 2);
+        $name = strtolower(trim($name));
+        $value = trim($value);
+        if ($name === '') {
+            continue;
+        }
+        if (!isset($map[$name])) {
+            $map[$name] = $value;
+        } elseif (is_array($map[$name])) {
+            $map[$name][] = $value;
+        } else {
+            $map[$name] = [$map[$name], $value];
+        }
+    }
+    return $map;
+}
+
 function validateFetch(string $url): array {
     $ch = curl_init($url);
     curl_setopt_array($ch, [
@@ -63,6 +87,9 @@ function validateFetch(string $url): array {
         'code' => (int)($info['http_code'] ?? 0),
         'body' => $body === false ? '' : $body,
         'headers' => $headers,
+        'header_map' => parse_headers($headers),
+        'url' => $info['url'] ?? $url,
+        'redirect_count' => (int)($info['redirect_count'] ?? 0),
         'error' => $err,
     ];
 }
@@ -98,7 +125,25 @@ foreach ($files as $key => $path) {
     $result[$key]['code'] = $fetch['code'];
     $result[$key]['body'] = $fetch['body'];
     $result[$key]['status'] = $fetch['code'] === 200 ? 'OK' : ($fetch['code'] === 404 ? 'Not found' : 'HTTP ' . $fetch['code']);
+    $result[$key]['effective_url'] = $fetch['url'];
+    $result[$key]['redirect_count'] = $fetch['redirect_count'];
+    $result[$key]['headers'] = $fetch['headers'];
+    $result[$key]['header_map'] = $fetch['header_map'];
     $result[$key . '_variant'] = $variant;
+
+    $server = strtolower($fetch['header_map']['server'] ?? '');
+    $cfCache = strtoupper($fetch['header_map']['cf-cache-status'] ?? '');
+    $age = $fetch['header_map']['age'] ?? '';
+    if ($cfCache) {
+        $ageNote = $age !== '' ? ' Age: ' . $age . ' sec.' : '';
+        $result['warnings'][] = strtoupper($key) . ' cache detected: CF-Cache-Status=' . $cfCache . '.' . $ageNote . ' If the file was updated recently, allow a few minutes for CDN propagation.';
+    }
+    if ($fetch['code'] === 404 && str_contains($server, 'cloudflare')) {
+        $result['warnings'][] = strtoupper($key) . ' returned 404 from Cloudflare. A cached origin or CDN delay may still be serving stale results.';
+    }
+    if ($fetch['redirect_count'] > 0 && parse_url($fetch['url'], PHP_URL_HOST) !== parse_url($variant, PHP_URL_HOST)) {
+        $result['warnings'][] = strtoupper($key) . ' redirected to ' . $fetch['url'] . '. Ensure the correct domain variant is used in your tool settings.';
+    }
 
     if ($key === 'robots' && $fetch['code'] === 200 && $fetch['body']) {
         preg_match_all('/^Sitemap:\s*(\S+)/im', $fetch['body'], $matches);
