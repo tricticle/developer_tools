@@ -4,7 +4,26 @@
 
 DEV Toolz Pro is a modular PHP toolbox for SEO, domain, and developer utilities. The app is built with a single entry point and a separate page/component structure to keep features maintainable.
 
+This repo now includes a `BETA` version badge, maintainer attribution for `tricticle`, and social profile links across the app footer and documentation.
+
 ---
+
+## Developer & Social Profiles
+
+DEV Toolz Pro is built and maintained by [tricticle](https://github.com/tricticle).
+
+Connect with `tricticle` on the following platforms:
+
+[![GitHub](https://img.shields.io/badge/GitHub-tricticle-181717?logo=github&logoColor=white&style=flat-square)](https://github.com/tricticle)
+[![X](https://img.shields.io/badge/X-tricticle-000000?logo=x&logoColor=white&style=flat-square)](https://x.com/tricticle)
+[![Twitter](https://img.shields.io/badge/Twitter-tricticle-1DA1F2?logo=twitter&logoColor=white&style=flat-square)](https://twitter.com/tricticle)
+[![Telegram](https://img.shields.io/badge/Telegram-tricticle-0088cc?logo=telegram&logoColor=white&style=flat-square)](https://t.me/tricticle)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-tricticle-0A66C2?logo=linkedin&logoColor=white&style=flat-square)](https://linkedin.com/in/tricticle)
+[![Facebook](https://img.shields.io/badge/Facebook-tricticle-1877F2?logo=facebook&logoColor=white&style=flat-square)](https://facebook.com/tricticle)
+[![Reddit](https://img.shields.io/badge/Reddit-tricticle-FF4500?logo=reddit&logoColor=white&style=flat-square)](https://reddit.com/user/tricticle)
+[![YouTube](https://img.shields.io/badge/YouTube-tricticle-FF0000?logo=youtube&logoColor=white&style=flat-square)](https://youtube.com/@tricticle)
+
+> Icon fallback: if an icon image cannot load, the badge text remains clickable and the QR code icon is used as the visual backup.
 
 ## File Structure
 

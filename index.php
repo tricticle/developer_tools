@@ -575,9 +575,21 @@ if (!in_array($page, $validPages)) {
     <div class="footer-brand">
       <div class="footer-logo">
         <i data-lucide="zap" style="width:16px;height:16px;color:var(--accent);"></i>
-        DEV Toolz Pro
+        DEV Toolz Pro <span class="beta-tag">BETA</span>
       </div>
       <p class="footer-tagline">Free, instant SEO &amp; developer tools — no login required.</p>
+      <p class="footer-meta">Built and maintained by <a href="https://github.com/tricticle" target="_blank" rel="noopener">tricticle</a>.</p>
+      <div class="footer-social">
+        <a href="https://github.com/tricticle" target="_blank" rel="noopener" aria-label="GitHub">GitHub</a>
+        <a href="https://x.com/tricticle" target="_blank" rel="noopener" aria-label="X">X</a>
+        <a href="https://twitter.com/tricticle" target="_blank" rel="noopener" aria-label="Twitter">Twitter</a>
+        <!-- <a href="https://discord.com/invite/tricticle" target="_blank" rel="noopener" aria-label="Discord">Discord</a> -->
+        <a href="https://t.me/tricticle" target="_blank" rel="noopener" aria-label="Telegram">Telegram</a>
+        <a href="https://linkedin.com/in/tricticle" target="_blank" rel="noopener" aria-label="LinkedIn">LinkedIn</a>
+        <a href="https://facebook.com/tricticle" target="_blank" rel="noopener" aria-label="Facebook">Facebook</a>
+        <a href="https://reddit.com/user/tricticle" target="_blank" rel="noopener" aria-label="Reddit">Reddit</a>
+        <a href="https://youtube.com/@tricticle" target="_blank" rel="noopener" aria-label="YouTube">YouTube</a>
+      </div>
     </div>
     <nav class="footer-nav" aria-label="Footer navigation">
       <div class="footer-col">
@@ -606,7 +618,7 @@ if (!in_array($page, $validPages)) {
     </nav>
   </div>
   <div class="footer-bottom">
-    <p>&copy; <?= date('Y') ?> DEV Toolz Pro. All tools are free to use. Supported by Google AdSense advertising.</p>
+    <p>&copy; <?= date('Y') ?> DEV Toolz Pro. Beta Version. All tools are free to use. Supported by Google AdSense advertising. Maintained by <a href="https://github.com/tricticle" target="_blank" rel="noopener">tricticle</a>.</p>
     <p style="margin-top:4px;font-size:11px;color:#6b7280;">
       DNS data via <a href="https://developers.google.com/speed/public-dns" target="_blank" rel="noopener">Google Public DNS</a> ·
       WHOIS via <a href="https://www.iana.org/rdap" target="_blank" rel="noopener">RDAP</a> ·
@@ -627,6 +639,13 @@ if (!in_array($page, $validPages)) {
 .footer-col-title{font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-bottom:5px;}
 .footer-col a{font-size:13px;color:var(--ink-3);text-decoration:none;transition:color .15s;}
 .footer-col a:hover{color:var(--accent);}
+.footer-meta{font-size:12px;color:var(--muted);margin-top:10px;}
+.footer-meta a{color:var(--accent);text-decoration:none;}
+.footer-meta a:hover{color:var(--accent-2);}
+.footer-social{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.footer-social a{font-size:12px;color:var(--ink-3);text-decoration:none;border:1px solid var(--border);border-radius:999px;padding:6px 10px;transition:all .15s;}
+.footer-social a:hover{color:#fff;background:var(--accent);border-color:var(--accent);}
+.beta-tag{font-size:11px;font-weight:700;color:#fff;background:#f97316;border-radius:999px;padding:2px 8px;margin-left:8px;vertical-align:middle;letter-spacing:.08em;text-transform:uppercase;}
 .footer-bottom{border-top:1px solid var(--border);padding:clamp(12px,2vw,16px) clamp(14px,4vw,24px);text-align:center;font-size:12px;color:var(--muted);}
 .footer-bottom a{color:var(--muted);text-decoration:underline;}
 /* ── AdSense wrapper ── */
