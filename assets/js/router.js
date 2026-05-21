@@ -13,6 +13,7 @@ const PAGE_META = {
     browser:     { label: 'Browser & UA',            icon: 'monitor' },
     ip:          { label: 'IP Address Info',         icon: 'wifi' },
     downloader:  { label: 'Website Downloader',      icon: 'download' },
+    robots:      { label: 'robots.txt & ads.txt Validator', icon: 'shield' },
     caseconvert: { label: 'Text Case Converter',     icon: 'case-sensitive' },
     qr:          { label: 'QR Code Generator',       icon: 'qr-code' },
     codeformat:  { label: 'Code Formatter',          icon: 'code-2' },
@@ -110,7 +111,7 @@ function navigateTo(page, pushState = true) {
         setTimeout(() => { cgDrawCanvas(); cgSyncAll(); }, 50);
     }
     // Always sync domain across all inputs when navigating
-    const _domainInputIds = ['targetUrl','dnsInput','mxInput','whoisInput'];
+    const _domainInputIds = ['targetUrl','dnsInput','mxInput','whoisInput','robotsUrl'];
     const currentDomain = (() => {
         for (const id of _domainInputIds) {
             const el = document.getElementById(id);

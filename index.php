@@ -13,7 +13,7 @@ if (isset($_GET['action'])) {
 
 // --- Determine which page to show ---
 $page = $_GET['page'] ?? 'home';
-$validPages = ['home', 'audit', 'dns', 'mx', 'whois', 'browser', 'ip', 'downloader',
+$validPages = ['home', 'audit', 'robots', 'dns', 'mx', 'whois', 'browser', 'ip', 'downloader',
                'caseconvert', 'qr', 'codeformat', 'numgen', 'colorgen', 'about', 'privacy'];
 if (!in_array($page, $validPages)) {
     $page = 'home';
@@ -101,6 +101,30 @@ if (!in_array($page, $validPages)) {
           </ul>
           <div class="tool-cta">
             <span class="tool-cta-btn">Audit My Site <i data-lucide="arrow-right" class="icon-sm"></i></span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Robots + Ads Validator -->
+      <article class="tool-card" onclick="navigateTo('robots')" tabindex="0" role="button" aria-label="Open robots.txt & ads.txt Validator"
+               itemscope itemtype="https://schema.org/SoftwareApplication">
+        <meta itemprop="applicationCategory" content="SEO Tool">
+        <div class="tool-icon" style="background:linear-gradient(135deg,#ec4899,#db2777);">
+          <i data-lucide="shield" style="width:22px;height:22px;color:#fff;"></i>
+        </div>
+        <div class="tool-body">
+          <h3 class="tool-name" itemprop="name">robots.txt &amp; ads.txt Validator</h3>
+          <p class="tool-desc" itemprop="description">
+            Confirm that search engine and advertisement crawlers can read your site root files. Detect missing `robots.txt`, `ads.txt`, and sitemap directives with a single check.
+          </p>
+          <ul class="tool-features">
+            <li><i data-lucide="check" class="icon-sm"></i> robots.txt root validation</li>
+            <li><i data-lucide="check" class="icon-sm"></i> ads.txt presence check</li>
+            <li><i data-lucide="check" class="icon-sm"></i> Sitemap directive extraction</li>
+            <li><i data-lucide="check" class="icon-sm"></i> Server-side fetch to avoid CORS issues</li>
+          </ul>
+          <div class="tool-cta">
+            <span class="tool-cta-btn">Validate Now <i data-lucide="arrow-right" class="icon-sm"></i></span>
           </div>
         </div>
       </article>
@@ -515,6 +539,7 @@ if (!in_array($page, $validPages)) {
 </style>
 
     <?php require __DIR__ . '/pages/audit.php'; ?>
+    <?php require __DIR__ . '/pages/robots.php'; ?>
     <?php require __DIR__ . '/pages/dns.php'; ?>
     <?php require __DIR__ . '/pages/mx.php'; ?>
     <?php require __DIR__ . '/pages/whois.php'; ?>
@@ -614,6 +639,7 @@ if (!in_array($page, $validPages)) {
      JAVASCRIPT  (modular — each file handles one concern)
      ════════════════════════════════════════════════════ -->
 <script src="assets/js/router.js"></script>
+<script src="assets/js/robots.js"></script>
 <script src="assets/js/downloader.js"></script>
 <script src="assets/js/audit.js"></script>
 <script src="assets/js/dns.js"></script>

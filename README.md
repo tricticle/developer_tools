@@ -2,55 +2,74 @@
 
 ## Overview
 
-This project was refactored from a single monolithic `index.php` (~4,671 lines) into a clean, modular file structure. Every concern now lives in its own file.
+DEV Toolz Pro is a modular PHP toolbox for SEO, domain, and developer utilities. The app is built with a single entry point and a separate page/component structure to keep features maintainable.
 
 ---
 
 ## File Structure
 
 ```
-seo-auditor-pro/
+dev/
 ├── index.php                        ← Entry point: routes API + composes HTML pages
+├── README.md                        ← Project documentation and feature summary
+├── ads.txt                          ← Google AdSense publisher file
+├── robots.txt                       ← Public web crawler directive file
 │
 ├── api/
 │   ├── router.php                   ← Dispatches ?action=X to the right action file
-│   ├── helpers.php                  ← Shared PHP helpers (determineChangeFrequency, doh_query, etc.)
+│   ├── helpers.php                  ← Shared PHP helpers and cleanup utilities
 │   └── actions/
-│       ├── crawl.php                ← Full SEO crawl: meta, headings, images, links, schema, tracking
-│       ├── dns_lookup.php           ← DNS-over-HTTPS lookup (A, AAAA, MX, TXT, NS, SOA, CAA...)
-│       ├── whois.php                ← RDAP/WHOIS domain lookup
-│       ├── check_sitemap.php        ← Sitemap.xml detection
-│       └── download_sitemap.php     ← Generates and streams sitemap.xml download
+│       ├── crawl.php                ← Full SEO audit API action
+│       ├── dns_lookup.php           ← DNS lookup via Google DNS-over-HTTPS
+│       ├── whois.php                ← WHOIS / RDAP domain lookup API action
+│       ├── check_sitemap.php        ← Sitemap discovery API action
+│       ├── validate_site.php        ← robots.txt / ads.txt validator API action
+│       ├── download_sitemap.php     ← Streams generated sitemap XML
+│       ├── download_website.php     ← Website asset downloader API action
+│       ├── dl_zip.php               ← ZIP download helper
+│       └── dl_cleanup.php           ← Expired download cleanup
 │
 ├── assets/
 │   ├── css/
-│   │   └── app.css                  ← All styles (variables, components, animations, responsive)
+│   │   └── app.css                  ← Core styles for layout, responsive UI, and utilities
 │   └── js/
-│       ├── router.js                ← Page router, side panel, breadcrumb, domain sync
-│       ├── audit.js                 ← Crawl queue, result cards, SEO modal, sitemap, keyword cards
-│       ├── dns.js                   ← DNS lookup UI and record rendering
-│       ├── mx.js                    ← MX/email check, mail provider detection, SPF/DMARC badges
-│       ├── whois.js                 ← WHOIS results rendering, registrar detection
-│       ├── browser.js               ← Browser info detection (engine, OS, WebGL, screen)
-│       ├── ua.js                    ← User Agent string parser and analyzer
-│       ├── ip.js                    ← IP geolocation, local IP detection, VPN detection, map
-│       ├── caseconvert.js           ← Text case converter (14+ modes)
-│       └── qr.js                   ← QR code generator (URL, WiFi, vCard, etc.)
+│       ├── router.js                ← Client-side page router and navigation sync
+│       ├── audit.js                 ← SEO audit UI and result rendering
+│       ├── robots.js                ← robots.txt / ads.txt validator UI
+│       ├── dns.js                   ← DNS lookup UI
+│       ├── mx.js                    ← MX / email check UI
+│       ├── whois.js                 ← WHOIS lookup UI
+│       ├── browser.js               ← Browser info page
+│       ├── ua.js                    ← User-Agent analyzer
+│       ├── ip.js                    ← IP lookup / geolocation UI
+│       ├── caseconvert.js           ← Text case converter UI
+│       ├── qr.js                    ← QR code generator UI
+│       ├── downloader.js            ← Website downloader UI and SSE stream handling
+│       ├── codeformat.js            ← Code formatter UI
+│       ├── numgen.js                ← Number generator UI
+│       └── colorgen.js              ← Colour generator UI
 │
 ├── components/
-│   ├── layout.php                   ← DOCTYPE, <head>, CSS/JS links, side nav, breadcrumb, page-wrap open
-│   ├── modal.php                    ← SEO report modal overlay HTML
-│   └── google-toolbox.php           ← Google Admin Toolbox banner with quick links
+│   ├── layout.php                   ← Site wrapper, navigation, and head tags
+│   ├── modal.php                    ← Reusable modal overlay markup
+│   └── google-toolbox.php           ← Google tools banner
 │
 └── pages/
-    ├── audit.php                    ← Analyze Site page HTML
-    ├── dns.php                      ← DNS Lookup page HTML
-    ├── mx.php                       ← MX / Email Check page HTML
-    ├── whois.php                    ← WHOIS Lookup page HTML
-    ├── browser.php                  ← Browser & UA page HTML
-    ├── ip.php                       ← IP Address Info page HTML
-    ├── caseconvert.php              ← Text Case Converter page HTML
-    └── qr.php                       ← QR Code Generator page HTML
+    ├── audit.php                    ← SEO audit page
+    ├── robots.php                   ← robots.txt / ads.txt validator page
+    ├── dns.php                      ← DNS lookup page
+    ├── mx.php                       ← MX / email check page
+    ├── whois.php                    ← WHOIS lookup page
+    ├── browser.php                  ← Browser info page
+    ├── ip.php                       ← IP lookup page
+    ├── downloader.php               ← Website downloader page
+    ├── caseconvert.php              ← Text case converter page
+    ├── qr.php                       ← QR code generator page
+    ├── codeformat.php               ← Code formatter page
+    ├── numgen.php                   ← Number generator page
+    ├── colorgen.php                 ← Colour generator page
+    ├── about.php                    ← About page
+    └── privacy.php                  ← Privacy policy page
 ```
 
 ---
@@ -66,44 +85,54 @@ Browser → index.php
            │
            └─ ?page=X    →  components/layout.php   (head + nav)
                              pages/X.php             (page HTML)
-                             components/modal.php    (SEO modal)
                              assets/js/*.js          (page logic)
 ```
 
 ### API Actions
 
-| Action             | File                           | Description                         |
-|--------------------|--------------------------------|-------------------------------------|
-| `crawl`            | `api/actions/crawl.php`        | Full SEO audit of a URL             |
-| `dns_lookup`       | `api/actions/dns_lookup.php`   | DNS records via Google DoH          |
-| `whois`            | `api/actions/whois.php`        | RDAP domain registration info       |
-| `check_sitemap`    | `api/actions/check_sitemap.php`| Detect sitemap.xml on a domain      |
-| `download_sitemap` | `api/actions/download_sitemap.php` | Stream sitemap.xml to browser   |
+| Action             | File                           | Description                                              |
+|--------------------|--------------------------------|----------------------------------------------------------|
+| `crawl`            | `api/actions/crawl.php`        | Full SEO site audit                                       |
+| `dns_lookup`       | `api/actions/dns_lookup.php`   | DNS record lookup via DNS-over-HTTPS                     |
+| `whois`            | `api/actions/whois.php`        | WHOIS / RDAP domain lookup                               |
+| `check_sitemap`    | `api/actions/check_sitemap.php`| Sitemap discovery and validation                         |
+| `validate_site`    | `api/actions/validate_site.php`| robots.txt / ads.txt validator                            |
+| `download_sitemap` | `api/actions/download_sitemap.php` | Generate and download sitemap XML                    |
+| `download_website` | `api/actions/download_website.php` | Website asset downloader with retry/fallback         |
+| `dl_zip`           | `api/actions/dl_zip.php`       | ZIP download helper                                       |
+| `dl_cleanup`       | `api/actions/dl_cleanup.php`   | Clean up expired temporary downloads                      |
 
 ### Pages
 
-| Page         | URL                  | JS File          |
-|--------------|----------------------|------------------|
-| Audit        | `?page=audit`        | `audit.js`       |
-| DNS Lookup   | `?page=dns`          | `dns.js`         |
-| MX Check     | `?page=mx`           | `mx.js`          |
-| WHOIS        | `?page=whois`        | `whois.js`       |
-| Browser Info | `?page=browser`      | `browser.js`     |
-| IP Info      | `?page=ip`           | `ip.js`          |
-| Case Convert | `?page=caseconvert`  | `caseconvert.js` |
-| QR Generator | `?page=qr`           | `qr.js`          |
+| Page                          | URL                  | JS File          |
+|-------------------------------|----------------------|------------------|
+| Audit                         | `?page=audit`        | `audit.js`       |
+| robots.txt / ads.txt Validator| `?page=robots`       | `robots.js`      |
+| DNS Lookup                    | `?page=dns`          | `dns.js`         |
+| MX Check                      | `?page=mx`           | `mx.js`          |
+| WHOIS Lookup                  | `?page=whois`        | `whois.js`       |
+| Browser Info                  | `?page=browser`      | `browser.js`     |
+| IP Info                       | `?page=ip`           | `ip.js`          |
+| Website Downloader            | `?page=downloader`   | `downloader.js`  |
+| Text Case Converter           | `?page=caseconvert`  | `caseconvert.js` |
+| QR Code Generator             | `?page=qr`           | `qr.js`          |
+| Code Formatter                | `?page=codeformat`   | `codeformat.js`  |
+| Number Generator              | `?page=numgen`       | `numgen.js`      |
+| Colour Generator              | `?page=colorgen`     | `colorgen.js`    |
+| About                         | `?page=about`        | n/a              |
+| Privacy Policy                | `?page=privacy`      | n/a              |
 
 ---
 
 ## Deployment
 
-Drop the `seo-auditor-pro/` folder into your web root. Requires PHP 7.4+ with `curl` and `dom` extensions enabled.
+Place the `dev/` folder into your web root. Requires PHP 7.4+ with `curl` enabled.
 
 ```
-/var/www/html/seo-auditor-pro/
+C:\xampp\htdocs\dev\
 ```
 
-Then visit: `https://yourdomain.com/seo-auditor-pro/`
+Open your browser at `http://localhost/dev/` or your site domain.
 
 ---
 
@@ -113,9 +142,9 @@ Then visit: `https://yourdomain.com/seo-auditor-pro/`
 2. Create `assets/js/mypage.js` with your page logic
 3. Add `<?php require __DIR__ . '/pages/mypage.php'; ?>` in `index.php`
 4. Add `<script src="assets/js/mypage.js"></script>` in `index.php`
-5. Add a nav link in `components/layout.php` inside the `<nav>` block
+5. Add a nav link in `components/layout.php`
 
 ## Adding a New API Action
 
-1. Create `api/actions/myaction.php` — set headers and `echo json_encode(...); exit;`
-2. Add a `case 'myaction':` entry in `api/router.php`
+1. Create `api/actions/myaction.php` — return JSON and call `exit;`
+2. Add a `case 'myaction': require __DIR__ . '/actions/myaction.php'; break;` entry in `api/router.php`

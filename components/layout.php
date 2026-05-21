@@ -133,6 +133,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <a class="sp-item" href="?page=audit" data-page="audit" onclick="return navigateTo('audit')">
             <i data-lucide="search"></i> Technical SEO Analyzer
         </a>
+        <a class="sp-item" href="?page=robots" data-page="robots" onclick="return navigateTo('robots')">
+            <i data-lucide="shield"></i> robots.txt &amp; ads.txt Validator
+        </a>
         <div class="sp-divider"></div>
         <div class="sp-label">DNS &amp; Network</div>
         <a class="sp-item" href="?page=dns" data-page="dns" onclick="return navigateTo('dns')">

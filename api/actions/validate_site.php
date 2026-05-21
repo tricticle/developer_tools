@@ -1,0 +1,92 @@
+<?php
+header('Content-Type: application/json');
+
+$url = trim($_GET['url'] ?? '');
+$url = preg_replace('~^https?://~i', '', $url);
+$url = rtrim($url, '/');
+
+if (!$url || !preg_match('/^[a-z0-9._\-]+$/i', $url)) {
+    http_response_code(400);
+    echo json_encode(['error' => 'Invalid URL or domain']);
+    exit;
+}
+
+$baseUrl = 'https://' . $url;
+$files = [
+    'robots' => '/robots.txt',
+    'ads'     => '/ads.txt',
+];
+
+function validateFetch(string $url): array {
+    $ch = curl_init($url);
+    curl_setopt_array($ch, [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_FOLLOWLOCATION => true,
+        CURLOPT_MAXREDIRS => 10,
+        CURLOPT_CONNECTTIMEOUT => 10,
+        CURLOPT_TIMEOUT => 15,
+        CURLOPT_USERAGENT => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+        CURLOPT_SSL_VERIFYPEER => false,
+        CURLOPT_SSL_VERIFYHOST => false,
+        CURLOPT_ENCODING => 'gzip, deflate, br',
+        CURLOPT_HEADER => true,
+    ]);
+    $response = curl_exec($ch);
+    $info = curl_getinfo($ch);
+    $err = curl_error($ch);
+    curl_close($ch);
+
+    $body = '';
+    $headers = '';
+    if ($response !== false) {
+        $headerSize = $info['header_size'] ?? 0;
+        $headers = substr($response, 0, $headerSize);
+        $body = substr($response, $headerSize);
+    }
+
+    return [
+        'code' => (int)($info['http_code'] ?? 0),
+        'body' => $body === false ? '' : $body,
+        'headers' => $headers,
+        'error' => $err,
+    ];
+}
+
+$result = [
+    'requested_url' => $baseUrl,
+    'warnings' => [],
+    'sitemaps' => [],
+    'robots' => ['code' => 0, 'status' => 'unknown', 'body' => ''],
+    'ads' => ['code' => 0, 'status' => 'unknown', 'body' => ''],
+];
+
+foreach ($files as $key => $path) {
+    $fetch = validateFetch($baseUrl . $path);
+    $result[$key]['code'] = $fetch['code'];
+    $result[$key]['body'] = $fetch['body'];
+    $result[$key]['status'] = $fetch['code'] === 200 ? 'OK' : ($fetch['code'] === 404 ? 'Not found' : 'HTTP ' . $fetch['code']);
+    if ($key === 'robots' && $fetch['code'] === 200 && $fetch['body']) {
+        preg_match_all('/^Sitemap:\s*(\S+)/im', $fetch['body'], $matches);
+        foreach ($matches[1] as $sitemapUrl) {
+            $sitemapUrl = trim($sitemapUrl);
+            if ($sitemapUrl && !in_array($sitemapUrl, $result['sitemaps'], true)) {
+                $result['sitemaps'][] = $sitemapUrl;
+            }
+        }
+        if (!preg_match('/^User-agent:\s*\*/im', $fetch['body'])) {
+            $result['warnings'][] = 'robots.txt does not contain a generic User-agent: * directive.';
+        }
+    }
+    if ($key === 'ads' && $fetch['code'] === 200 && $fetch['body']) {
+        if (!preg_match('/^google\.com\s*,\s*pub-[0-9]{16}/mi', $fetch['body'])) {
+            $result['warnings'][] = 'ads.txt is present but does not appear to contain a valid Google publisher entry.';
+        }
+    }
+}
+
+if ($result['robots']['code'] !== 200 && $result['ads']['code'] !== 200) {
+    $result['warnings'][] = 'Neither robots.txt nor ads.txt returned 200 OK. Confirm the site root and protocol are correct.';
+}
+
+echo json_encode($result);
+exit;
