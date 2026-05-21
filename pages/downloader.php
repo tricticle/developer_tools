@@ -47,6 +47,20 @@
                     <span class="text-sm" style="color:var(--ink);">Enabled</span>
                 </label>
             </div>
+            <!-- Browser-like fetch -->
+            <div class="flex flex-col justify-between">
+                <label class="text-xs font-bold mb-1 block" style="color:var(--muted);">Browser-like Mode</label>
+                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;height:40px;">
+                    <div class="relative" style="flex-shrink:0;">
+                        <input type="checkbox" id="dlBrowserMode" checked class="sr-only">
+                        <div id="dlBrowserModeTrack" onclick="dlToggle('dlBrowserMode','dlBrowserModeTrack')"
+                            style="width:38px;height:21px;border-radius:100px;background:var(--accent);cursor:pointer;position:relative;transition:background .2s;">
+                            <div id="dlBrowserModeThumb" style="position:absolute;top:2.5px;left:18px;width:16px;height:16px;background:#fff;border-radius:50%;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:left .2s;"></div>
+                        </div>
+                    </div>
+                    <span class="text-sm" style="color:var(--ink);">Enabled</span>
+                </label>
+            </div>
             <!-- Create ZIP -->
             <div class="flex flex-col justify-between">
                 <label class="text-xs font-bold mb-1 block" style="color:var(--muted);">Package as ZIP</label>
@@ -137,7 +151,7 @@
                 ['scan-line','CSS url() / @import'],['braces','JS import/require'],
                 ['layers','Webpack chunks'],['cpu','Service workers'],
                 ['archive','ZIP export'],['clock','1h auto-delete'],
-                ['file-check','200MB cap per file'],['list','200+ file types'],
+                ['shield','Browser-like fetch'],['file-check','200MB cap per file'],['list','200+ file types'],
             ]; foreach($chips as [$ic,$lb]): ?>
             <span class="tag tag-neutral" style="font-size:11px;display:inline-flex;align-items:center;gap:4px;">
                 <i data-lucide="<?=$ic?>" style="width:11px;height:11px;"></i> <?=$lb?>

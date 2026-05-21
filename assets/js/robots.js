@@ -60,6 +60,12 @@ async function runRobotsValidation() {
         } else {
             summaryLines.push(`<div style="color:var(--warning);">No sitemap directives detected</div>`);
         }
+        if (data.robots_variant && data.robots_variant !== data.requested_url) {
+            summaryLines.push(`<div style="color:var(--warning);">robots.txt resolved via ${escapeHtml(data.robots_variant)}</div>`);
+        }
+        if (data.ads_variant && data.ads_variant !== data.requested_url) {
+            summaryLines.push(`<div style="color:var(--warning);">ads.txt resolved via ${escapeHtml(data.ads_variant)}</div>`);
+        }
         if (data.warnings?.length) {
             summaryLines.push(`<div style="color:var(--warning);font-weight:700;">Warnings:</div>`);
             summaryLines.push(`<ul style="margin:0 0 0 18px;padding:0;color:var(--warning);">${data.warnings.map(w => `<li style="margin-bottom:4px;">${escapeHtml(w)}</li>`).join('')}</ul>`);

@@ -31,6 +31,7 @@ define('DL_CONN_TIMEOUT',  10);
 define('DL_TIMEOUT',       90);
 define('DL_PAGE_TIMEOUT',  20);
 define('DL_UA', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36');
+define('DL_COOKIE_JAR', sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'wd_dl_cookies_' . substr(md5(uniqid('', true)), 0, 10) . '.txt');
 define('DL_MAX_DEEP_SIZE', 5 * 1024 * 1024);
 define('DL_START', microtime(true));
 define('DL_MAX_RUNTIME', 3540);
@@ -70,6 +71,51 @@ function dl_proxy_pool(): array {
         // Direct (no proxy) — always included as last resort
         '',
     ];
+}
+
+function dl_user_agents(): array {
+    return [
+        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36',
+        'Mozilla/5.0 (Macintosh; Intel Mac OS X 13_6_5) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.6 Safari/605.1.15',
+        'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+        'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:120.0) Gecko/20100101 Firefox/120.0',
+        'Mozilla/5.0 (Macintosh; Intel Mac OS X 13_5_2) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/123.0.0.0 Safari/537.36',
+    ];
+}
+
+function dl_random_ua(): string {
+    $list = dl_user_agents();
+    return $list[array_rand($list)];
+}
+
+function dl_browser_headers(string $url, ?string $referer = null, string $secFetchDest = 'document'): array {
+    $host = parse_url($url, PHP_URL_HOST) ?: '';
+    $site = 'none';
+    if ($referer) {
+        $site = parse_url($referer, PHP_URL_HOST) === $host ? 'same-origin' : 'cross-site';
+    }
+    $headers = [
+        'Accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8',
+        'Accept-Language: en-US,en;q=0.9',
+        'Accept-Encoding: gzip, deflate, br',
+        'Cache-Control: no-cache',
+        'Pragma: no-cache',
+        'DNT: 1',
+        'Upgrade-Insecure-Requests: 1',
+        'Sec-Fetch-Dest: ' . $secFetchDest,
+        'Sec-Fetch-Mode: navigate',
+        'Sec-Fetch-Site: ' . $site,
+        'Sec-CH-UA: "Google Chrome";v="124", "Chromium";v="124", "Not=A?Brand";v="99"',
+        'Sec-CH-UA-Mobile: ?0',
+        'Sec-CH-UA-Platform: "Windows"',
+    ];
+
+    if ($referer) {
+        $headers[] = 'Referer: ' . $referer;
+    }
+
+    return $headers;
 }
 
 // Pick next proxy for a URL (round-robin per host)
@@ -337,26 +383,32 @@ function dl_deep_scan_file(string $filePath, string $base): array {
 }
 
 // ── Fetch page HTML ────────────────────────────────────────────
-function dl_fetch_page(string $url): array {
+function dl_fetch_page(string $url, bool $browserMode = true): array {
     $ch = curl_init($url);
+    $ua = $browserMode ? dl_random_ua() : DL_UA;
     curl_setopt_array($ch, [
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_FOLLOWLOCATION => true,
-        CURLOPT_MAXREDIRS      => 8,
+        CURLOPT_MAXREDIRS      => 10,
         CURLOPT_CONNECTTIMEOUT => DL_CONN_TIMEOUT,
         CURLOPT_TIMEOUT        => DL_PAGE_TIMEOUT,
-        CURLOPT_USERAGENT      => DL_UA,
-        CURLOPT_ENCODING       => '',
+        CURLOPT_USERAGENT      => $ua,
+        CURLOPT_ENCODING       => 'gzip, deflate, br',
         CURLOPT_SSL_VERIFYPEER => false,
         CURLOPT_SSL_VERIFYHOST => false,
-        CURLOPT_HTTPHEADER     => [
-            'Accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8',
-            'Accept-Language: en-US,en;q=0.5',
-            'Cache-Control: no-cache',
-            'Pragma: no-cache',
-            'Referer: ' . $url,
-        ],
+        CURLOPT_HTTP_VERSION   => CURL_HTTP_VERSION_2_0,
+        CURLOPT_HTTPHEADER     => $browserMode
+            ? dl_browser_headers($url, null, 'document')
+            : [
+                'Accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8',
+                'Accept-Language: en-US,en;q=0.9',
+                'Cache-Control: no-cache',
+                'Pragma: no-cache',
+                'Referer: ' . $url,
+            ],
         CURLOPT_AUTOREFERER    => true,
+        CURLOPT_DNS_USE_GLOBAL_CACHE => true,
+        CURLOPT_DNS_CACHE_TIMEOUT => 120,
     ]);
     $body = curl_exec($ch);
     $err  = curl_error($ch);
@@ -396,7 +448,7 @@ function dl_cdn_fallbacks(string $failedUrl, string $origin): array {
 }
 
 // ── Parallel batch downloader ──────────────────────────────────
-function dl_batch(array $urls, string $outDir, string $host = '', int $proxyAttempt = 0): array {
+function dl_batch(array $urls, string $outDir, string $host = '', int $proxyAttempt = 0, bool $browserMode = true): array {
     $results = [];
     $handles = [];
     $fps     = [];
@@ -429,21 +481,37 @@ function dl_batch(array $urls, string $outDir, string $host = '', int $proxyAtte
         $referer = ($parsed['scheme'] ?? 'https') . '://' . ($parsed['host'] ?? '') . '/';
         $headers[$url] = '';
 
+        $ua = $browserMode ? dl_random_ua() : DL_UA;
+        $headersList = $browserMode
+            ? dl_browser_headers($url, $referer, 'image')
+            : [
+                'Accept: */*',
+                'Accept-Language: en-US,en;q=0.5',
+                'Cache-Control: no-cache',
+                'Pragma: no-cache',
+                'Referer: ' . $referer,
+            ];
         $curlOpts = [
             CURLOPT_FILE           => $fp,
             CURLOPT_FOLLOWLOCATION => true,
             CURLOPT_MAXREDIRS      => 8,
             CURLOPT_CONNECTTIMEOUT => DL_CONN_TIMEOUT,
             CURLOPT_TIMEOUT        => DL_TIMEOUT,
-            CURLOPT_USERAGENT      => DL_UA,
+            CURLOPT_USERAGENT      => $ua,
             CURLOPT_SSL_VERIFYPEER => false,
             CURLOPT_SSL_VERIFYHOST => false,
-            CURLOPT_ENCODING       => '',
-            CURLOPT_HTTPHEADER     => ['Accept: */*', 'Accept-Language: en-US,en;q=0.5', 'Cache-Control: no-cache', 'Referer: ' . $referer],
+            CURLOPT_ENCODING       => 'gzip, deflate, br',
+            CURLOPT_HTTP_VERSION   => CURL_HTTP_VERSION_2_0,
+            CURLOPT_HTTPHEADER     => $headersList,
             CURLOPT_HEADERFUNCTION => function($ch, $header) use ($url, &$headers) {
                 $headers[$url] .= $header;
                 return strlen($header);
             },
+            CURLOPT_AUTOREFERER    => true,
+            CURLOPT_DNS_USE_GLOBAL_CACHE => true,
+            CURLOPT_DNS_CACHE_TIMEOUT => 120,
+            CURLOPT_COOKIEFILE     => DL_COOKIE_JAR,
+            CURLOPT_COOKIEJAR      => DL_COOKIE_JAR,
             CURLOPT_NOPROGRESS     => false,
             CURLOPT_PROGRESSFUNCTION => fn($ch, $dlTotal, $dlNow) => $dlNow > DL_MAX_FILE ? 1 : 0,
         ];
@@ -556,9 +624,11 @@ if (!is_dir($sessionDir)) @mkdir($sessionDir, 0755, true);
 dl_write_expire($sessionDir);
 if ($createZip) dl_write_expire($zipPath);
 
+$browserMode = !empty($_POST['browser']);
+
 // 1. Fetch page
 dl_log('head', "Fetching page: {$url}");
-$page = dl_fetch_page($url);
+$page = dl_fetch_page($url, $browserMode);
 
 if ($page['err'] || !$page['body'] || $page['code'] < 200 || $page['code'] >= 400) {
     dl_sse('error', ['msg' => "Page fetch failed: " . ($page['err'] ?: "HTTP {$page['code']}")]);
@@ -611,7 +681,7 @@ while (!empty($queue) && $round < 12) {
     foreach (array_chunk($queue, $conc) as $bIdx => $batch) {
         try { dl_check_timeout(); } catch (RuntimeException $e) { break 2; }
 
-        $results = dl_batch($batch, $outDir);
+$results = dl_batch($batch, $outDir, '', 0, $browserMode);
 
         foreach ($results as $u => $r) {
             if (!empty($r['cached'])) { $stats['skip']++; continue; }
@@ -634,7 +704,7 @@ while (!empty($queue) && $round < 12) {
                     $errMsg = $r['err'] ? " ({$r['err']})" : '';
                     dl_log('warn', "429 for {$u}{$errMsg} — rotating proxy (attempt {$proxyAttempt})");
                     // Re-download immediately via proxy
-                    $proxyResult = dl_batch([$u], $outDir, parse_url($u, PHP_URL_HOST) ?? '', $proxyAttempt);
+                    $proxyResult = dl_batch([$u], $outDir, parse_url($u, PHP_URL_HOST) ?? '', $proxyAttempt, $browserMode);
                     $pr = $proxyResult[$u] ?? ['ok' => false, 'code' => 0, 'size' => 0, 'err' => 'proxy retry failed'];
                     if ($pr['ok']) {
                         dl_log('cdn', "Proxy OK: {$u} (" . dl_fmt_size($pr['size']) . ")");
@@ -720,7 +790,7 @@ while (!empty($queue) && $round < 12) {
                 }
                 if (!$cdnUrls) continue;
 
-                $cdnResults = dl_batch($cdnUrls, $outDir);
+                $cdnResults = dl_batch($cdnUrls, $outDir, '', 0, $browserMode);
                 $foundOk    = [];
 
                 foreach ($cdnResults as $cdnUrl => $cr) {
@@ -792,7 +862,7 @@ if ($deepScan && !empty($deepScanQueue)) {
             $scanQueue = [];
 
             foreach (array_chunk($dlNew, $conc) as $batch) {
-                $results = dl_batch($batch, $outDir);
+                $results = dl_batch($batch, $outDir, '', 0, $browserMode);
 
                 foreach ($results as $u => $r) {
                     if ($r['ok']) {

@@ -133,6 +133,7 @@ function dlStart() {
     const out  = (document.getElementById('dlOut')?.value  || 'downloaded').trim();
     const conc = document.getElementById('dlConc')?.value  || '12';
     const deep = document.getElementById('dlDeep')?.checked ? '1' : '';
+    const browser = document.getElementById('dlBrowserMode')?.checked ? '1' : '';
     const zip  = document.getElementById('dlZip')?.checked  ? '1' : '';
 
     if (!url) {
@@ -172,6 +173,7 @@ function dlStart() {
     fd.append('outdir',      out);
     fd.append('concurrency', conc);
     if (deep) fd.append('deepscan',   '1');
+    if (browser) fd.append('browser',    '1');
     if (zip)  fd.append('create_zip', '1');
 
     const controller = new AbortController();
