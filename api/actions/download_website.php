@@ -633,6 +633,7 @@ dl_write_expire($sessionDir);
 if ($createZip) dl_write_expire($zipPath);
 
 $browserMode = !empty($_POST['browser']);
+$clientAutoRetry = !array_key_exists('auto_retry', $_POST) ? true : !empty($_POST['auto_retry']);
 if ($browserMode) {
     dl_log('info', 'Browser-like fetch mode enabled. Using realistic headers, HTTP/2, and cookie jar.');
 } else {
@@ -745,9 +746,15 @@ while (!empty($queue) && $round < 12) {
 
                 // set a host-level backoff to avoid hammering the same host
                 $backoffSecs = min(3600, $wait * (int)pow(2, max(0, $proxyAttempt - 1)));
-                if ($host) $hostBackoff[$host] = time() + $backoffSecs;
-
-                if ($proxyAttempt <= count(dl_proxy_pool())) {
+                if ($host) {
+                    $hostBackoff[$host] = time() + $backoffSecs;
+                    // Inform client of host backoff window
+                    dl_sse('backoff', ['host' => $host, 'secs' => $backoffSecs, 'attempt' => $proxyAttempt]);
+                }
+                if (!$clientAutoRetry) {
+                    dl_log('warn', "Client disabled auto-retry — skipping proxy retries for {$u}");
+                    $rateLimited[$u] = $wait;
+                } elseif ($proxyAttempt <= count(dl_proxy_pool())) {
                     $errMsg = $r['err'] ? " ({$r['err']})" : '';
                     dl_log('warn', "429 for {$u}{$errMsg} — scheduling retry with proxy attempt {$proxyAttempt} after {$backoffSecs}s");
                     // schedule for next rounds; will be retried with proxyAttempt set

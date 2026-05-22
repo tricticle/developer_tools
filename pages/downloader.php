@@ -81,6 +81,20 @@
                 <input type="text" id="dlOut" value="downloaded"
                     class="search-input" style="padding:8px 12px;font-size:13px;">
             </div>
+            <!-- Auto-retry proxies -->
+            <div class="flex flex-col justify-between">
+                <label class="text-xs font-bold mb-1 block" style="color:var(--muted);">Auto-retry (proxies)</label>
+                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;height:40px;">
+                    <div class="relative" style="flex-shrink:0;">
+                        <input type="checkbox" id="dlAutoRetry" checked class="sr-only">
+                        <div id="dlAutoRetryTrack" onclick="dlToggle('dlAutoRetry','dlAutoRetryTrack')"
+                            style="width:38px;height:21px;border-radius:100px;background:var(--accent);cursor:pointer;position:relative;transition:background .2s;">
+                            <div id="dlAutoRetryThumb" style="position:absolute;top:2.5px;left:18px;width:16px;height:16px;background:#fff;border-radius:50%;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:left .2s;"></div>
+                        </div>
+                    </div>
+                    <span class="text-sm" style="color:var(--ink);">Enabled</span>
+                </label>
+            </div>
         </div>
     </div>
 

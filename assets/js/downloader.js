@@ -6,6 +6,7 @@ let _dlStream = null;
 let _dlTimerInterval = null;
 let _dlTimerSecs = 3600;
 let _dlSessionId = null;
+let _dlHostBackoffs = {}; // host => {expires:ts,intervalId}
 
 // ── Toggle helper (checkbox-as-track) ──────────────────────────
 function dlToggle(checkId, trackId) {
@@ -175,6 +176,8 @@ function dlStart() {
     if (deep) fd.append('deepscan',   '1');
     if (browser) fd.append('browser',    '1');
     if (zip)  fd.append('create_zip', '1');
+    const autoRetry = document.getElementById('dlAutoRetry')?.checked ? '1' : '';
+    if (autoRetry) fd.append('auto_retry', '1');
 
     const controller = new AbortController();
     _dlStream = controller;
@@ -230,6 +233,11 @@ function dlStart() {
 
                         } else if (event === 'done') {
                             dlHandleDone(parsed, !!zip);
+                        } else if (event === 'backoff') {
+                            // parsed: {host, secs, attempt}
+                            if (parsed.host && parsed.secs) {
+                                dlHandleHostBackoff(parsed.host, parsed.secs, parsed.attempt || 0);
+                            }
                         } else if (event === 'error') {
                             dlDisableUnloadWarning();
                             dlLog('err', parsed.msg || 'Unknown error');
@@ -316,6 +324,54 @@ function dlHandleDone(data, wantZip) {
     }
 
     refreshIcons();
+}
+
+// ── Host backoff UI handling ─────────────────────────────────
+function dlHandleHostBackoff(host, secs, attempt) {
+    try {
+        const now = Math.floor(Date.now() / 1000);
+        const expires = now + Math.max(1, Math.floor(secs));
+        // create container if needed
+        let wrap = document.getElementById('dlHostBackoffs');
+        if (!wrap) {
+            const parent = document.getElementById('dlLogWrap') || document.body;
+            wrap = document.createElement('div');
+            wrap.id = 'dlHostBackoffs';
+            wrap.style = 'margin:10px 0;padding:10px;border:1px dashed var(--border);border-radius:8px;background:transparent;font-size:13px;';
+            parent.insertBefore(wrap, parent.firstChild.nextSibling);
+        }
+
+        // clear existing timer
+        if (_dlHostBackoffs[host] && _dlHostBackoffs[host].intervalId) {
+            clearInterval(_dlHostBackoffs[host].intervalId);
+        }
+
+        // create element
+        let el = document.getElementById('dlBackoff_' + host.replace(/[^a-z0-9]/gi, '_'));
+        if (!el) {
+            el = document.createElement('div');
+            el.id = 'dlBackoff_' + host.replace(/[^a-z0-9]/gi, '_');
+            el.style = 'display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:6px;background:rgba(59,91,219,0.03);margin-bottom:6px;';
+            wrap.appendChild(el);
+        }
+
+        function updateNow() {
+            const nowt = Math.floor(Date.now() / 1000);
+            const rem = Math.max(0, expires - nowt);
+            const m = String(Math.floor(rem / 60)).padStart(2,'0');
+            const s = String(rem % 60).padStart(2,'0');
+            el.innerHTML = `<strong style="min-width:220px;display:inline-block;color:var(--ink);">Host backoff: ${host}</strong> <span style="color:var(--muted);">retry attempt ${attempt} · resumes in ${m}:${s}</span>`;
+            if (rem <= 0) {
+                clearInterval(_dlHostBackoffs[host].intervalId);
+                el.remove();
+                delete _dlHostBackoffs[host];
+            }
+        }
+
+        updateNow();
+        const id = setInterval(updateNow, 1000);
+        _dlHostBackoffs[host] = {expires, intervalId: id};
+    } catch (e) { console.error(e); }
 }
 
 function dlShowPopup(message) {
