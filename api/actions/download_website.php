@@ -27,7 +27,7 @@ ignore_user_abort(true);
 define('DL_CONCURRENCY',   12);
 define('DL_MAX_RETRIES',    3);
 define('DL_MAX_FILE',  200 * 1024 * 1024);
-define('DL_CONN_TIMEOUT',  15);
+define('DL_CONN_TIMEOUT',  10);
 define('DL_TIMEOUT',       90);
 define('DL_PAGE_TIMEOUT',  20);
 define('DL_UA', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36');
@@ -96,9 +96,9 @@ function dl_browser_headers(string $url, ?string $referer = null, string $secFet
         $site = parse_url($referer, PHP_URL_HOST) === $host ? 'same-origin' : 'cross-site';
     }
     $headers = [
-        'Accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,image/apng,*/*;q=0.8',
+        'Accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8',
         'Accept-Language: en-US,en;q=0.9',
-        'Accept-Encoding: gzip, deflate',
+        'Accept-Encoding: gzip, deflate, br',
         'Cache-Control: no-cache',
         'Pragma: no-cache',
         'DNT: 1',
@@ -400,9 +400,10 @@ function dl_fetch_page(string $url, bool $browserMode = true): array {
         CURLOPT_CONNECTTIMEOUT => DL_CONN_TIMEOUT,
         CURLOPT_TIMEOUT        => DL_PAGE_TIMEOUT,
         CURLOPT_USERAGENT      => $ua,
-        CURLOPT_ENCODING       => 'gzip, deflate',
+        CURLOPT_ENCODING       => 'gzip, deflate, br',
         CURLOPT_SSL_VERIFYPEER => false,
         CURLOPT_SSL_VERIFYHOST => false,
+        CURLOPT_HTTP_VERSION   => CURL_HTTP_VERSION_2_0,
         CURLOPT_HTTPHEADER     => $browserMode
             ? dl_browser_headers($url, null, 'document')
             : [
@@ -506,7 +507,8 @@ function dl_batch(array $urls, string $outDir, string $host = '', int $proxyAtte
             CURLOPT_USERAGENT      => $ua,
             CURLOPT_SSL_VERIFYPEER => false,
             CURLOPT_SSL_VERIFYHOST => false,
-            CURLOPT_ENCODING       => 'gzip, deflate',
+            CURLOPT_ENCODING       => 'gzip, deflate, br',
+            CURLOPT_HTTP_VERSION   => CURL_HTTP_VERSION_2_0,
             CURLOPT_HTTPHEADER     => $headersList,
             CURLOPT_HEADERFUNCTION => function($ch, $header) use ($url, &$headers) {
                 $headers[$url] .= $header;
