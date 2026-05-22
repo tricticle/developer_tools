@@ -120,9 +120,16 @@ function dl_browser_headers(string $url, ?string $referer = null, string $secFet
 
 // Pick next proxy for a URL (round-robin per host)
 $_dlProxyIndex = [];
-function dl_next_proxy(string $host): string {
+function dl_next_proxy(string $host, int $attempt = 0): string {
     global $_dlProxyIndex;
     $pool = dl_proxy_pool();
+    if (count($pool) === 0) return '';
+    // If explicit attempt provided, pick that slot (1-based attempt -> 0-based index)
+    if ($attempt > 0) {
+        $idx = ($attempt - 1) % count($pool);
+        return $pool[$idx];
+    }
+    // Otherwise use round-robin per host
     $idx = ($_dlProxyIndex[$host] ?? 0) % count($pool);
     $_dlProxyIndex[$host] = $idx + 1;
     return $pool[$idx];
@@ -518,7 +525,8 @@ function dl_batch(array $urls, string $outDir, string $host = '', int $proxyAtte
 
         // Attach proxy if we're in a proxy attempt
         if ($proxyAttempt > 0) {
-            $proxy = dl_next_proxy(parse_url($url, PHP_URL_HOST) ?? '');
+            $hostForProxy = parse_url($url, PHP_URL_HOST) ?? '';
+            $proxy = dl_next_proxy($hostForProxy, $proxyAttempt);
             if ($proxy) {
                 $curlOpts[CURLOPT_PROXY] = $proxy;
                 if (str_starts_with($proxy, 'socks5://')) {
@@ -675,18 +683,47 @@ if (empty($queue)) {
 $deepScanQueue = [];
 $round = 0;
 
+$hostBackoff = []; // host => unix timestamp when it's okay to resume
+
 while (!empty($queue) && $round < 12) {
     $round++;
     dl_log('head', "═ Round {$round} — " . count($queue) . " URLs");
+
+    // Respect per-host backoff windows to avoid repeated 429s
+    $workQueue = [];
+    $deferred  = [];
+    foreach ($queue as $qUrl) {
+        $h = parse_url($qUrl, PHP_URL_HOST) ?? '';
+        if ($h && isset($hostBackoff[$h]) && time() < $hostBackoff[$h]) {
+            $deferred[] = $qUrl;
+        } else {
+            $workQueue[] = $qUrl;
+        }
+    }
+    if (empty($workQueue)) {
+        // Nothing we can do this round; sleep briefly until next host backoff expires
+        $waits = array_values($hostBackoff);
+        $soon = $waits ? max(1, min(5, min($waits) - time())) : 1;
+        dl_log('info', "All hosts backed off; sleeping {$soon}s");
+        sleep($soon);
+        // retry deferred later
+        $queue = $deferred;
+        continue;
+    }
 
     $nextQueue    = [];
     $rateLimited  = []; // url => wait_secs
     $cdnQueue     = []; // [original, cdn, priority]
 
-    foreach (array_chunk($queue, $conc) as $bIdx => $batch) {
+        foreach (array_chunk($workQueue, $conc) as $bIdx => $batch) {
         try { dl_check_timeout(); } catch (RuntimeException $e) { break 2; }
 
-$results = dl_batch($batch, $outDir, '', 0, $browserMode);
+            // If any URL in the batch has a proxy attempt scheduled, pass the highest attempt
+            $batchProxyAttempt = 0;
+            foreach ($batch as $bu) {
+                $batchProxyAttempt = max($batchProxyAttempt, $retryMap[$bu . '_proxy'] ?? 0);
+            }
+            $results = dl_batch($batch, $outDir, '', $batchProxyAttempt, $browserMode);
 
         foreach ($results as $u => $r) {
             if (!empty($r['cached'])) { $stats['skip']++; continue; }
@@ -700,32 +737,25 @@ $results = dl_batch($batch, $outDir, '', 0, $browserMode);
                 }
 
             } elseif ($r['code'] === 429) {
-                // 429 — rotate proxy
-                $wait = $r['retryAfter'] ?? 5;
+                // 429 — schedule exponential backoff and optionally try proxies on later attempts
+                $wait = max(5, (int)($r['retryAfter'] ?? 5));
+                $host = parse_url($u, PHP_URL_HOST) ?? '';
                 $proxyAttempt = ($retryMap[$u . '_proxy'] ?? 0) + 1;
                 $retryMap[$u . '_proxy'] = $proxyAttempt;
 
+                // set a host-level backoff to avoid hammering the same host
+                $backoffSecs = min(3600, $wait * (int)pow(2, max(0, $proxyAttempt - 1)));
+                if ($host) $hostBackoff[$host] = time() + $backoffSecs;
+
                 if ($proxyAttempt <= count(dl_proxy_pool())) {
                     $errMsg = $r['err'] ? " ({$r['err']})" : '';
-                    dl_log('warn', "429 for {$u}{$errMsg} — rotating proxy (attempt {$proxyAttempt})");
-                    // Re-download immediately via proxy
-                    $proxyResult = dl_batch([$u], $outDir, parse_url($u, PHP_URL_HOST) ?? '', $proxyAttempt, $browserMode);
-                    $pr = $proxyResult[$u] ?? ['ok' => false, 'code' => 0, 'size' => 0, 'err' => 'proxy retry failed'];
-                    if ($pr['ok']) {
-                        dl_log('cdn', "Proxy OK: {$u} (" . dl_fmt_size($pr['size']) . ")");
-                        $stats['ok']++;
-                        $stats['bytes'] += $pr['size'];
-                        if ($deepScan && dl_is_deep_scannable($u)) {
-                            $deepScanQueue[] = ['url' => $u, 'file' => $pr['dest']];
-                        }
-                    } else {
-                        $errMsg = $pr['err'] ? " ({$pr['err']})" : '';
-                        dl_log('warn', "Proxy failed too{$errMsg} — queuing for CDN fallback: {$u}");
-                        $rateLimited[$u] = $wait;
-                    }
+                    dl_log('warn', "429 for {$u}{$errMsg} — scheduling retry with proxy attempt {$proxyAttempt} after {$backoffSecs}s");
+                    // schedule for next rounds; will be retried with proxyAttempt set
+                    $nextQueue[] = $u;
+                    $stats['retry']++;
                 } else {
                     $errMsg = $r['err'] ? " ({$r['err']})" : '';
-                    dl_log('warn', "All proxies exhausted for {$u}{$errMsg} — CDN fallback");
+                    dl_log('warn', "All proxies exhausted for {$u}{$errMsg} — queuing for CDN fallback");
                     $rateLimited[$u] = $wait;
                 }
 
@@ -823,7 +853,7 @@ $results = dl_batch($batch, $outDir, '', 0, $browserMode);
         }
     }
 
-    $queue = array_unique($nextQueue);
+    $queue = array_unique(array_merge($nextQueue, $deferred));
 }
 
 // -- Phase 2: deep scan --
