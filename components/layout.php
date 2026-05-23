@@ -179,6 +179,84 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             <i data-lucide="palette"></i> Colour Generator
         </a>
         <div class="sp-divider"></div>
+        <div class="sp-label">Security &amp; Privacy</div>
+        <a class="sp-item" href="?page=hash" data-page="hash" onclick="return navigateTo('hash')">
+            <i data-lucide="lock"></i> Hash Generator
+        </a>
+        <a class="sp-item" href="?page=jwt" data-page="jwt" onclick="return navigateTo('jwt')">
+            <i data-lucide="key-round"></i> JWT Decoder
+        </a>
+        <a class="sp-item" href="?page=ssl" data-page="ssl" onclick="return navigateTo('ssl')">
+            <i data-lucide="shield-check"></i> SSL Certificate Checker
+        </a>
+        <a class="sp-item" href="?page=secheaders" data-page="secheaders" onclick="return navigateTo('secheaders')">
+            <i data-lucide="shield-half"></i> Security Headers
+        </a>
+        <div class="sp-divider"></div>
+        <div class="sp-label">Encode &amp; Convert</div>
+        <a class="sp-item" href="?page=base64" data-page="base64" onclick="return navigateTo('base64')">
+            <i data-lucide="binary"></i> Base64 Encoder/Decoder
+        </a>
+        <a class="sp-item" href="?page=urlencode" data-page="urlencode" onclick="return navigateTo('urlencode')">
+            <i data-lucide="link"></i> URL Encoder/Decoder
+        </a>
+        <a class="sp-item" href="?page=jsonconvert" data-page="jsonconvert" onclick="return navigateTo('jsonconvert')">
+            <i data-lucide="shuffle"></i> JSON ↔ YAML ↔ TOML
+        </a>
+        <a class="sp-item" href="?page=csvconvert" data-page="csvconvert" onclick="return navigateTo('csvconvert')">
+            <i data-lucide="table"></i> CSV / JSON / XML
+        </a>
+        <a class="sp-item" href="?page=timestamp" data-page="timestamp" onclick="return navigateTo('timestamp')">
+            <i data-lucide="clock"></i> Timestamp Converter
+        </a>
+        <div class="sp-divider"></div>
+        <div class="sp-label">Developer Utilities</div>
+        <a class="sp-item" href="?page=regex" data-page="regex" onclick="return navigateTo('regex')">
+            <i data-lucide="regex"></i> Regex Tester
+        </a>
+        <a class="sp-item" href="?page=diffcheck" data-page="diffcheck" onclick="return navigateTo('diffcheck')">
+            <i data-lucide="diff"></i> Diff Checker
+        </a>
+        <a class="sp-item" href="?page=cron" data-page="cron" onclick="return navigateTo('cron')">
+            <i data-lucide="timer"></i> Cron Builder
+        </a>
+        <a class="sp-item" href="?page=lorem" data-page="lorem" onclick="return navigateTo('lorem')">
+            <i data-lucide="text"></i> Lorem Ipsum Generator
+        </a>
+        <a class="sp-item" href="?page=markdown" data-page="markdown" onclick="return navigateTo('markdown')">
+            <i data-lucide="file-text"></i> Markdown Editor
+        </a>
+        <div class="sp-divider"></div>
+        <div class="sp-label">CSS &amp; Design</div>
+        <a class="sp-item" href="?page=gradient" data-page="gradient" onclick="return navigateTo('gradient')">
+            <i data-lucide="paintbrush"></i> CSS Gradient Generator
+        </a>
+        <a class="sp-item" href="?page=boxshadow" data-page="boxshadow" onclick="return navigateTo('boxshadow')">
+            <i data-lucide="square-dashed"></i> Box Shadow Builder
+        </a>
+        <a class="sp-item" href="?page=ogpreview" data-page="ogpreview" onclick="return navigateTo('ogpreview')">
+            <i data-lucide="image"></i> OG Image Preview
+        </a>
+        <a class="sp-item" href="?page=favicon" data-page="favicon" onclick="return navigateTo('favicon')">
+            <i data-lucide="star"></i> Favicon Generator
+        </a>
+        <div class="sp-divider"></div>
+        <div class="sp-label">Network &amp; Performance</div>
+        <a class="sp-item" href="?page=httpinspect" data-page="httpinspect" onclick="return navigateTo('httpinspect')">
+            <i data-lucide="activity"></i> HTTP Inspector
+        </a>
+        <a class="sp-item" href="?page=pagespeed" data-page="pagespeed" onclick="return navigateTo('pagespeed')">
+            <i data-lucide="gauge"></i> Page Speed &amp; Vitals
+        </a>
+        <div class="sp-divider"></div>
+        <div class="sp-label">Text &amp; Content</div>
+        <a class="sp-item" href="?page=readability" data-page="readability" onclick="return navigateTo('readability')">
+            <i data-lucide="book-open"></i> Readability Analyzer
+        </a>
+        <a class="sp-item" href="?page=wordcount" data-page="wordcount" onclick="return navigateTo('wordcount')">
+            <i data-lucide="align-left"></i> Word Counter
+        </a>
+        <div class="sp-divider"></div>
         <div class="sp-label">Info</div>
         <a class="sp-item" href="?page=about" data-page="about" onclick="return navigateTo('about')">
             <i data-lucide="info"></i> About

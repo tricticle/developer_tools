@@ -13,7 +13,7 @@ const PAGE_META = {
     browser:     { label: 'Browser & UA',            icon: 'monitor' },
     ip:          { label: 'IP Address Info',         icon: 'wifi' },
     downloader:  { label: 'Website Downloader',      icon: 'download' },
-    robots:      { label: 'robots.txt & ads.txt Validator', icon: 'shield' },
+    robots:      { label: 'robots.txt & ads.txt',    icon: 'shield' },
     caseconvert: { label: 'Text Case Converter',     icon: 'case-sensitive' },
     qr:          { label: 'QR Code Generator',       icon: 'qr-code' },
     codeformat:  { label: 'Code Formatter',          icon: 'code-2' },
@@ -21,6 +21,34 @@ const PAGE_META = {
     colorgen:    { label: 'Colour Generator',        icon: 'palette' },
     about:       { label: 'About',                  icon: 'info' },
     privacy:     { label: 'Privacy Policy',         icon: 'shield-check' },
+    // Security & Privacy
+    hash:        { label: 'Hash Generator',          icon: 'lock' },
+    jwt:         { label: 'JWT Decoder',             icon: 'key-round' },
+    ssl:         { label: 'SSL Certificate Checker', icon: 'shield-check' },
+    secheaders:  { label: 'Security Headers',        icon: 'shield-half' },
+    // Encode & Convert
+    base64:      { label: 'Base64 Encoder/Decoder',  icon: 'binary' },
+    urlencode:   { label: 'URL Encoder/Decoder',     icon: 'link' },
+    jsonconvert: { label: 'JSON ↔ YAML ↔ TOML',     icon: 'shuffle' },
+    csvconvert:  { label: 'CSV / JSON / XML',        icon: 'table' },
+    timestamp:   { label: 'Timestamp Converter',     icon: 'clock' },
+    // Developer Utilities
+    regex:       { label: 'Regex Tester',            icon: 'regex' },
+    diffcheck:   { label: 'Diff Checker',            icon: 'diff' },
+    cron:        { label: 'Cron Builder',            icon: 'timer' },
+    lorem:       { label: 'Lorem Ipsum Generator',   icon: 'text' },
+    markdown:    { label: 'Markdown Editor',         icon: 'file-text' },
+    // CSS & Design
+    gradient:    { label: 'CSS Gradient Generator',  icon: 'paintbrush' },
+    boxshadow:   { label: 'Box Shadow Builder',      icon: 'square-dashed' },
+    ogpreview:   { label: 'OG Image Preview',        icon: 'image' },
+    favicon:     { label: 'Favicon Generator',       icon: 'star' },
+    // Network & Performance
+    httpinspect: { label: 'HTTP Inspector',          icon: 'activity' },
+    pagespeed:   { label: 'Page Speed & Vitals',     icon: 'gauge' },
+    // Text & Content
+    readability: { label: 'Readability Analyzer',    icon: 'book-open' },
+    wordcount:   { label: 'Word Counter',            icon: 'align-left' },
 };
 
 let currentPage = 'home';

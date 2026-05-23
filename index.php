@@ -14,7 +14,19 @@ if (isset($_GET['action'])) {
 // --- Determine which page to show ---
 $page = $_GET['page'] ?? 'home';
 $validPages = ['home', 'audit', 'robots', 'dns', 'mx', 'whois', 'browser', 'ip', 'downloader',
-               'caseconvert', 'qr', 'codeformat', 'numgen', 'colorgen', 'about', 'privacy'];
+               'caseconvert', 'qr', 'codeformat', 'numgen', 'colorgen', 'about', 'privacy',
+               // Security & Privacy
+               'hash', 'jwt', 'ssl', 'secheaders',
+               // Encode & Convert
+               'base64', 'urlencode', 'jsonconvert', 'csvconvert', 'timestamp',
+               // Developer Utilities
+               'regex', 'diffcheck', 'cron', 'lorem', 'markdown',
+               // CSS & Design
+               'gradient', 'boxshadow', 'ogpreview', 'favicon',
+               // Network & Performance
+               'httpinspect', 'pagespeed',
+               // Text & Content
+               'readability', 'wordcount'];
 if (!in_array($page, $validPages)) {
     $page = 'home';
 }
@@ -393,6 +405,364 @@ if (!in_array($page, $validPages)) {
         </div>
       </article>
 
+      <!-- ══ SECURITY & PRIVACY ══ -->
+      <article class="tool-card" onclick="navigateTo('hash')" tabindex="0" role="button" aria-label="Open Hash Generator">
+        <div class="tool-icon" style="background:linear-gradient(135deg,#dc2626,#b91c1c);">
+          <i data-lucide="lock" style="width:22px;height:22px;color:#fff;"></i>
+        </div>
+        <div class="tool-body">
+          <h3 class="tool-name">Hash Generator</h3>
+          <p class="tool-desc">MD5, SHA-1, SHA-256, SHA-512, SHA-3 &amp; HMAC — compare &amp; verify hashes instantly, entirely client-side.</p>
+          <ul class="tool-features">
+            <li><i data-lucide="check" class="icon-sm"></i> 5 hash algorithms + HMAC</li>
+            <li><i data-lucide="check" class="icon-sm"></i> Compare &amp; verify hashes</li>
+            <li><i data-lucide="check" class="icon-sm"></i> Runs 100% in your browser</li>
+          </ul>
+          <div class="tool-cta"><span class="tool-cta-btn">Generate Hash <i data-lucide="arrow-right" class="icon-sm"></i></span></div>
+        </div>
+      </article>
+
+      <article class="tool-card" onclick="navigateTo('jwt')" tabindex="0" role="button" aria-label="Open JWT Decoder">
+        <div class="tool-icon" style="background:linear-gradient(135deg,#7c3aed,#6d28d9);">
+          <i data-lucide="key-round" style="width:22px;height:22px;color:#fff;"></i>
+        </div>
+        <div class="tool-body">
+          <h3 class="tool-name">JWT Decoder &amp; Inspector</h3>
+          <p class="tool-desc">Paste any JWT — decode header, payload, verify expiry, check claims. Nothing sent to server.</p>
+          <ul class="tool-features">
+            <li><i data-lucide="check" class="icon-sm"></i> Decode header &amp; payload</li>
+            <li><i data-lucide="check" class="icon-sm"></i> Expiry countdown &amp; status</li>
+            <li><i data-lucide="check" class="icon-sm"></i> All standard claims displayed</li>
+          </ul>
+          <div class="tool-cta"><span class="tool-cta-btn">Decode JWT <i data-lucide="arrow-right" class="icon-sm"></i></span></div>
+        </div>
+      </article>
+
+      <article class="tool-card" onclick="navigateTo('ssl')" tabindex="0" role="button" aria-label="Open SSL Checker">
+        <div class="tool-icon" style="background:linear-gradient(135deg,#059669,#047857);">
+          <i data-lucide="shield-check" style="width:22px;height:22px;color:#fff;"></i>
+        </div>
+        <div class="tool-body">
+          <h3 class="tool-name">SSL / TLS Certificate Checker</h3>
+          <p class="tool-desc">Check cert validity, expiry countdown, issuer, SANs, HSTS status &amp; HTTP/2 support.</p>
+          <ul class="tool-features">
+            <li><i data-lucide="check" class="icon-sm"></i> Expiry days remaining</li>
+            <li><i data-lucide="check" class="icon-sm"></i> Cert chain &amp; issuer info</li>
+            <li><i data-lucide="check" class="icon-sm"></i> HSTS &amp; HTTP/2 check</li>
+          </ul>
+          <div class="tool-cta"><span class="tool-cta-btn">Check SSL <i data-lucide="arrow-right" class="icon-sm"></i></span></div>
+        </div>
+      </article>
+
+      <article class="tool-card" onclick="navigateTo('secheaders')" tabindex="0" role="button" aria-label="Open Security Headers">
+        <div class="tool-icon" style="background:linear-gradient(135deg,#0ea5e9,#0284c7);">
+          <i data-lucide="shield-half" style="width:22px;height:22px;color:#fff;"></i>
+        </div>
+        <div class="tool-body">
+          <h3 class="tool-name">HTTP Security Headers</h3>
+          <p class="tool-desc">Scan CSP, HSTS, X-Frame-Options, Referrer-Policy, Permissions-Policy — graded A–F.</p>
+          <ul class="tool-features">
+            <li><i data-lucide="check" class="icon-sm"></i> A–F security grade</li>
+            <li><i data-lucide="check" class="icon-sm"></i> 9 security headers checked</li>
+            <li><i data-lucide="check" class="icon-sm"></i> Actionable descriptions</li>
+          </ul>
+          <div class="tool-cta"><span class="tool-cta-btn">Scan Headers <i data-lucide="arrow-right" class="icon-sm"></i></span></div>
+        </div>
+      </article>
+
+      <!-- ══ ENCODE & CONVERT ══ -->
+      <article class="tool-card" onclick="navigateTo('base64')" tabindex="0" role="button" aria-label="Open Base64 Tool">
+        <div class="tool-icon" style="background:linear-gradient(135deg,#f59e0b,#d97706);">
+          <i data-lucide="binary" style="width:22px;height:22px;color:#fff;"></i>
+        </div>
+        <div class="tool-body">
+          <h3 class="tool-name">Base64 Encoder / Decoder</h3>
+          <p class="tool-desc">Text, URLs and file-to-Base64 conversion. URL-safe &amp; standard variants.</p>
+          <ul class="tool-features">
+            <li><i data-lucide="check" class="icon-sm"></i> Encode &amp; decode text</li>
+            <li><i data-lucide="check" class="icon-sm"></i> File to Base64 support</li>
+            <li><i data-lucide="check" class="icon-sm"></i> URL-safe mode</li>
+          </ul>
+          <div class="tool-cta"><span class="tool-cta-btn">Encode / Decode <i data-lucide="arrow-right" class="icon-sm"></i></span></div>
+        </div>
+      </article>
+
+      <article class="tool-card" onclick="navigateTo('urlencode')" tabindex="0" role="button" aria-label="Open URL Encoder">
+        <div class="tool-icon" style="background:linear-gradient(135deg,#3b5bdb,#2563eb);">
+          <i data-lucide="link" style="width:22px;height:22px;color:#fff;"></i>
+        </div>
+        <div class="tool-body">
+          <h3 class="tool-name">URL Encoder / Decoder</h3>
+          <p class="tool-desc">Percent-encode, decode, parse query strings &amp; build URLs from parts.</p>
+          <ul class="tool-features">
+            <li><i data-lucide="check" class="icon-sm"></i> Encode &amp; decode URLs</li>
+            <li><i data-lucide="check" class="icon-sm"></i> URL parser with all components</li>
+            <li><i data-lucide="check" class="icon-sm"></i> Query param breakdown</li>
+          </ul>
+          <div class="tool-cta"><span class="tool-cta-btn">Encode URL <i data-lucide="arrow-right" class="icon-sm"></i></span></div>
+        </div>
+      </article>
+
+      <article class="tool-card" onclick="navigateTo('jsonconvert')" tabindex="0" role="button" aria-label="Open JSON Converter">
+        <div class="tool-icon" style="background:linear-gradient(135deg,#ec4899,#db2777);">
+          <i data-lucide="shuffle" style="width:22px;height:22px;color:#fff;"></i>
+        </div>
+        <div class="tool-body">
+          <h3 class="tool-name">JSON ↔ YAML ↔ TOML</h3>
+          <p class="tool-desc">Convert between formats instantly. Pretty-print, minify &amp; validate JSON, YAML and TOML.</p>
+          <ul class="tool-features">
+            <li><i data-lucide="check" class="icon-sm"></i> JSON ↔ YAML ↔ TOML</li>
+            <li><i data-lucide="check" class="icon-sm"></i> Pretty-print &amp; minify</li>
+            <li><i data-lucide="check" class="icon-sm"></i> Syntax error detection</li>
+          </ul>
+          <div class="tool-cta"><span class="tool-cta-btn">Convert Format <i data-lucide="arrow-right" class="icon-sm"></i></span></div>
+        </div>
+      </article>
+
+      <article class="tool-card" onclick="navigateTo('csvconvert')" tabindex="0" role="button" aria-label="Open CSV Converter">
+        <div class="tool-icon" style="background:linear-gradient(135deg,#10b981,#059669);">
+          <i data-lucide="table" style="width:22px;height:22px;color:#fff;"></i>
+        </div>
+        <div class="tool-body">
+          <h3 class="tool-name">CSV / JSON / XML Converter</h3>
+          <p class="tool-desc">Paste CSV → get JSON array or XML. Paste JSON → get CSV. Smart column detection.</p>
+          <ul class="tool-features">
+            <li><i data-lucide="check" class="icon-sm"></i> CSV ↔ JSON ↔ XML</li>
+            <li><i data-lucide="check" class="icon-sm"></i> Smart column detection</li>
+            <li><i data-lucide="check" class="icon-sm"></i> Pretty &amp; minified output</li>
+          </ul>
+          <div class="tool-cta"><span class="tool-cta-btn">Convert Data <i data-lucide="arrow-right" class="icon-sm"></i></span></div>
+        </div>
+      </article>
+
+      <article class="tool-card" onclick="navigateTo('timestamp')" tabindex="0" role="button" aria-label="Open Timestamp Converter">
+        <div class="tool-icon" style="background:linear-gradient(135deg,#0ea5e9,#0284c7);">
+          <i data-lucide="clock" style="width:22px;height:22px;color:#fff;"></i>
+        </div>
+        <div class="tool-body">
+          <h3 class="tool-name">Unix Timestamp Converter</h3>
+          <p class="tool-desc">Convert timestamps ↔ human dates. Live clock, relative time &amp; ISO 8601 output.</p>
+          <ul class="tool-features">
+            <li><i data-lucide="check" class="icon-sm"></i> Live current timestamp</li>
+            <li><i data-lucide="check" class="icon-sm"></i> Timestamp → multiple formats</li>
+            <li><i data-lucide="check" class="icon-sm"></i> Date → Unix &amp; ISO 8601</li>
+          </ul>
+          <div class="tool-cta"><span class="tool-cta-btn">Convert Time <i data-lucide="arrow-right" class="icon-sm"></i></span></div>
+        </div>
+      </article>
+
+      <!-- ══ DEVELOPER UTILITIES ══ -->
+      <article class="tool-card" onclick="navigateTo('regex')" tabindex="0" role="button" aria-label="Open Regex Tester">
+        <div class="tool-icon" style="background:linear-gradient(135deg,#8b5cf6,#7c3aed);">
+          <i data-lucide="regex" style="width:22px;height:22px;color:#fff;"></i>
+        </div>
+        <div class="tool-body">
+          <h3 class="tool-name">Regex Tester &amp; Explainer</h3>
+          <p class="tool-desc">Live regex with match highlighting, group capture display, flags &amp; match statistics.</p>
+          <ul class="tool-features">
+            <li><i data-lucide="check" class="icon-sm"></i> Live match highlighting</li>
+            <li><i data-lucide="check" class="icon-sm"></i> Capture group display</li>
+            <li><i data-lucide="check" class="icon-sm"></i> Flag toggles (g, i, m, s, u)</li>
+          </ul>
+          <div class="tool-cta"><span class="tool-cta-btn">Test Regex <i data-lucide="arrow-right" class="icon-sm"></i></span></div>
+        </div>
+      </article>
+
+      <article class="tool-card" onclick="navigateTo('diffcheck')" tabindex="0" role="button" aria-label="Open Diff Checker">
+        <div class="tool-icon" style="background:linear-gradient(135deg,#f97316,#ea580c);">
+          <i data-lucide="diff" style="width:22px;height:22px;color:#fff;"></i>
+        </div>
+        <div class="tool-body">
+          <h3 class="tool-name">Text / Code Diff Checker</h3>
+          <p class="tool-desc">Side-by-side or unified diff. Character, word, or line granularity with color-coded changes.</p>
+          <ul class="tool-features">
+            <li><i data-lucide="check" class="icon-sm"></i> Split &amp; unified views</li>
+            <li><i data-lucide="check" class="icon-sm"></i> Char / word / line diff</li>
+            <li><i data-lucide="check" class="icon-sm"></i> Added / removed stats</li>
+          </ul>
+          <div class="tool-cta"><span class="tool-cta-btn">Compare Text <i data-lucide="arrow-right" class="icon-sm"></i></span></div>
+        </div>
+      </article>
+
+      <article class="tool-card" onclick="navigateTo('cron')" tabindex="0" role="button" aria-label="Open Cron Builder">
+        <div class="tool-icon" style="background:linear-gradient(135deg,#6366f1,#4f46e5);">
+          <i data-lucide="timer" style="width:22px;height:22px;color:#fff;"></i>
+        </div>
+        <div class="tool-body">
+          <h3 class="tool-name">Cron Expression Builder</h3>
+          <p class="tool-desc">Visual cron builder + tester. Shows next 10 run times &amp; explains expression in plain English.</p>
+          <ul class="tool-features">
+            <li><i data-lucide="check" class="icon-sm"></i> Visual field builder</li>
+            <li><i data-lucide="check" class="icon-sm"></i> Next 10 run times</li>
+            <li><i data-lucide="check" class="icon-sm"></i> Quick presets</li>
+          </ul>
+          <div class="tool-cta"><span class="tool-cta-btn">Build Cron <i data-lucide="arrow-right" class="icon-sm"></i></span></div>
+        </div>
+      </article>
+
+      <article class="tool-card" onclick="navigateTo('lorem')" tabindex="0" role="button" aria-label="Open Lorem Ipsum Generator">
+        <div class="tool-icon" style="background:linear-gradient(135deg,#a855f7,#9333ea);">
+          <i data-lucide="text" style="width:22px;height:22px;color:#fff;"></i>
+        </div>
+        <div class="tool-body">
+          <h3 class="tool-name">Lorem Ipsum Generator</h3>
+          <p class="tool-desc">Paragraphs, sentences, words or lists — Lorem Ipsum &amp; Hipster Ipsum variants.</p>
+          <ul class="tool-features">
+            <li><i data-lucide="check" class="icon-sm"></i> Paragraphs, sentences, words</li>
+            <li><i data-lucide="check" class="icon-sm"></i> Classic &amp; Hipster variants</li>
+            <li><i data-lucide="check" class="icon-sm"></i> Customizable count</li>
+          </ul>
+          <div class="tool-cta"><span class="tool-cta-btn">Generate Text <i data-lucide="arrow-right" class="icon-sm"></i></span></div>
+        </div>
+      </article>
+
+      <article class="tool-card" onclick="navigateTo('markdown')" tabindex="0" role="button" aria-label="Open Markdown Editor">
+        <div class="tool-icon" style="background:linear-gradient(135deg,#1e2736,#374151);">
+          <i data-lucide="file-text" style="width:22px;height:22px;color:#fff;"></i>
+        </div>
+        <div class="tool-body">
+          <h3 class="tool-name">Markdown Preview &amp; Editor</h3>
+          <p class="tool-desc">Split-pane live Markdown with GitHub Flavored Markdown support. Export to HTML.</p>
+          <ul class="tool-features">
+            <li><i data-lucide="check" class="icon-sm"></i> Live split-pane preview</li>
+            <li><i data-lucide="check" class="icon-sm"></i> GFM tables, code blocks</li>
+            <li><i data-lucide="check" class="icon-sm"></i> Export to HTML file</li>
+          </ul>
+          <div class="tool-cta"><span class="tool-cta-btn">Open Editor <i data-lucide="arrow-right" class="icon-sm"></i></span></div>
+        </div>
+      </article>
+
+      <!-- ══ CSS & DESIGN ══ -->
+      <article class="tool-card" onclick="navigateTo('gradient')" tabindex="0" role="button" aria-label="Open Gradient Generator">
+        <div class="tool-icon" style="background:linear-gradient(135deg,#f59e0b,#ec4899);">
+          <i data-lucide="paintbrush" style="width:22px;height:22px;color:#fff;"></i>
+        </div>
+        <div class="tool-body">
+          <h3 class="tool-name">CSS Gradient Generator</h3>
+          <p class="tool-desc">Visual linear, radial &amp; conic gradient builder. Copy as CSS or Tailwind. Presets included.</p>
+          <ul class="tool-features">
+            <li><i data-lucide="check" class="icon-sm"></i> Linear, radial &amp; conic</li>
+            <li><i data-lucide="check" class="icon-sm"></i> Multi-stop color control</li>
+            <li><i data-lucide="check" class="icon-sm"></i> One-click CSS copy</li>
+          </ul>
+          <div class="tool-cta"><span class="tool-cta-btn">Build Gradient <i data-lucide="arrow-right" class="icon-sm"></i></span></div>
+        </div>
+      </article>
+
+      <article class="tool-card" onclick="navigateTo('boxshadow')" tabindex="0" role="button" aria-label="Open Box Shadow Builder">
+        <div class="tool-icon" style="background:linear-gradient(135deg,#6366f1,#818cf8);">
+          <i data-lucide="square-dashed" style="width:22px;height:22px;color:#fff;"></i>
+        </div>
+        <div class="tool-body">
+          <h3 class="tool-name">Box Shadow &amp; Filter Builder</h3>
+          <p class="tool-desc">Visual CSS box-shadow builder with layer stacking, blur/spread controls &amp; live preview.</p>
+          <ul class="tool-features">
+            <li><i data-lucide="check" class="icon-sm"></i> Multi-layer shadows</li>
+            <li><i data-lucide="check" class="icon-sm"></i> Inset shadow support</li>
+            <li><i data-lucide="check" class="icon-sm"></i> Live preview box</li>
+          </ul>
+          <div class="tool-cta"><span class="tool-cta-btn">Build Shadow <i data-lucide="arrow-right" class="icon-sm"></i></span></div>
+        </div>
+      </article>
+
+      <article class="tool-card" onclick="navigateTo('ogpreview')" tabindex="0" role="button" aria-label="Open OG Preview">
+        <div class="tool-icon" style="background:linear-gradient(135deg,#3b5bdb,#6366f1);">
+          <i data-lucide="image" style="width:22px;height:22px;color:#fff;"></i>
+        </div>
+        <div class="tool-body">
+          <h3 class="tool-name">OG Image &amp; Meta Card Preview</h3>
+          <p class="tool-desc">Preview how any URL looks on Twitter/X, Facebook &amp; LinkedIn social cards.</p>
+          <ul class="tool-features">
+            <li><i data-lucide="check" class="icon-sm"></i> Twitter/X &amp; Facebook previews</li>
+            <li><i data-lucide="check" class="icon-sm"></i> All OG &amp; Twitter meta tags</li>
+            <li><i data-lucide="check" class="icon-sm"></i> Image, title &amp; description</li>
+          </ul>
+          <div class="tool-cta"><span class="tool-cta-btn">Preview Card <i data-lucide="arrow-right" class="icon-sm"></i></span></div>
+        </div>
+      </article>
+
+      <article class="tool-card" onclick="navigateTo('favicon')" tabindex="0" role="button" aria-label="Open Favicon Generator">
+        <div class="tool-icon" style="background:linear-gradient(135deg,#f97316,#ea580c);">
+          <i data-lucide="star" style="width:22px;height:22px;color:#fff;"></i>
+        </div>
+        <div class="tool-body">
+          <h3 class="tool-name">Favicon Generator</h3>
+          <p class="tool-desc">Upload any image → get .ico, 16×16, 32×32, 48×48, 192×192, 512×512 PNGs + HTML snippet.</p>
+          <ul class="tool-features">
+            <li><i data-lucide="check" class="icon-sm"></i> 7 sizes generated</li>
+            <li><i data-lucide="check" class="icon-sm"></i> Download each size</li>
+            <li><i data-lucide="check" class="icon-sm"></i> Ready HTML &lt;link&gt; snippet</li>
+          </ul>
+          <div class="tool-cta"><span class="tool-cta-btn">Generate Favicons <i data-lucide="arrow-right" class="icon-sm"></i></span></div>
+        </div>
+      </article>
+
+      <!-- ══ NETWORK & PERFORMANCE ══ -->
+      <article class="tool-card" onclick="navigateTo('httpinspect')" tabindex="0" role="button" aria-label="Open HTTP Inspector">
+        <div class="tool-icon" style="background:linear-gradient(135deg,#0ea5e9,#38bdf8);">
+          <i data-lucide="activity" style="width:22px;height:22px;color:#fff;"></i>
+        </div>
+        <div class="tool-body">
+          <h3 class="tool-name">HTTP Response &amp; Headers Inspector</h3>
+          <p class="tool-desc">Send requests and inspect status codes, headers, redirect chains, timing &amp; response body.</p>
+          <ul class="tool-features">
+            <li><i data-lucide="check" class="icon-sm"></i> GET, HEAD &amp; POST support</li>
+            <li><i data-lucide="check" class="icon-sm"></i> Full redirect chain</li>
+            <li><i data-lucide="check" class="icon-sm"></i> All response headers</li>
+          </ul>
+          <div class="tool-cta"><span class="tool-cta-btn">Inspect HTTP <i data-lucide="arrow-right" class="icon-sm"></i></span></div>
+        </div>
+      </article>
+
+      <article class="tool-card" onclick="navigateTo('pagespeed')" tabindex="0" role="button" aria-label="Open Page Speed">
+        <div class="tool-icon" style="background:linear-gradient(135deg,#10b981,#14b8a6);">
+          <i data-lucide="gauge" style="width:22px;height:22px;color:#fff;"></i>
+        </div>
+        <div class="tool-body">
+          <h3 class="tool-name">Page Speed &amp; Core Web Vitals</h3>
+          <p class="tool-desc">Analyze LCP, CLS, INP, TTFB via Google PageSpeed Insights. Mobile + desktop scores.</p>
+          <ul class="tool-features">
+            <li><i data-lucide="check" class="icon-sm"></i> Performance, SEO, A11y scores</li>
+            <li><i data-lucide="check" class="icon-sm"></i> Core Web Vitals (LCP, CLS, INP)</li>
+            <li><i data-lucide="check" class="icon-sm"></i> Mobile &amp; desktop strategies</li>
+          </ul>
+          <div class="tool-cta"><span class="tool-cta-btn">Analyze Speed <i data-lucide="arrow-right" class="icon-sm"></i></span></div>
+        </div>
+      </article>
+
+      <!-- ══ TEXT & CONTENT ══ -->
+      <article class="tool-card" onclick="navigateTo('readability')" tabindex="0" role="button" aria-label="Open Readability Analyzer">
+        <div class="tool-icon" style="background:linear-gradient(135deg,#06b6d4,#0891b2);">
+          <i data-lucide="book-open" style="width:22px;height:22px;color:#fff;"></i>
+        </div>
+        <div class="tool-body">
+          <h3 class="tool-name">Readability &amp; Content Analyzer</h3>
+          <p class="tool-desc">Flesch-Kincaid, Gunning Fog, SMOG score. Word frequency heatmap &amp; sentence length chart.</p>
+          <ul class="tool-features">
+            <li><i data-lucide="check" class="icon-sm"></i> 4 readability scores</li>
+            <li><i data-lucide="check" class="icon-sm"></i> Top keyword frequency</li>
+            <li><i data-lucide="check" class="icon-sm"></i> Sentence length analysis</li>
+          </ul>
+          <div class="tool-cta"><span class="tool-cta-btn">Analyze Text <i data-lucide="arrow-right" class="icon-sm"></i></span></div>
+        </div>
+      </article>
+
+      <article class="tool-card" onclick="navigateTo('wordcount')" tabindex="0" role="button" aria-label="Open Word Counter">
+        <div class="tool-icon" style="background:linear-gradient(135deg,#ec4899,#db2777);">
+          <i data-lucide="align-left" style="width:22px;height:22px;color:#fff;"></i>
+        </div>
+        <div class="tool-body">
+          <h3 class="tool-name">Advanced Word &amp; Character Counter</h3>
+          <p class="tool-desc">Reading time, speaking time, top keywords, unique words &amp; sentence complexity.</p>
+          <ul class="tool-features">
+            <li><i data-lucide="check" class="icon-sm"></i> 8 real-time stats</li>
+            <li><i data-lucide="check" class="icon-sm"></i> Reading &amp; speaking time</li>
+            <li><i data-lucide="check" class="icon-sm"></i> Keyword frequency chart</li>
+          </ul>
+          <div class="tool-cta"><span class="tool-cta-btn">Count Words <i data-lucide="arrow-right" class="icon-sm"></i></span></div>
+        </div>
+      </article>
+
     </div><!-- /tools-grid -->
   </section>
 
@@ -554,6 +924,30 @@ if (!in_array($page, $validPages)) {
     <?php require __DIR__ . '/pages/about.php'; ?>
     <?php require __DIR__ . '/pages/privacy.php'; ?>
 
+    <?php /* ── New Tools ── */ ?>
+    <?php require __DIR__ . '/pages/hash.php'; ?>
+    <?php require __DIR__ . '/pages/jwt.php'; ?>
+    <?php require __DIR__ . '/pages/ssl.php'; ?>
+    <?php require __DIR__ . '/pages/secheaders.php'; ?>
+    <?php require __DIR__ . '/pages/base64.php'; ?>
+    <?php require __DIR__ . '/pages/urlencode.php'; ?>
+    <?php require __DIR__ . '/pages/jsonconvert.php'; ?>
+    <?php require __DIR__ . '/pages/csvconvert.php'; ?>
+    <?php require __DIR__ . '/pages/timestamp.php'; ?>
+    <?php require __DIR__ . '/pages/regex.php'; ?>
+    <?php require __DIR__ . '/pages/diffcheck.php'; ?>
+    <?php require __DIR__ . '/pages/cron.php'; ?>
+    <?php require __DIR__ . '/pages/lorem.php'; ?>
+    <?php require __DIR__ . '/pages/markdown.php'; ?>
+    <?php require __DIR__ . '/pages/gradient.php'; ?>
+    <?php require __DIR__ . '/pages/boxshadow.php'; ?>
+    <?php require __DIR__ . '/pages/ogpreview.php'; ?>
+    <?php require __DIR__ . '/pages/favicon.php'; ?>
+    <?php require __DIR__ . '/pages/httpinspect.php'; ?>
+    <?php require __DIR__ . '/pages/pagespeed.php'; ?>
+    <?php require __DIR__ . '/pages/readability.php'; ?>
+    <?php require __DIR__ . '/pages/wordcount.php'; ?>
+
     <?php require __DIR__ . '/components/google-toolbox.php'; ?>
 
 </div><!-- /page-wrap -->
@@ -672,6 +1066,28 @@ if (!in_array($page, $validPages)) {
 <script src="assets/js/codeformat.js"></script>
 <script src="assets/js/numgen.js"></script>
 <script src="assets/js/colorgen.js"></script>
+<script src="assets/js/hash.js"></script>
+<script src="assets/js/jwt.js"></script>
+<script src="assets/js/ssl.js"></script>
+<script src="assets/js/secheaders.js"></script>
+<script src="assets/js/base64.js"></script>
+<script src="assets/js/urlencode.js"></script>
+<script src="assets/js/jsonconvert.js"></script>
+<script src="assets/js/csvconvert.js"></script>
+<script src="assets/js/timestamp.js"></script>
+<script src="assets/js/regex.js"></script>
+<script src="assets/js/diffcheck.js"></script>
+<script src="assets/js/cron.js"></script>
+<script src="assets/js/lorem.js"></script>
+<script src="assets/js/markdown.js"></script>
+<script src="assets/js/gradient.js"></script>
+<script src="assets/js/boxshadow.js"></script>
+<script src="assets/js/ogpreview.js"></script>
+<script src="assets/js/favicon.js"></script>
+<script src="assets/js/httpinspect.js"></script>
+<script src="assets/js/pagespeed.js"></script>
+<script src="assets/js/readability.js"></script>
+<script src="assets/js/wordcount.js"></script>
 
 </body>
 </html>

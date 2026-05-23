@@ -1,0 +1,95 @@
+lick cards to select tools you want to add, then ask me to implement them.
+
+🔐 SECURITY & PRIVACY
+Hash Generator
+MD5, SHA-1, SHA-256, SHA-512, bcrypt, HMAC — compare & verify hashes instantly.
+Client-side
+High impact
+Uses crypto-js
+JWT Decoder & Inspector
+Paste any JWT — decode header, payload, verify expiry, check claims. No secrets sent to server.
+Client-side
+High impact
+SSL / TLS Certificate Checker
+Check cert validity, expiry countdown, chain, cipher suite, HSTS, and security headers for any domain.
+Server-side
+High impact
+HTTP Security Headers
+Scan CSP, HSTS, X-Frame-Options, Referrer-Policy, Permissions-Policy — grade A–F like securityheaders.com.
+Server-side
+🔄 ENCODE & CONVERT
+Base64 Encoder / Decoder
+Text, URLs and file-to-base64 conversion. Handles multi-line, URL-safe, and binary inputs cleanly.
+Client-side
+High impact
+URL Encoder / Decoder
+Percent-encode, decode, parse query strings, build URLs from parts. Shows each component clearly.
+Client-side
+JSON ↔ YAML ↔ TOML
+Convert between formats instantly. Pretty-print, minify, validate, and diff side-by-side.
+Client-side
+High impact
+Uses js-yaml
+CSV / JSON / XML Converter
+Paste CSV → get JSON array or XML. Paste JSON → get CSV table. Smart column detection.
+Client-side
+High impact
+Unix Timestamp Converter
+Convert timestamps ↔ human dates. Multiple timezone support, relative time, ISO 8601 output.
+Client-side
+🧪 DEVELOPER UTILITIES
+Regex Tester & Explainer
+Live regex with match highlighting, group capture display, flags, and AI-powered explanation of each part.
+Client-side
+High impact
+AI-powered
+Text / Code Diff Checker
+Side-by-side or inline diff. Character, word, or line granularity. Color-coded changes with stats.
+Client-side
+High impact
+Uses diff
+Cron Expression Builder
+Visual cron builder + tester. Shows next 10 run times, explains the expression in plain English.
+Client-side
+High impact
+Lorem Ipsum Generator
+Paragraphs, sentences, words, or lists. Supports Lorem Ipsum, Hipster Ipsum, and custom word lists.
+Client-side
+Markdown Preview & Editor
+Split-pane live Markdown with GitHub Flavored Markdown support. Export to HTML or PDF.
+Client-side
+Uses marked
+🎨 CSS & DESIGN
+CSS Gradient Generator
+Visual linear, radial, conic gradient builder. Copy as CSS, Tailwind, or SVG. Presets included.
+Client-side
+High impact
+Box Shadow & Filter Builder
+Visual CSS box-shadow builder with layer stacking, blur/spread controls, and live preview.
+Client-side
+OG Image / Meta Card Preview
+Preview how any URL's og:image, og:title, og:description look on Twitter, Facebook, LinkedIn.
+Server-side
+High impact
+Favicon Generator
+Upload any image → get .ico, 16×16, 32×32, 192×192, 512×512 PNGs + HTML snippet.
+Client-side
+High impact
+🌐 NETWORK & PERFORMANCE
+HTTP Response & Headers Inspector
+Send requests and inspect status codes, headers, redirect chains, timing, and response body.
+Server-side
+High impact
+Page Speed & Core Web Vitals
+Analyze LCP, CLS, FID/INP, TTFB via Google PageSpeed Insights API. Mobile + desktop scores.
+Server-side
+High impact
+AI-powered
+📝 TEXT & CONTENT
+Readability & Content Analyzer
+Flesch-Kincaid, Gunning Fog, SMOG score. Word frequency heatmap, sentence length chart.
+Client-side
+High impact
+Advanced Word & Character Counter
+Reading time, speaking time, top keywords, unique words, sentence complexity breakdown.
+Client-side

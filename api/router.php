@@ -46,6 +46,22 @@ switch ($action) {
         require __DIR__ . '/actions/dl_cleanup.php';
         break;
 
+    case 'ssl_check':
+        require __DIR__ . '/actions/ssl_check.php';
+        break;
+    case 'sec_headers':
+        require __DIR__ . '/actions/sec_headers.php';
+        break;
+    case 'og_preview':
+        require __DIR__ . '/actions/og_preview.php';
+        break;
+    case 'http_inspect':
+        require __DIR__ . '/actions/http_inspect.php';
+        break;
+    case 'page_speed':
+        require __DIR__ . '/actions/page_speed.php';
+        break;
+
     default:
         http_response_code(404);
         header('Content-Type: application/json');
