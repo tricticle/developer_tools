@@ -171,6 +171,12 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
 .page-section{display:none}
 .page-section.active{display:block;animation:fadeSlide .25s ease}
 
+/* ── AdSense: collapse unfilled/errored slots so they don't create blank space ── */
+ins.adsbygoogle[data-ad-status="unfilled"],
+ins.adsbygoogle[data-ad-status="error"]{display:none!important}
+#adsense-top:has(ins.adsbygoogle[data-ad-status="unfilled"]),
+#adsense-top:has(ins.adsbygoogle[data-ad-status="error"]){display:none!important}
+
 /* ── Page breadcrumb bar ── */
 #pageBreadcrumb{display:flex;align-items:center;gap:8px;padding:10px 16px;background:#fff;border:1.5px solid var(--border);border-radius:14px;margin-bottom:20px;font-size:12px;font-weight:600}
 #pageBreadcrumb .bc-sep{color:var(--muted)}
