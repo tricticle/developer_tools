@@ -999,6 +999,7 @@ if (!in_array($page, $validPages)) {
         <a href="https://facebook.com/tricticle"     target="_blank" rel="noopener" aria-label="Facebook"><i class="fa-brands fa-facebook"></i></a>
         <a href="https://reddit.com/user/tricticle"  target="_blank" rel="noopener" aria-label="Reddit"  ><i class="fa-brands fa-reddit"></i></a>
         <a href="https://youtube.com/@tricticle"     target="_blank" rel="noopener" aria-label="YouTube" ><i class="fa-brands fa-youtube"></i></a>
+        <a href="https://replit.com/@tricticle"      target="_blank" rel="noopener" aria-label="Replit"  ><i class="fa-brands fa-replit"></i></a>
       </div>
     </div>
   </div>
