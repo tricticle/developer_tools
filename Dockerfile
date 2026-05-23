@@ -1,7 +1,10 @@
 FROM php:8.2-apache
 
-# Install system dependencies + common PHP extensions
+# Install system deps — include nghttp2 (HTTP/2), curl dev headers,
+# and zip/gd/icu as before
 RUN apt-get update && apt-get install -y \
+    libcurl4-openssl-dev \
+    libnghttp2-dev \
     libzip-dev \
     libpng-dev \
     libjpeg-dev \
@@ -9,7 +12,9 @@ RUN apt-get update && apt-get install -y \
     libicu-dev \
     unzip \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
+    && docker-php-ext-configure curl \
     && docker-php-ext-install -j$(nproc) \
+        curl \
         zip \
         gd \
         pdo_mysql \
@@ -21,18 +26,19 @@ RUN apt-get update && apt-get install -y \
     && a2enmod rewrite \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
 
-# Optional: Copy custom php.ini settings
+# Copy custom php.ini settings
 COPY php.ini /usr/local/etc/php/conf.d/custom.ini
 
 # Set working directory
 WORKDIR /var/www/html
 
-# Copy application code (this is good for production, but volume overrides in dev)
+# Copy application code
 COPY . /var/www/html/
 
-# Set proper permissions (this helps when volume is not mounted or for initial files)
-RUN mkdir -p /var/www/html/uploads \
+# Create downloads directory with correct permissions for www-data
+RUN mkdir -p /var/www/html/downloads \
     && chown -R www-data:www-data /var/www/html \
-    && chmod -R 777 /var/www/html
+    && chmod -R 755 /var/www/html \
+    && chmod -R 777 /var/www/html/downloads
 
 EXPOSE 80

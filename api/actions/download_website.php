@@ -24,8 +24,8 @@ ini_set('max_execution_time', 3600);
 ini_set('memory_limit', '512M');
 ignore_user_abort(true);
 
-define('DL_CONCURRENCY',   12);
-define('DL_MAX_RETRIES',    3);
+define('DL_CONCURRENCY',    6);   // Lower = fewer simultaneous requests per host, far fewer 429s
+define('DL_MAX_RETRIES',    4);
 define('DL_MAX_FILE',  200 * 1024 * 1024);
 define('DL_CONN_TIMEOUT',  10);
 define('DL_TIMEOUT',       90);
@@ -462,7 +462,10 @@ function dl_batch(array $urls, string $outDir, string $host = '', int $proxyAtte
     $dests   = [];
     $headers = [];
     $mh      = curl_multi_init();
-    curl_multi_setopt($mh, CURLMOPT_MAX_TOTAL_CONNECTIONS, count($urls));
+    // Cap concurrent connections — prevents bursting all at once and triggering rate limits.
+    // MAX_HOST_CONNECTIONS limits per-host to avoid a single site seeing too many simultaneous reqs.
+    curl_multi_setopt($mh, CURLMOPT_MAX_TOTAL_CONNECTIONS, min(count($urls), DL_CONCURRENCY));
+    curl_multi_setopt($mh, CURLMOPT_MAX_HOST_CONNECTIONS, 2);
 
     foreach ($urls as $url) {
         $dest = dl_local_path($url, $outDir);
@@ -508,7 +511,10 @@ function dl_batch(array $urls, string $outDir, string $host = '', int $proxyAtte
             CURLOPT_SSL_VERIFYPEER => false,
             CURLOPT_SSL_VERIFYHOST => false,
             CURLOPT_ENCODING       => 'gzip, deflate, br',
-            CURLOPT_HTTP_VERSION   => CURL_HTTP_VERSION_2_0,
+            // Use HTTP/1.1 for parallel batch downloads: HTTP/2 multiplexes many streams
+            // over one TCP connection, so a single 429 from the server kills ALL streams
+            // in that batch simultaneously. HTTP/1.1 keeps connections independent.
+            CURLOPT_HTTP_VERSION   => CURL_HTTP_VERSION_1_1,
             CURLOPT_HTTPHEADER     => $headersList,
             CURLOPT_HEADERFUNCTION => function($ch, $header) use ($url, &$headers) {
                 $headers[$url] .= $header;
@@ -718,6 +724,12 @@ while (!empty($queue) && $round < 12) {
 
         foreach (array_chunk($workQueue, $conc) as $bIdx => $batch) {
         try { dl_check_timeout(); } catch (RuntimeException $e) { break 2; }
+
+            // Small jitter between batches: avoids burst patterns that trigger per-IP rate limits.
+            // Skip the very first batch; add 100–400 ms of random delay before subsequent ones.
+            if ($bIdx > 0) {
+                usleep(random_int(100000, 400000));
+            }
 
             // If any URL in the batch has a proxy attempt scheduled, pass the highest attempt
             $batchProxyAttempt = 0;
