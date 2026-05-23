@@ -24,11 +24,11 @@ ini_set('max_execution_time', 3600);
 ini_set('memory_limit', '512M');
 ignore_user_abort(true);
 
-define('DL_CONCURRENCY',    3);   // Lower = fewer simultaneous requests per host, far fewer 429s
+define('DL_CONCURRENCY',    6);   // Lower = fewer simultaneous requests per host, far fewer 429s
 define('DL_MAX_RETRIES',    4);
 define('DL_MAX_FILE',  200 * 1024 * 1024);
-define('DL_CONN_TIMEOUT',  6);
-define('DL_TIMEOUT',       20);
+define('DL_CONN_TIMEOUT',  10);
+define('DL_TIMEOUT',       90);
 define('DL_PAGE_TIMEOUT',  20);
 define('DL_UA', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36');
 define('DL_COOKIE_JAR', sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'wd_dl_cookies_' . substr(md5(uniqid('', true)), 0, 10) . '.txt');
@@ -57,9 +57,20 @@ function dl_check_timeout(): void {
 // These rotate on 429. You can extend this list or replace with a
 // paid proxy service endpoint.
 function dl_proxy_pool(): array {
-    // Use only direct connections by default to avoid stale public proxy timeouts.
-    // If you want proxy retries, replace this with a maintained list or a paid proxy provider.
-    return [''];
+    return [
+        // Format: 'type://host:port'  (socks5, socks4, http)
+        'socks5://98.162.25.7:31654',
+        'socks5://98.162.25.29:31654',
+        'socks5://184.178.172.5:15303',
+        'socks5://184.178.172.14:4145',
+        'socks5://72.195.34.42:4145',
+        'socks5://70.166.167.38:57728',
+        'http://8.219.97.248:80',
+        'http://103.152.112.157:80',
+        'http://195.23.57.78:80',
+        // Direct (no proxy) — always included as last resort
+        '',
+    ];
 }
 
 function dl_user_agents(): array {
@@ -159,25 +170,9 @@ function dl_is_deep_scannable(string $url): bool {
 
 function dl_should_skip(string $url): bool {
     $ext = strtolower(pathinfo(parse_url($url, PHP_URL_PATH) ?? '', PATHINFO_EXTENSION));
-    if (in_array($ext, ['jpg','jpeg','png','gif','webp','bmp','tiff','avif','heic',
-                        'mp4','avi','mov','mkv','webm','m4v','mp3','wav','ogg','flac',
-                        'zip','rar','tar','gz'], true)) return true;
-
-    // Skip known tracking/analytics/ad domains (server-side fetches are usually blocked)
-    $host = strtolower(parse_url($url, PHP_URL_HOST) ?? '');
-    if (!$host) return false;
-    $skipHosts = [
-        'google-analytics.com', 'googletagmanager.com', 'googlesyndication.com',
-        'googletagservices.com', 'googleadservices.com', 'doubleclick.net',
-        'facebook.com', 'connect.facebook.net', 'facebook.net', 'pixel.quantserve.com',
-        'analytics.twitter.com', 'bat.bing.com', 'ads.yahoo.com', 'ads.twitter.com',
-        'ads.google.com', 'adsafeprotected.com', 'adservice.google.com',
-        'adsystem.com', 'adservice', 'tracking', 'track.',
-    ];
-    foreach ($skipHosts as $p) {
-        if (stripos($host, $p) !== false) return true;
-    }
-    return false;
+    return in_array($ext, ['jpg','jpeg','png','gif','webp','bmp','tiff','avif','heic',
+                            'mp4','avi','mov','mkv','webm','m4v','mp3','wav','ogg','flac',
+                            'zip','rar','tar','gz'], true);
 }
 
 // ── URL resolution ─────────────────────────────────────────────
@@ -408,7 +403,7 @@ function dl_fetch_page(string $url, bool $browserMode = true): array {
         CURLOPT_ENCODING       => 'gzip, deflate, br',
         CURLOPT_SSL_VERIFYPEER => false,
         CURLOPT_SSL_VERIFYHOST => false,
-        CURLOPT_HTTP_VERSION   => CURL_HTTP_VERSION_1_1,
+        CURLOPT_HTTP_VERSION   => CURL_HTTP_VERSION_2_0,
         CURLOPT_HTTPHEADER     => $browserMode
             ? dl_browser_headers($url, null, 'document')
             : [
@@ -646,7 +641,7 @@ if ($createZip) dl_write_expire($zipPath);
 $browserMode = !empty($_POST['browser']);
 $clientAutoRetry = !array_key_exists('auto_retry', $_POST) ? true : !empty($_POST['auto_retry']);
 if ($browserMode) {
-    dl_log('info', 'Browser-like fetch mode enabled. Using realistic headers and cookie jar.');
+    dl_log('info', 'Browser-like fetch mode enabled. Using realistic headers, HTTP/2, and cookie jar.');
 } else {
     dl_log('warn', 'Browser-like fetch mode disabled. Using simplified request headers.');
 }
@@ -678,7 +673,6 @@ $stats     = ['ok' => 0, 'fail' => 0, 'retry' => 0, 'cdn' => 0, 'bytes' => 0, 's
 
 foreach ($fileLinks as $u) {
     $dest = dl_local_path($u, $outDir);
-    if (dl_should_skip($u)) { $stats['skip']++; $processed[$u] = true; continue; }
     if (file_exists($dest) && filesize($dest) > 0) { $stats['skip']++; continue; }
     $queue[] = $u;
     $processed[$u] = true;
@@ -756,32 +750,32 @@ while (!empty($queue) && $round < 12) {
                 }
 
             } elseif ($r['code'] === 429) {
-                // 429 — schedule exponential backoff and retry directly (no proxy pool)
+                // 429 — schedule exponential backoff and optionally try proxies on later attempts
                 $wait = max(5, (int)($r['retryAfter'] ?? 5));
                 $host = parse_url($u, PHP_URL_HOST) ?? '';
+                $proxyAttempt = ($retryMap[$u . '_proxy'] ?? 0) + 1;
+                $retryMap[$u . '_proxy'] = $proxyAttempt;
 
                 // set a host-level backoff to avoid hammering the same host
-                $backoffSecs = min(3600, $wait * (int)pow(2, max(0, (($retryMap[$u] ?? 0)) )));
+                $backoffSecs = min(3600, $wait * (int)pow(2, max(0, $proxyAttempt - 1)));
                 if ($host) {
                     $hostBackoff[$host] = time() + $backoffSecs;
-                    dl_sse('backoff', ['host' => $host, 'secs' => $backoffSecs, 'attempt' => ($retryMap[$u] ?? 0) + 1]);
+                    // Inform client of host backoff window
+                    dl_sse('backoff', ['host' => $host, 'secs' => $backoffSecs, 'attempt' => $proxyAttempt]);
                 }
-
                 if (!$clientAutoRetry) {
-                    dl_log('warn', "Client disabled auto-retry — skipping retries for {$u}");
-                    $rateLimited[$u] = ['wait' => $wait, 'err' => $r['err'] ?? ''];
+                    dl_log('warn', "Client disabled auto-retry — skipping proxy retries for {$u}");
+                    $rateLimited[$u] = $wait;
+                } elseif ($proxyAttempt <= count(dl_proxy_pool())) {
+                    $errMsg = $r['err'] ? " ({$r['err']})" : '';
+                    dl_log('warn', "429 for {$u}{$errMsg} — scheduling retry with proxy attempt {$proxyAttempt} after {$backoffSecs}s");
+                    // schedule for next rounds; will be retried with proxyAttempt set
+                    $nextQueue[] = $u;
+                    $stats['retry']++;
                 } else {
-                    $retryMap[$u] = ($retryMap[$u] ?? 0) + 1;
-                    if ($retryMap[$u] <= DL_MAX_RETRIES) {
-                        $errMsg = $r['err'] ? " ({$r['err']})" : '';
-                        dl_log('warn', "429 for {$u}{$errMsg} — scheduling retry after {$backoffSecs}s (attempt {$retryMap[$u]})");
-                        $nextQueue[] = $u;
-                        $stats['retry']++;
-                    } else {
-                        $errMsg = $r['err'] ? " ({$r['err']})" : '';
-                        dl_log('warn', "Retries exhausted for {$u}{$errMsg} — queuing for CDN fallback");
-                        $rateLimited[$u] = ['wait' => $wait, 'err' => $r['err'] ?? ''];
-                    }
+                    $errMsg = $r['err'] ? " ({$r['err']})" : '';
+                    dl_log('warn', "All proxies exhausted for {$u}{$errMsg} — queuing for CDN fallback");
+                    $rateLimited[$u] = $wait;
                 }
 
             } elseif (($retryMap[$u] ?? 0) < DL_MAX_RETRIES) {
@@ -811,11 +805,11 @@ while (!empty($queue) && $round < 12) {
 
         // Handle rate-limited batch (brief sleep + CDN fallback)
         if ($rateLimited) {
-            $maxWait = min(max(array_map(fn($v) => $v['wait'], $rateLimited)), 15);
+            $maxWait = min(max($rateLimited), 15);
             dl_log('warn', "Sleeping {$maxWait}s for " . count($rateLimited) . " rate-limited URLs");
             sleep($maxWait);
             // Move to CDN fallback after rate-limit sleep
-            foreach ($rateLimited as $u => $info) {
+            foreach ($rateLimited as $u => $w) {
                 $fallbacks = dl_cdn_fallbacks($u, $origin);
                 if ($fallbacks) {
                     foreach (array_slice($fallbacks, 0, 4) as $i => $cdnUrl) {
@@ -824,7 +818,7 @@ while (!empty($queue) && $round < 12) {
                         }
                     }
                 } else {
-                    $errMsg = $info['err'] ? " ({$info['err']})" : '';
+                    $errMsg = $r['err'] ? " ({$r['err']})" : '';
                     dl_log('err', "FAILED — {$u}{$errMsg}");
                     $stats['fail']++;
                 }
@@ -836,7 +830,6 @@ while (!empty($queue) && $round < 12) {
         if ($cdnQueue) {
             usort($cdnQueue, fn($a, $b) => $a['priority'] - $b['priority']);
             $doneCdn = [];
-            $failedOriginals = [];
 
             foreach (array_chunk($cdnQueue, $conc) as $cdnBatch) {
                 $cdnUrls   = [];
@@ -867,14 +860,11 @@ while (!empty($queue) && $round < 12) {
                     }
                 }
 
-                // Any original that never resolved — count each original once across all CDN batches
-                $origins = [];
-                foreach ($cdnBatch as $item) $origins[$item['original']] = true;
-                foreach (array_keys($origins) as $orig) {
-                    if (!isset($foundOk[$orig]) && !isset($failedOriginals[$orig])) {
-                        dl_log('err', "All CDN fallbacks failed — " . $orig);
+                // Any original that never resolved
+                foreach ($cdnBatch as $item) {
+                    if (!isset($foundOk[$item['original']])) {
+                        dl_log('err', "All CDN fallbacks failed — " . $item['original']);
                         $stats['fail']++;
-                        $failedOriginals[$orig] = true;
                     }
                 }
             }
