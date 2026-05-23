@@ -154,6 +154,20 @@ function navigateTo(page, pushState = true) {
         });
     }
 
+    // Show/hide top AdSense banner and initialise it lazily (only once visible)
+    const adsTop = document.getElementById('adsense-top');
+    if (adsTop) {
+        if (page === 'home') {
+            adsTop.style.display = 'none';
+        } else {
+            adsTop.style.display = 'block';
+            if (!adsTop.dataset.adPushed) {
+                adsTop.dataset.adPushed = '1';
+                (window.adsbygoogle = window.adsbygoogle || []).push({});
+            }
+        }
+    }
+
     closeSidePanel();
     window.scrollTo({ top: 0, behavior: 'smooth' });
     refreshIcons();

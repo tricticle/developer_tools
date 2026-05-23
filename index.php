@@ -953,15 +953,29 @@ if (!in_array($page, $validPages)) {
 </div><!-- /page-wrap -->
 
 <!-- ── AdSense: Bottom / In-content slot ── -->
-<div class="adsense-slot" style="max-width:1200px;margin:0 auto 20px;padding:0 clamp(14px,4vw,24px);">
+<div id="adsense-bottom" class="adsense-slot" style="max-width:1200px;margin:0 auto 20px;padding:0 clamp(14px,4vw,24px);">
   <ins class="adsbygoogle"
        style="display:block"
        data-ad-client="ca-pub-5885950581818992"
        data-ad-slot="auto"
        data-ad-format="auto"
        data-full-width-responsive="true"></ins>
-  <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
 </div>
+<script>
+(function() {
+  function initBottomAd() {
+    var slot = document.getElementById('adsense-bottom');
+    if (slot && slot.offsetWidth > 0) {
+      (window.adsbygoogle = window.adsbygoogle || []).push({});
+    }
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initBottomAd);
+  } else {
+    initBottomAd();
+  }
+})();
+</script>
 
 <!-- ── Footer ── -->
 <footer class="site-footer" itemscope itemtype="https://schema.org/WPFooter">

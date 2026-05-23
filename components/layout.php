@@ -290,7 +290,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
            data-ad-slot="auto"
            data-ad-format="auto"
            data-full-width-responsive="true"></ins>
-      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
     </div>
 
 <div class="page-wrap max-w-6xl mx-auto">
