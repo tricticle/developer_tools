@@ -986,25 +986,57 @@ if (!in_array($page, $validPages)) {
     </div>
     <nav class="footer-nav" aria-label="Footer navigation">
       <div class="footer-col">
-        <div class="footer-col-title">SEO Tools</div>
-        <a href="?page=audit" onclick="return navigateTo('audit')">SEO Analyzer</a>
-        <a href="?page=dns"   onclick="return navigateTo('dns')">DNS Lookup</a>
-        <a href="?page=mx"    onclick="return navigateTo('mx')">MX Check</a>
-        <a href="?page=whois" onclick="return navigateTo('whois')">WHOIS Lookup</a>
-        <a href="?page=ip"    onclick="return navigateTo('ip')">IP Info</a>
+        <div class="footer-col-title">SEO &amp; Domain</div>
+        <a href="?page=audit"  onclick="return navigateTo('audit')">SEO Analyzer</a>
+        <a href="?page=dns"    onclick="return navigateTo('dns')">DNS Lookup</a>
+        <a href="?page=mx"     onclick="return navigateTo('mx')">MX Check</a>
+        <a href="?page=whois"  onclick="return navigateTo('whois')">WHOIS Lookup</a>
+        <a href="?page=ip"     onclick="return navigateTo('ip')">IP Info</a>
+        <a href="?page=robots" onclick="return navigateTo('robots')">Robots Validator</a>
       </div>
       <div class="footer-col">
-        <div class="footer-col-title">Developer Tools</div>
+        <div class="footer-col-title">Security</div>
+        <a href="?page=hash"       onclick="return navigateTo('hash')">Hash Generator</a>
+        <a href="?page=jwt"        onclick="return navigateTo('jwt')">JWT Decoder</a>
+        <a href="?page=ssl"        onclick="return navigateTo('ssl')">SSL Checker</a>
+        <a href="?page=secheaders" onclick="return navigateTo('secheaders')">Security Headers</a>
+        <a href="?page=httpinspect" onclick="return navigateTo('httpinspect')">HTTP Inspector</a>
+        <a href="?page=pagespeed"  onclick="return navigateTo('pagespeed')">Page Speed</a>
+      </div>
+      <div class="footer-col">
+        <div class="footer-col-title">Encode &amp; Convert</div>
+        <a href="?page=base64"      onclick="return navigateTo('base64')">Base64</a>
+        <a href="?page=urlencode"   onclick="return navigateTo('urlencode')">URL Encode</a>
+        <a href="?page=jsonconvert" onclick="return navigateTo('jsonconvert')">JSON / YAML / TOML</a>
+        <a href="?page=csvconvert"  onclick="return navigateTo('csvconvert')">CSV / JSON / XML</a>
+        <a href="?page=timestamp"   onclick="return navigateTo('timestamp')">Timestamp</a>
+      </div>
+      <div class="footer-col">
+        <div class="footer-col-title">Developer</div>
         <a href="?page=codeformat"  onclick="return navigateTo('codeformat')">Code Formatter</a>
+        <a href="?page=regex"       onclick="return navigateTo('regex')">Regex Tester</a>
+        <a href="?page=diffcheck"   onclick="return navigateTo('diffcheck')">Diff Checker</a>
+        <a href="?page=cron"        onclick="return navigateTo('cron')">Cron Builder</a>
         <a href="?page=numgen"      onclick="return navigateTo('numgen')">Number Generator</a>
-        <a href="?page=colorgen"    onclick="return navigateTo('colorgen')">Colour Picker</a>
         <a href="?page=downloader"  onclick="return navigateTo('downloader')">Asset Downloader</a>
-        <a href="?page=browser"     onclick="return navigateTo('browser')">Browser Info</a>
       </div>
       <div class="footer-col">
-        <div class="footer-col-title">Utilities</div>
+        <div class="footer-col-title">Design &amp; CSS</div>
+        <a href="?page=colorgen"    onclick="return navigateTo('colorgen')">Colour Picker</a>
+        <a href="?page=gradient"    onclick="return navigateTo('gradient')">Gradient Generator</a>
+        <a href="?page=boxshadow"   onclick="return navigateTo('boxshadow')">Box Shadow</a>
+        <a href="?page=ogpreview"   onclick="return navigateTo('ogpreview')">OG Preview</a>
+        <a href="?page=favicon"     onclick="return navigateTo('favicon')">Favicon Generator</a>
+      </div>
+      <div class="footer-col">
+        <div class="footer-col-title">Text &amp; Content</div>
         <a href="?page=caseconvert" onclick="return navigateTo('caseconvert')">Case Converter</a>
+        <a href="?page=markdown"    onclick="return navigateTo('markdown')">Markdown Editor</a>
+        <a href="?page=lorem"       onclick="return navigateTo('lorem')">Lorem Ipsum</a>
+        <a href="?page=readability" onclick="return navigateTo('readability')">Readability</a>
+        <a href="?page=wordcount"   onclick="return navigateTo('wordcount')">Word Counter</a>
         <a href="?page=qr"          onclick="return navigateTo('qr')">QR Generator</a>
+        <a href="?page=browser"     onclick="return navigateTo('browser')">Browser Info</a>
         <a href="?page=about"       onclick="return navigateTo('about')">About</a>
         <a href="?page=privacy"     onclick="return navigateTo('privacy')">Privacy Policy</a>
       </div>
