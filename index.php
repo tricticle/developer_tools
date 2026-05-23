@@ -965,118 +965,368 @@ if (!in_array($page, $validPages)) {
 
 <!-- ── Footer ── -->
 <footer class="site-footer" itemscope itemtype="https://schema.org/WPFooter">
-  <div class="footer-inner">
-    <div class="footer-brand">
-      <div class="footer-logo">
-        <i data-lucide="zap" style="width:16px;height:16px;color:var(--accent);"></i>
-        DEV Toolz Pro <span class="beta-tag">BETA</span>
+
+  <!-- Brand strip -->
+  <div class="footer-brand-strip">
+    <div class="footer-brand-inner">
+      <div class="footer-brand-left">
+        <div class="footer-logo">
+          <span class="footer-logo-icon"><i data-lucide="zap" style="width:15px;height:15px;"></i></span>
+          DEV Toolz Pro
+          <span class="beta-tag">BETA</span>
+        </div>
+        <p class="footer-tagline">Free, instant developer &amp; SEO tools — no login required.</p>
       </div>
-      <p class="footer-tagline">Free, instant SEO &amp; developer tools — no login required.</p>
-      <p class="footer-meta">Built and maintained by <a href="https://github.com/tricticle" target="_blank" rel="noopener">tricticle</a>.</p>
       <div class="footer-social">
-        <a href="https://github.com/tricticle" target="_blank" rel="noopener" aria-label="GitHub"><i class="fa-brands fa-github"></i> GitHub</a>
-        <a href="https://x.com/tricticle" target="_blank" rel="noopener" aria-label="X"><i class="fa-brands fa-x-twitter"></i> X</a>
-        <!-- <a href="https://discord.com/invite/tricticle" target="_blank" rel="noopener" aria-label="Discord"><i class="fa-brands fa-discord"></i> Discord</a> -->
-        <a href="https://t.me/tricticle" target="_blank" rel="noopener" aria-label="Telegram"><i class="fa-brands fa-telegram"></i> Telegram</a>
-        <a href="https://linkedin.com/in/tricticle" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fa-brands fa-linkedin"></i> LinkedIn</a>
-        <a href="https://facebook.com/tricticle" target="_blank" rel="noopener" aria-label="Facebook"><i class="fa-brands fa-facebook"></i> Facebook</a>
-        <a href="https://reddit.com/user/tricticle" target="_blank" rel="noopener" aria-label="Reddit"><i class="fa-brands fa-reddit"></i> Reddit</a>
-        <a href="https://youtube.com/@tricticle" target="_blank" rel="noopener" aria-label="YouTube"><i class="fa-brands fa-youtube"></i> YouTube</a>
+        <a href="https://github.com/tricticle"       target="_blank" rel="noopener" aria-label="GitHub"  ><i class="fa-brands fa-github"></i></a>
+        <a href="https://x.com/tricticle"            target="_blank" rel="noopener" aria-label="X"       ><i class="fa-brands fa-x-twitter"></i></a>
+        <a href="https://t.me/tricticle"             target="_blank" rel="noopener" aria-label="Telegram"><i class="fa-brands fa-telegram"></i></a>
+        <a href="https://linkedin.com/in/tricticle"  target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fa-brands fa-linkedin"></i></a>
+        <a href="https://facebook.com/tricticle"     target="_blank" rel="noopener" aria-label="Facebook"><i class="fa-brands fa-facebook"></i></a>
+        <a href="https://reddit.com/user/tricticle"  target="_blank" rel="noopener" aria-label="Reddit"  ><i class="fa-brands fa-reddit"></i></a>
+        <a href="https://youtube.com/@tricticle"     target="_blank" rel="noopener" aria-label="YouTube" ><i class="fa-brands fa-youtube"></i></a>
       </div>
     </div>
-    <nav class="footer-nav" aria-label="Footer navigation">
-      <div class="footer-col">
-        <div class="footer-col-title">SEO &amp; Domain</div>
-        <a href="?page=audit"  onclick="return navigateTo('audit')">SEO Analyzer</a>
-        <a href="?page=dns"    onclick="return navigateTo('dns')">DNS Lookup</a>
-        <a href="?page=mx"     onclick="return navigateTo('mx')">MX Check</a>
-        <a href="?page=whois"  onclick="return navigateTo('whois')">WHOIS Lookup</a>
-        <a href="?page=ip"     onclick="return navigateTo('ip')">IP Info</a>
-        <a href="?page=robots" onclick="return navigateTo('robots')">Robots Validator</a>
-      </div>
-      <div class="footer-col">
-        <div class="footer-col-title">Security</div>
-        <a href="?page=hash"       onclick="return navigateTo('hash')">Hash Generator</a>
-        <a href="?page=jwt"        onclick="return navigateTo('jwt')">JWT Decoder</a>
-        <a href="?page=ssl"        onclick="return navigateTo('ssl')">SSL Checker</a>
-        <a href="?page=secheaders" onclick="return navigateTo('secheaders')">Security Headers</a>
-        <a href="?page=httpinspect" onclick="return navigateTo('httpinspect')">HTTP Inspector</a>
-        <a href="?page=pagespeed"  onclick="return navigateTo('pagespeed')">Page Speed</a>
-      </div>
-      <div class="footer-col">
-        <div class="footer-col-title">Encode &amp; Convert</div>
-        <a href="?page=base64"      onclick="return navigateTo('base64')">Base64</a>
-        <a href="?page=urlencode"   onclick="return navigateTo('urlencode')">URL Encode</a>
-        <a href="?page=jsonconvert" onclick="return navigateTo('jsonconvert')">JSON / YAML / TOML</a>
-        <a href="?page=csvconvert"  onclick="return navigateTo('csvconvert')">CSV / JSON / XML</a>
-        <a href="?page=timestamp"   onclick="return navigateTo('timestamp')">Timestamp</a>
-      </div>
-      <div class="footer-col">
-        <div class="footer-col-title">Developer</div>
-        <a href="?page=codeformat"  onclick="return navigateTo('codeformat')">Code Formatter</a>
-        <a href="?page=regex"       onclick="return navigateTo('regex')">Regex Tester</a>
-        <a href="?page=diffcheck"   onclick="return navigateTo('diffcheck')">Diff Checker</a>
-        <a href="?page=cron"        onclick="return navigateTo('cron')">Cron Builder</a>
-        <a href="?page=numgen"      onclick="return navigateTo('numgen')">Number Generator</a>
-        <a href="?page=downloader"  onclick="return navigateTo('downloader')">Asset Downloader</a>
-      </div>
-      <div class="footer-col">
-        <div class="footer-col-title">Design &amp; CSS</div>
-        <a href="?page=colorgen"    onclick="return navigateTo('colorgen')">Colour Picker</a>
-        <a href="?page=gradient"    onclick="return navigateTo('gradient')">Gradient Generator</a>
-        <a href="?page=boxshadow"   onclick="return navigateTo('boxshadow')">Box Shadow</a>
-        <a href="?page=ogpreview"   onclick="return navigateTo('ogpreview')">OG Preview</a>
-        <a href="?page=favicon"     onclick="return navigateTo('favicon')">Favicon Generator</a>
-      </div>
-      <div class="footer-col">
-        <div class="footer-col-title">Text &amp; Content</div>
-        <a href="?page=caseconvert" onclick="return navigateTo('caseconvert')">Case Converter</a>
-        <a href="?page=markdown"    onclick="return navigateTo('markdown')">Markdown Editor</a>
-        <a href="?page=lorem"       onclick="return navigateTo('lorem')">Lorem Ipsum</a>
-        <a href="?page=readability" onclick="return navigateTo('readability')">Readability</a>
-        <a href="?page=wordcount"   onclick="return navigateTo('wordcount')">Word Counter</a>
-        <a href="?page=qr"          onclick="return navigateTo('qr')">QR Generator</a>
-        <a href="?page=browser"     onclick="return navigateTo('browser')">Browser Info</a>
-        <a href="?page=about"       onclick="return navigateTo('about')">About</a>
-        <a href="?page=privacy"     onclick="return navigateTo('privacy')">Privacy Policy</a>
-      </div>
+  </div>
+
+  <!-- Tool link grid -->
+  <div class="footer-links-wrap">
+    <nav class="footer-links-grid" aria-label="Footer navigation">
+
+      <details class="footer-group" open>
+        <summary class="footer-group-head">SEO &amp; Domain <i data-lucide="chevron-down" class="fg-chev"></i></summary>
+        <div class="footer-group-links">
+          <a href="?page=audit"  onclick="return navigateTo('audit')">SEO Analyzer</a>
+          <a href="?page=dns"    onclick="return navigateTo('dns')">DNS Lookup</a>
+          <a href="?page=mx"     onclick="return navigateTo('mx')">MX Check</a>
+          <a href="?page=whois"  onclick="return navigateTo('whois')">WHOIS</a>
+          <a href="?page=ip"     onclick="return navigateTo('ip')">IP Info</a>
+          <a href="?page=robots" onclick="return navigateTo('robots')">Robots Validator</a>
+        </div>
+      </details>
+
+      <details class="footer-group" open>
+        <summary class="footer-group-head">Security <i data-lucide="chevron-down" class="fg-chev"></i></summary>
+        <div class="footer-group-links">
+          <a href="?page=hash"        onclick="return navigateTo('hash')">Hash Generator</a>
+          <a href="?page=jwt"         onclick="return navigateTo('jwt')">JWT Decoder</a>
+          <a href="?page=ssl"         onclick="return navigateTo('ssl')">SSL Checker</a>
+          <a href="?page=secheaders"  onclick="return navigateTo('secheaders')">Security Headers</a>
+          <a href="?page=httpinspect" onclick="return navigateTo('httpinspect')">HTTP Inspector</a>
+          <a href="?page=pagespeed"   onclick="return navigateTo('pagespeed')">Page Speed</a>
+        </div>
+      </details>
+
+      <details class="footer-group" open>
+        <summary class="footer-group-head">Encode &amp; Convert <i data-lucide="chevron-down" class="fg-chev"></i></summary>
+        <div class="footer-group-links">
+          <a href="?page=base64"      onclick="return navigateTo('base64')">Base64</a>
+          <a href="?page=urlencode"   onclick="return navigateTo('urlencode')">URL Encoder</a>
+          <a href="?page=jsonconvert" onclick="return navigateTo('jsonconvert')">JSON / YAML / TOML</a>
+          <a href="?page=csvconvert"  onclick="return navigateTo('csvconvert')">CSV / JSON / XML</a>
+          <a href="?page=timestamp"   onclick="return navigateTo('timestamp')">Timestamp</a>
+        </div>
+      </details>
+
+      <details class="footer-group" open>
+        <summary class="footer-group-head">Developer <i data-lucide="chevron-down" class="fg-chev"></i></summary>
+        <div class="footer-group-links">
+          <a href="?page=codeformat" onclick="return navigateTo('codeformat')">Code Formatter</a>
+          <a href="?page=regex"      onclick="return navigateTo('regex')">Regex Tester</a>
+          <a href="?page=diffcheck"  onclick="return navigateTo('diffcheck')">Diff Checker</a>
+          <a href="?page=cron"       onclick="return navigateTo('cron')">Cron Builder</a>
+          <a href="?page=numgen"     onclick="return navigateTo('numgen')">Number Generator</a>
+          <a href="?page=downloader" onclick="return navigateTo('downloader')">Asset Downloader</a>
+        </div>
+      </details>
+
+      <details class="footer-group" open>
+        <summary class="footer-group-head">Design &amp; CSS <i data-lucide="chevron-down" class="fg-chev"></i></summary>
+        <div class="footer-group-links">
+          <a href="?page=colorgen"  onclick="return navigateTo('colorgen')">Colour Picker</a>
+          <a href="?page=gradient"  onclick="return navigateTo('gradient')">Gradient Generator</a>
+          <a href="?page=boxshadow" onclick="return navigateTo('boxshadow')">Box Shadow</a>
+          <a href="?page=ogpreview" onclick="return navigateTo('ogpreview')">OG Preview</a>
+          <a href="?page=favicon"   onclick="return navigateTo('favicon')">Favicon Generator</a>
+        </div>
+      </details>
+
+      <details class="footer-group" open>
+        <summary class="footer-group-head">Text &amp; Content <i data-lucide="chevron-down" class="fg-chev"></i></summary>
+        <div class="footer-group-links">
+          <a href="?page=caseconvert" onclick="return navigateTo('caseconvert')">Case Converter</a>
+          <a href="?page=markdown"    onclick="return navigateTo('markdown')">Markdown Editor</a>
+          <a href="?page=lorem"       onclick="return navigateTo('lorem')">Lorem Ipsum</a>
+          <a href="?page=readability" onclick="return navigateTo('readability')">Readability</a>
+          <a href="?page=wordcount"   onclick="return navigateTo('wordcount')">Word Counter</a>
+          <a href="?page=qr"          onclick="return navigateTo('qr')">QR Generator</a>
+          <a href="?page=browser"     onclick="return navigateTo('browser')">Browser Info</a>
+        </div>
+      </details>
+
     </nav>
   </div>
+
+  <!-- Bottom bar -->
   <div class="footer-bottom">
-    <p>&copy; <?= date('Y') ?> DEV Toolz Pro. Beta Version. All tools are free to use. Supported by Google AdSense advertising. Maintained by <a href="https://github.com/tricticle" target="_blank" rel="noopener">tricticle</a>.</p>
-    <p style="margin-top:4px;font-size:11px;color:#6b7280;">
-      DNS data via <a href="https://developers.google.com/speed/public-dns" target="_blank" rel="noopener">Google Public DNS</a> ·
-      WHOIS via <a href="https://www.iana.org/rdap" target="_blank" rel="noopener">RDAP</a> ·
-      IP data via <a href="https://ipapi.co" target="_blank" rel="noopener">ipapi.co</a>
-    </p>
+    <div class="footer-bottom-inner">
+      <p>&copy; <?= date('Y') ?> DEV Toolz Pro &mdash; Beta. All tools free to use. Maintained by <a href="https://github.com/tricticle" target="_blank" rel="noopener">tricticle</a>.</p>
+      <p class="footer-bottom-links">
+        <a href="?page=about"   onclick="return navigateTo('about')">About</a>
+        <span>&middot;</span>
+        <a href="?page=privacy" onclick="return navigateTo('privacy')">Privacy Policy</a>
+        <span>&middot;</span>
+        <a href="https://developers.google.com/speed/public-dns" target="_blank" rel="noopener">Google DNS</a>
+        <span>&middot;</span>
+        <a href="https://www.iana.org/rdap" target="_blank" rel="noopener">RDAP</a>
+        <span>&middot;</span>
+        <a href="https://ipapi.co" target="_blank" rel="noopener">ipapi.co</a>
+      </p>
+    </div>
   </div>
 </footer>
 
 <style>
-/* ── Footer ── */
-.site-footer{background:#fff;border-top:1.5px solid var(--border);margin-top:clamp(32px,6vw,64px);}
-.footer-inner{max-width:1200px;margin:0 auto;padding:clamp(32px,5vw,48px) clamp(14px,4vw,24px) clamp(24px,4vw,32px);display:flex;flex-wrap:wrap;gap:40px;justify-content:space-between;}
-.footer-brand{max-width:280px;}
-.footer-logo{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:800;color:var(--ink);margin-bottom:10px;}
-.footer-tagline{font-size:13px;color:var(--muted);line-height:1.6;}
-.footer-nav{display:flex;flex-wrap:wrap;gap:40px;}
-.footer-col{display:flex;flex-direction:column;gap:7px;}
-.footer-col-title{font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-bottom:5px;}
-.footer-col a{font-size:13px;color:var(--ink-3);text-decoration:none;transition:color .15s;}
-.footer-col a:hover{color:var(--accent);}
-.footer-meta{font-size:12px;color:var(--muted);margin-top:10px;}
-.footer-meta a{color:var(--accent);text-decoration:none;}
-.footer-meta a:hover{color:var(--accent-2);}
-.footer-social{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
-.footer-social a{font-size:12px;color:var(--ink-3);text-decoration:none;border:1px solid var(--border);border-radius:999px;padding:6px 10px;transition:all .15s;display:inline-flex;align-items:center;}
-.footer-social a i{width:14px;height:14px;min-width:14px;margin-right:6px;}
-.footer-social a:hover{color:#fff;background:var(--accent);border-color:var(--accent);}
-.beta-tag{font-size:11px;font-weight:700;color:#fff;background:#f97316;border-radius:999px;padding:2px 8px;margin-left:8px;vertical-align:middle;letter-spacing:.08em;text-transform:uppercase;}
-.footer-bottom{border-top:1px solid var(--border);padding:clamp(12px,2vw,16px) clamp(14px,4vw,24px);text-align:center;font-size:12px;color:var(--muted);}
-.footer-bottom a{color:var(--muted);text-decoration:underline;}
+/* ════════════════════════════════════════
+   FOOTER — fully responsive redesign
+   ════════════════════════════════════════ */
+
+.site-footer{
+  background:#0f1117;
+  color:#a0aec0;
+  margin-top:clamp(32px,6vw,64px);
+  font-size:13px;
+}
+
+/* ── Brand strip ──────────────────────── */
+.footer-brand-strip{
+  border-bottom:1px solid rgba(255,255,255,.07);
+  padding:clamp(20px,4vw,32px) clamp(16px,4vw,32px);
+}
+.footer-brand-inner{
+  max-width:1200px;
+  margin:0 auto;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+}
+.footer-brand-left{}
+.footer-logo{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  font-size:17px;
+  font-weight:800;
+  color:#fff;
+  letter-spacing:-.02em;
+  margin-bottom:6px;
+}
+.footer-logo-icon{
+  width:28px;height:28px;
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));
+  border-radius:8px;
+  display:inline-flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+.footer-logo-icon i{color:#fff;}
+.footer-tagline{
+  font-size:12px;
+  color:#718096;
+  line-height:1.5;
+}
+.beta-tag{
+  font-size:10px;font-weight:700;color:#fff;
+  background:#f97316;border-radius:999px;
+  padding:2px 7px;margin-left:6px;
+  vertical-align:middle;letter-spacing:.07em;text-transform:uppercase;
+}
+
+/* Social icon row */
+.footer-social{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  align-items:center;
+}
+.footer-social a{
+  width:34px;height:34px;
+  border-radius:8px;
+  border:1px solid rgba(255,255,255,.1);
+  background:rgba(255,255,255,.04);
+  color:#a0aec0;
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:14px;
+  text-decoration:none;
+  transition:all .18s;
+}
+.footer-social a:hover{
+  background:var(--accent);
+  border-color:var(--accent);
+  color:#fff;
+  transform:translateY(-2px);
+}
+
+/* ── Tool link grid ───────────────────── */
+.footer-links-wrap{
+  max-width:1200px;
+  margin:0 auto;
+  padding:clamp(24px,4vw,40px) clamp(16px,4vw,32px);
+}
+.footer-links-grid{
+  display:grid;
+  grid-template-columns:repeat(6,1fr);
+  gap:0;
+}
+
+/* Each category group */
+.footer-group{
+  border:none;
+  padding:0 20px 0 0;
+}
+.footer-group:last-child{padding-right:0;}
+.footer-group-head{
+  list-style:none;
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  color:#e2e8f0;
+  padding-bottom:12px;
+  margin-bottom:10px;
+  border-bottom:1px solid rgba(255,255,255,.07);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  cursor:default;
+  user-select:none;
+}
+.footer-group-head::-webkit-details-marker{display:none;}
+.fg-chev{
+  width:13px;height:13px;
+  color:#4a5568;
+  display:none; /* hidden on desktop */
+}
+.footer-group-links{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+.footer-group-links a{
+  font-size:12.5px;
+  color:#718096;
+  text-decoration:none;
+  line-height:1.4;
+  transition:color .15s;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.footer-group-links a:hover{
+  color:#a78bfa;
+}
+
+/* ── Bottom bar ───────────────────────── */
+.footer-bottom{
+  border-top:1px solid rgba(255,255,255,.07);
+  padding:clamp(12px,2vw,16px) clamp(16px,4vw,32px);
+}
+.footer-bottom-inner{
+  max-width:1200px;
+  margin:0 auto;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+}
+.footer-bottom p{font-size:11.5px;color:#4a5568;line-height:1.6;}
+.footer-bottom a{color:#718096;text-decoration:none;transition:color .15s;}
+.footer-bottom a:hover{color:#a78bfa;}
+.footer-bottom-links{display:flex;flex-wrap:wrap;align-items:center;gap:6px;}
+.footer-bottom-links span{color:#2d3748;}
+
 /* ── AdSense wrapper ── */
 .adsense-slot{background:transparent;}
+
+/* ════════════════════════════════════════
+   RESPONSIVE — tablet: 3 columns
+   ════════════════════════════════════════ */
+@media(max-width:1023px){
+  .footer-links-grid{
+    grid-template-columns:repeat(3,1fr);
+    gap:24px 0;
+  }
+  .footer-group{padding-right:16px;}
+}
+
+/* ════════════════════════════════════════
+   RESPONSIVE — mobile: accordion
+   ════════════════════════════════════════ */
+@media(max-width:639px){
+  .footer-brand-inner{flex-direction:column;align-items:flex-start;}
+  .footer-social{gap:6px;}
+  .footer-social a{width:36px;height:36px;font-size:15px;}
+
+  .footer-links-grid{
+    grid-template-columns:1fr;
+    gap:0;
+  }
+  .footer-group{
+    padding:0;
+    border-bottom:1px solid rgba(255,255,255,.06);
+  }
+  .footer-group-head{
+    cursor:pointer;
+    padding:14px 4px;
+    margin-bottom:0;
+    border-bottom:none;
+    font-size:11px;
+  }
+  .fg-chev{
+    display:block;
+    transition:transform .22s;
+  }
+  .footer-group[open] .fg-chev{transform:rotate(180deg);}
+
+  /* When open, animate the links in */
+  .footer-group-links{
+    padding:4px 4px 16px;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px 12px;
+  }
+  .footer-group-links a{
+    white-space:normal;
+    font-size:12px;
+  }
+
+  /* Mobile: close all by default (remove 'open') via CSS trick:
+     the open attr is set in HTML for desktop; on mobile we close them
+     by overriding display. We toggle via JS below. */
+  .footer-group:not([open]) .footer-group-links{display:none;}
+
+  .footer-bottom-inner{flex-direction:column;align-items:flex-start;gap:6px;}
+  .footer-bottom-links{gap:8px;}
+}
 </style>
+
+<script>
+(function(){
+  if(window.innerWidth < 640){
+    document.querySelectorAll('.footer-group').forEach(function(d){
+      d.removeAttribute('open');
+    });
+  }
+  window.addEventListener('resize',function(){
+    var isMobile = window.innerWidth < 640;
+    document.querySelectorAll('.footer-group').forEach(function(d){
+      if(!isMobile) d.setAttribute('open','');
+    });
+  },{passive:true});
+})();
+</script>
 
 <?php require __DIR__ . '/components/modal.php'; ?>
 
