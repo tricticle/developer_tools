@@ -24,11 +24,11 @@ ini_set('max_execution_time', 3600);
 ini_set('memory_limit', '512M');
 ignore_user_abort(true);
 
-define('DL_CONCURRENCY',    6);   // Lower = fewer simultaneous requests per host, far fewer 429s
-define('DL_MAX_RETRIES',    4);
+define('DL_CONCURRENCY',    3);   // Conservative: 3 simultaneous per batch to reduce per-IP fingerprint
+define('DL_MAX_RETRIES',    3);
 define('DL_MAX_FILE',  200 * 1024 * 1024);
-define('DL_CONN_TIMEOUT',  10);
-define('DL_TIMEOUT',       90);
+define('DL_CONN_TIMEOUT',   6);   // 6s connect timeout — fast failure detection
+define('DL_TIMEOUT',       20);   // 20s per asset — CSS/JS/images never need 90s
 define('DL_PAGE_TIMEOUT',  20);
 define('DL_UA', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36');
 define('DL_COOKIE_JAR', sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'wd_dl_cookies_' . substr(md5(uniqid('', true)), 0, 10) . '.txt');
@@ -53,24 +53,50 @@ function dl_check_timeout(): void {
     }
 }
 
-// ── Proxy pool (free public proxies — best-effort, not guaranteed) ──
-// These rotate on 429. You can extend this list or replace with a
-// paid proxy service endpoint.
+// ── Proxy pool ─────────────────────────────────────────────────
+// Free public proxies are unreliable and cause DL_TIMEOUT-length hangs per
+// attempt. Direct retries with exponential backoff are more effective.
+// This function is kept for forward-compatibility; it always returns direct.
 function dl_proxy_pool(): array {
-    return [
-        // Format: 'type://host:port'  (socks5, socks4, http)
-        'socks5://98.162.25.7:31654',
-        'socks5://98.162.25.29:31654',
-        'socks5://184.178.172.5:15303',
-        'socks5://184.178.172.14:4145',
-        'socks5://72.195.34.42:4145',
-        'socks5://70.166.167.38:57728',
-        'http://8.219.97.248:80',
-        'http://103.152.112.157:80',
-        'http://195.23.57.78:80',
-        // Direct (no proxy) — always included as last resort
-        '',
-    ];
+    return [''];   // empty string = direct (no proxy)
+}
+
+// ── Skip-list: domains that always block server-side fetches ───
+// Analytics trackers, ad networks, and pixel scripts return 403/blocked
+// for non-browser requests. Trying to fetch them just wastes time and
+// inflates the fail counter. Skip them at queue-build time.
+function dl_skip_domain(string $url): bool {
+    static $skipPatterns = null;
+    if ($skipPatterns === null) {
+        $skipPatterns = [
+            // Analytics & tag managers
+            'google-analytics.com', 'googletagmanager.com', 'googletagservices.com',
+            'analytics.google.com', 'ssl.google-analytics.com',
+            // Advertising networks
+            'doubleclick.net', 'googlesyndication.com', 'googleadservices.com',
+            'pagead2.googlesyndication.com', 'adservice.google.com',
+            // Social / tracking pixels
+            'connect.facebook.net', 'facebook.com/tr', 'fbcdn.net/tr',
+            'platform.twitter.com', 'static.ads-twitter.com',
+            'snap.licdn.com', 'platform.linkedin.com',
+            // Heatmaps / session recording
+            'static.hotjar.com', 'script.hotjar.com',
+            'cdn.mouseflow.com', 'cdn.clarity.ms',
+            // Error monitoring
+            'browser.sentry-cdn.com', 'js.sentry.io', 'cdn.ravenjs.com',
+            // Ad / affiliate
+            'amazon-adsystem.com', 'adsystem.com',
+            // Chat widgets
+            'embed.tawk.to', 'widget.intercom.io', 'js.intercomcdn.com',
+        ];
+    }
+    $host = strtolower(parse_url($url, PHP_URL_HOST) ?? '');
+    foreach ($skipPatterns as $pattern) {
+        if ($host === $pattern || str_ends_with($host, '.' . $pattern)) {
+            return true;
+        }
+    }
+    return false;
 }
 
 function dl_user_agents(): array {
@@ -403,7 +429,7 @@ function dl_fetch_page(string $url, bool $browserMode = true): array {
         CURLOPT_ENCODING       => 'gzip, deflate, br',
         CURLOPT_SSL_VERIFYPEER => false,
         CURLOPT_SSL_VERIFYHOST => false,
-        CURLOPT_HTTP_VERSION   => CURL_HTTP_VERSION_2_0,
+        CURLOPT_HTTP_VERSION   => CURL_HTTP_VERSION_1_1,
         CURLOPT_HTTPHEADER     => $browserMode
             ? dl_browser_headers($url, null, 'document')
             : [
@@ -671,12 +697,15 @@ $queue     = [];
 $retryMap  = [];
 $stats     = ['ok' => 0, 'fail' => 0, 'retry' => 0, 'cdn' => 0, 'bytes' => 0, 'skip' => 0, 'scanned' => 0];
 
+$skipped = 0;
 foreach ($fileLinks as $u) {
+    if (dl_skip_domain($u)) { $skipped++; continue; }    // skip analytics/ad/tracking domains
     $dest = dl_local_path($u, $outDir);
     if (file_exists($dest) && filesize($dest) > 0) { $stats['skip']++; continue; }
     $queue[] = $u;
     $processed[$u] = true;
 }
+if ($skipped > 0) dl_log('info', "Skipped {$skipped} analytics/tracking URLs (always block server fetches)");
 
 $stats['total'] = count($fileLinks);
 dl_log('info', count($queue) . " to download · {$stats['skip']} cached");
@@ -818,8 +847,9 @@ while (!empty($queue) && $round < 12) {
                         }
                     }
                 } else {
-                    $errMsg = $r['err'] ? " ({$r['err']})" : '';
-                    dl_log('err', "FAILED — {$u}{$errMsg}");
+                    // $r is NOT safe here (it belongs to the outer foreach loop).
+                    // Use a plain message instead.
+                    dl_log('err', "FAILED (rate-limited, no CDN fallback) — {$u}");
                     $stats['fail']++;
                 }
             }
@@ -829,13 +859,17 @@ while (!empty($queue) && $round < 12) {
         // Process CDN fallback queue
         if ($cdnQueue) {
             usort($cdnQueue, fn($a, $b) => $a['priority'] - $b['priority']);
-            $doneCdn = [];
+            $doneCdn  = [];
+            // $foundOk tracks originals resolved via CDN — lives OUTSIDE the
+            // per-batch loop so results accumulate across all batches.
+            $cdnFoundOk = [];
 
             foreach (array_chunk($cdnQueue, $conc) as $cdnBatch) {
                 $cdnUrls   = [];
                 $cdnToOrig = [];
                 foreach ($cdnBatch as $item) {
-                    if (!in_array($item['cdn'], $doneCdn)) {
+                    // Skip CDN URLs already attempted or for originals already resolved
+                    if (!in_array($item['cdn'], $doneCdn) && !isset($cdnFoundOk[$item['original']])) {
                         $cdnToOrig[$item['cdn']] = $item['original'];
                         $cdnUrls[] = $item['cdn'];
                         $doneCdn[] = $item['cdn'];
@@ -845,12 +879,11 @@ while (!empty($queue) && $round < 12) {
                 if (!$cdnUrls) continue;
 
                 $cdnResults = dl_batch($cdnUrls, $outDir, '', 0, $browserMode);
-                $foundOk    = [];
 
                 foreach ($cdnResults as $cdnUrl => $cr) {
                     $orig = $cdnToOrig[$cdnUrl];
-                    if ($cr['ok'] && !isset($foundOk[$orig])) {
-                        $foundOk[$orig] = true;
+                    if ($cr['ok'] && !isset($cdnFoundOk[$orig])) {
+                        $cdnFoundOk[$orig] = true;
                         dl_log('cdn', "CDN ✓ " . basename($cr['dest']) . " (" . dl_fmt_size($cr['size']) . ")");
                         $stats['cdn']++;
                         $stats['bytes'] += $cr['size'];
@@ -859,15 +892,22 @@ while (!empty($queue) && $round < 12) {
                         }
                     }
                 }
+            }
 
-                // Any original that never resolved
-                foreach ($cdnBatch as $item) {
-                    if (!isset($foundOk[$item['original']])) {
-                        dl_log('err', "All CDN fallbacks failed — " . $item['original']);
-                        $stats['fail']++;
-                    }
+            // Count failures ONCE per original URL — after ALL CDN batches have
+            // run. Previously this ran inside each batch loop, causing each of the
+            // 4 CDN candidates for a single original to increment fail independently,
+            // inflating the counter up to 4× per genuinely-failed URL.
+            $countedFails = [];
+            foreach ($cdnQueue as $item) {
+                $orig = $item['original'];
+                if (!isset($cdnFoundOk[$orig]) && !isset($countedFails[$orig])) {
+                    $countedFails[$orig] = true;
+                    dl_log('err', "All CDN fallbacks failed — {$orig}");
+                    $stats['fail']++;
                 }
             }
+
             $cdnQueue = [];
         }
     }
