@@ -194,6 +194,230 @@ function dl_is_deep_scannable(string $url): bool {
     return in_array($ext, ['css','scss','sass','less','styl','js','mjs','cjs','ts','jsx','tsx','html','htm','xhtml','php'], true);
 }
 
+// ── Phase classifier ───────────────────────────────────────────
+// Critical = structural files the browser needs before it can render ANYTHING.
+// Everything else is an asset (image/video/audio/archive/document).
+// No extension (e.g. /api/data) is treated as critical (could be HTML/JSON).
+function dl_is_critical(string $url): bool {
+    $ext = strtolower(pathinfo(parse_url($url, PHP_URL_PATH) ?? '', PATHINFO_EXTENSION));
+    if ($ext === '') return true;
+    static $critical = [
+        'html','htm','xhtml','php','xml','json','yaml','yml','toml',
+        'css','scss','sass','less',
+        'js','mjs','cjs','ts','jsx','tsx','map',
+        'woff','woff2','ttf','eot','otf',
+        'svg','ico',
+        'webmanifest','manifest',
+        'wasm',
+    ];
+    return in_array($ext, $critical, true);
+}
+
+// ── Core download phase runner ──────────────────────────────────
+// Runs the retry/CDN/backoff loop for one set of URLs.
+// Returns URLs that permanently failed (for the Phase-3 final retry).
+function dl_run_download_phase(
+    array  $queue,
+    string $outDir,
+    string $origin,
+    int    $conc,
+    bool   $browserMode,
+    bool   $clientAutoRetry,
+    bool   $deepScan,
+    array  &$processed,
+    array  &$retryMap,
+    array  &$stats,
+    array  &$deepScanQueue,
+    int    $maxRounds = 10
+): array {
+    $permanentFails = [];
+    $hostBackoff    = [];
+    $round          = 0;
+
+    while (!empty($queue) && $round < $maxRounds) {
+        $round++;
+        dl_log('head', "═ Round {$round} — " . count($queue) . " URLs");
+
+        $workQueue = [];
+        $deferred  = [];
+        foreach ($queue as $qUrl) {
+            $h = parse_url($qUrl, PHP_URL_HOST) ?? '';
+            if ($h && isset($hostBackoff[$h]) && time() < $hostBackoff[$h]) {
+                $deferred[] = $qUrl;
+            } else {
+                $workQueue[] = $qUrl;
+            }
+        }
+        if (empty($workQueue)) {
+            $waits = array_values($hostBackoff);
+            $soon  = $waits ? max(1, min(5, min($waits) - time())) : 1;
+            dl_log('info', "All hosts backed off; sleeping {$soon}s");
+            sleep($soon);
+            $queue = $deferred;
+            continue;
+        }
+
+        $nextQueue   = [];
+        $rateLimited = [];
+        $cdnQueue    = [];
+
+        foreach (array_chunk($workQueue, $conc) as $bIdx => $batch) {
+            try { dl_check_timeout(); } catch (RuntimeException $e) { break 2; }
+
+            if ($bIdx > 0) {
+                usleep(random_int(100000, 400000));
+            }
+
+            $batchProxyAttempt = 0;
+            foreach ($batch as $bu) {
+                $batchProxyAttempt = max($batchProxyAttempt, $retryMap[$bu . '_proxy'] ?? 0);
+            }
+            $results = dl_batch($batch, $outDir, '', $batchProxyAttempt, $browserMode);
+
+            foreach ($results as $u => $r) {
+                if (!empty($r['cached'])) { $stats['skip']++; continue; }
+
+                if ($r['ok']) {
+                    dl_log('ok', basename($r['dest']) . " (" . dl_fmt_size($r['size']) . ")");
+                    $stats['ok']++;
+                    $stats['bytes'] += $r['size'];
+                    if ($deepScan && dl_is_deep_scannable($u)) {
+                        $deepScanQueue[] = ['url' => $u, 'file' => $r['dest']];
+                    }
+
+                } elseif ($r['code'] === 429) {
+                    $wait         = max(5, (int)($r['retryAfter'] ?? 5));
+                    $host         = parse_url($u, PHP_URL_HOST) ?? '';
+                    $proxyAttempt = ($retryMap[$u . '_proxy'] ?? 0) + 1;
+                    $retryMap[$u . '_proxy'] = $proxyAttempt;
+
+                    $backoffSecs = min(3600, $wait * (int)pow(2, max(0, $proxyAttempt - 1)));
+                    if ($host) {
+                        $hostBackoff[$host] = time() + $backoffSecs;
+                        dl_sse('backoff', ['host' => $host, 'secs' => $backoffSecs, 'attempt' => $proxyAttempt]);
+                    }
+                    if (!$clientAutoRetry) {
+                        dl_log('warn', "Client disabled auto-retry — skipping for {$u}");
+                        $rateLimited[$u] = $wait;
+                    } elseif ($proxyAttempt <= count(dl_proxy_pool())) {
+                        $errMsg = $r['err'] ? " ({$r['err']})" : '';
+                        dl_log('warn', "429 — {$u}{$errMsg} retry attempt {$proxyAttempt} after {$backoffSecs}s");
+                        $nextQueue[] = $u;
+                        $stats['retry']++;
+                    } else {
+                        $errMsg = $r['err'] ? " ({$r['err']})" : '';
+                        dl_log('warn', "Proxies exhausted for {$u}{$errMsg} — CDN fallback");
+                        $rateLimited[$u] = $wait;
+                    }
+
+                } elseif (($retryMap[$u] ?? 0) < DL_MAX_RETRIES) {
+                    $retryMap[$u] = ($retryMap[$u] ?? 0) + 1;
+                    $errMsg = $r['err'] ? " ({$r['err']})" : '';
+                    dl_log('retry', "Retry {$retryMap[$u]}/" . DL_MAX_RETRIES . " (HTTP {$r['code']}){$errMsg} — {$u}");
+                    $nextQueue[] = $u;
+                    $stats['retry']++;
+
+                } else {
+                    $fallbacks = dl_cdn_fallbacks($u, $origin);
+                    if ($fallbacks) {
+                        foreach (array_slice($fallbacks, 0, 4) as $i => $cdnUrl) {
+                            if (!isset($processed[$cdnUrl])) {
+                                $cdnQueue[] = ['original' => $u, 'cdn' => $cdnUrl, 'priority' => $i];
+                            }
+                        }
+                        dl_log('cdn', "CDN fallback for {$u} (" . count($fallbacks) . " candidates)");
+                    } else {
+                        $errMsg = $r['err'] ? " ({$r['err']})" : '';
+                        dl_log('err', "FAILED (HTTP {$r['code']}){$errMsg} — {$u}");
+                        $stats['fail']++;
+                        $permanentFails[] = $u;
+                    }
+                }
+            }
+
+            // Rate-limited URLs → sleep briefly → CDN fallback
+            if ($rateLimited) {
+                $maxWait = min(max($rateLimited), 15);
+                dl_log('warn', "Sleeping {$maxWait}s for " . count($rateLimited) . " rate-limited URLs");
+                sleep($maxWait);
+                foreach ($rateLimited as $u => $w) {
+                    $fallbacks = dl_cdn_fallbacks($u, $origin);
+                    if ($fallbacks) {
+                        foreach (array_slice($fallbacks, 0, 4) as $i => $cdnUrl) {
+                            if (!isset($processed[$cdnUrl])) {
+                                $cdnQueue[] = ['original' => $u, 'cdn' => $cdnUrl, 'priority' => $i];
+                            }
+                        }
+                    } else {
+                        dl_log('err', "FAILED (rate-limited, no CDN fallback) — {$u}");
+                        $stats['fail']++;
+                        $permanentFails[] = $u;
+                    }
+                }
+                $rateLimited = [];
+            }
+
+            // CDN fallback queue — count failures ONCE per original URL
+            if ($cdnQueue) {
+                usort($cdnQueue, fn($a, $b) => $a['priority'] - $b['priority']);
+                $doneCdn    = [];
+                $cdnFoundOk = [];
+
+                foreach (array_chunk($cdnQueue, $conc) as $cdnBatch) {
+                    $cdnUrls   = [];
+                    $cdnToOrig = [];
+                    foreach ($cdnBatch as $item) {
+                        if (!in_array($item['cdn'], $doneCdn) && !isset($cdnFoundOk[$item['original']])) {
+                            $cdnToOrig[$item['cdn']] = $item['original'];
+                            $cdnUrls[]               = $item['cdn'];
+                            $doneCdn[]               = $item['cdn'];
+                            $processed[$item['cdn']] = true;
+                        }
+                    }
+                    if (!$cdnUrls) continue;
+
+                    $cdnResults = dl_batch($cdnUrls, $outDir, '', 0, $browserMode);
+                    foreach ($cdnResults as $cdnUrl => $cr) {
+                        $orig = $cdnToOrig[$cdnUrl];
+                        if ($cr['ok'] && !isset($cdnFoundOk[$orig])) {
+                            $cdnFoundOk[$orig] = true;
+                            dl_log('cdn', "CDN ✓ " . basename($cr['dest']) . " (" . dl_fmt_size($cr['size']) . ")");
+                            $stats['cdn']++;
+                            $stats['bytes'] += $cr['size'];
+                            if ($deepScan && dl_is_deep_scannable($cdnUrl)) {
+                                $deepScanQueue[] = ['url' => $cdnUrl, 'file' => $cr['dest']];
+                            }
+                        }
+                    }
+                }
+
+                $countedFails = [];
+                foreach ($cdnQueue as $item) {
+                    $orig = $item['original'];
+                    if (!isset($cdnFoundOk[$orig]) && !isset($countedFails[$orig])) {
+                        $countedFails[$orig] = true;
+                        dl_log('err', "All CDN fallbacks failed — {$orig}");
+                        $stats['fail']++;
+                        $permanentFails[] = $orig;
+                    }
+                }
+                $cdnQueue = [];
+            }
+        }
+
+        $queue = array_unique(array_merge($nextQueue, $deferred));
+    }
+
+    // URLs still in queue after maxRounds exhausted → mark permanent fail
+    foreach ($queue as $u) {
+        $permanentFails[] = $u;
+        dl_log('err', "FAILED (rounds exhausted) — {$u}");
+        $stats['fail']++;
+    }
+
+    return array_values(array_unique($permanentFails));
+}
+
 function dl_should_skip(string $url): bool {
     $ext = strtolower(pathinfo(parse_url($url, PHP_URL_PATH) ?? '', PATHINFO_EXTENSION));
     return in_array($ext, ['jpg','jpeg','png','gif','webp','bmp','tiff','avif','heic',
@@ -691,228 +915,70 @@ $links     = dl_extract_links($page['body'], $base);
 $fileLinks = array_values(array_filter($links, 'dl_allowed'));
 dl_log('info', count($links) . " links found · " . count($fileLinks) . " downloadable");
 
-// 3. Build queue
-$processed = [];
-$queue     = [];
-$retryMap  = [];
-$stats     = ['ok' => 0, 'fail' => 0, 'retry' => 0, 'cdn' => 0, 'bytes' => 0, 'skip' => 0, 'scanned' => 0];
+// 3. Split queue into Phase 1 (critical) and Phase 2 (assets)
+$processed     = [];
+$retryMap      = [];
+$deepScanQueue = [];
+$stats         = ['ok' => 0, 'fail' => 0, 'retry' => 0, 'cdn' => 0, 'bytes' => 0, 'skip' => 0, 'scanned' => 0];
+
+$criticalQueue = [];  // HTML / CSS / JS / fonts / manifests — must load before page renders
+$assetQueue    = [];  // images / video / audio / archives / documents
 
 $skipped = 0;
 foreach ($fileLinks as $u) {
-    if (dl_skip_domain($u)) { $skipped++; continue; }    // skip analytics/ad/tracking domains
+    if (dl_skip_domain($u)) { $skipped++; continue; }
     $dest = dl_local_path($u, $outDir);
     if (file_exists($dest) && filesize($dest) > 0) { $stats['skip']++; continue; }
-    $queue[] = $u;
     $processed[$u] = true;
+    if (dl_is_critical($u)) {
+        $criticalQueue[] = $u;
+    } else {
+        $assetQueue[] = $u;
+    }
 }
-if ($skipped > 0) dl_log('info', "Skipped {$skipped} analytics/tracking URLs (always block server fetches)");
+if ($skipped > 0) dl_log('info', "Skipped {$skipped} analytics/tracking URLs");
 
 $stats['total'] = count($fileLinks);
-dl_log('info', count($queue) . " to download · {$stats['skip']} cached");
+dl_log('info', count($criticalQueue) . " critical + " . count($assetQueue) . " assets queued · {$stats['skip']} cached");
 
-if (empty($queue)) {
+if (empty($criticalQueue) && empty($assetQueue)) {
     dl_sse('done', array_merge($stats, ['zip' => '', 'zipSize' => 0, 'sessionId' => $sessionId]));
     exit;
 }
 
-// ── Download rounds ────────────────────────────────────────────
-$deepScanQueue = [];
-$round = 0;
+// ── Phase 1: Critical files (HTML / CSS / JS / fonts / manifests) ──────────
+dl_log('head', '══════════ Phase 1 — Critical files (' . count($criticalQueue) . ') ══════════');
+$failedP1 = dl_run_download_phase(
+    $criticalQueue, $outDir, $origin, $conc, $browserMode, $clientAutoRetry,
+    $deepScan, $processed, $retryMap, $stats, $deepScanQueue, 10
+);
+dl_log('ok', 'Phase 1 done — ' . ($stats['ok']) . ' saved so far');
 
-$hostBackoff = []; // host => unix timestamp when it's okay to resume
+// ── Phase 2: Asset files (images / video / audio / archives) ────────────────
+dl_log('head', '══════════ Phase 2 — Asset files (' . count($assetQueue) . ') ══════════');
+$failedP2 = dl_run_download_phase(
+    $assetQueue, $outDir, $origin, $conc, $browserMode, $clientAutoRetry,
+    $deepScan, $processed, $retryMap, $stats, $deepScanQueue, 8
+);
+dl_log('ok', 'Phase 2 done — ' . ($stats['ok']) . ' saved so far');
 
-while (!empty($queue) && $round < 12) {
-    $round++;
-    dl_log('head', "═ Round {$round} — " . count($queue) . " URLs");
-
-    // Respect per-host backoff windows to avoid repeated 429s
-    $workQueue = [];
-    $deferred  = [];
-    foreach ($queue as $qUrl) {
-        $h = parse_url($qUrl, PHP_URL_HOST) ?? '';
-        if ($h && isset($hostBackoff[$h]) && time() < $hostBackoff[$h]) {
-            $deferred[] = $qUrl;
-        } else {
-            $workQueue[] = $qUrl;
-        }
+// ── Phase 3: Final retry of every URL that failed in Phases 1 & 2 ───────────
+$finalRetryQueue = array_values(array_unique(array_merge($failedP1, $failedP2)));
+if (!empty($finalRetryQueue)) {
+    dl_log('head', '══════════ Phase 3 — Final retry (' . count($finalRetryQueue) . ' failed) ══════════');
+    // Clear previous retry counters so each URL gets a fresh 3 attempts
+    foreach ($finalRetryQueue as $u) {
+        unset($retryMap[$u], $retryMap[$u . '_proxy']);
+        // Remove from fail count — will be re-counted by the phase runner if still failing
+        $stats['fail'] = max(0, $stats['fail'] - 1);
     }
-    if (empty($workQueue)) {
-        // Nothing we can do this round; sleep briefly until next host backoff expires
-        $waits = array_values($hostBackoff);
-        $soon = $waits ? max(1, min(5, min($waits) - time())) : 1;
-        dl_log('info', "All hosts backed off; sleeping {$soon}s");
-        sleep($soon);
-        // retry deferred later
-        $queue = $deferred;
-        continue;
-    }
-
-    $nextQueue    = [];
-    $rateLimited  = []; // url => wait_secs
-    $cdnQueue     = []; // [original, cdn, priority]
-
-        foreach (array_chunk($workQueue, $conc) as $bIdx => $batch) {
-        try { dl_check_timeout(); } catch (RuntimeException $e) { break 2; }
-
-            // Small jitter between batches: avoids burst patterns that trigger per-IP rate limits.
-            // Skip the very first batch; add 100–400 ms of random delay before subsequent ones.
-            if ($bIdx > 0) {
-                usleep(random_int(100000, 400000));
-            }
-
-            // If any URL in the batch has a proxy attempt scheduled, pass the highest attempt
-            $batchProxyAttempt = 0;
-            foreach ($batch as $bu) {
-                $batchProxyAttempt = max($batchProxyAttempt, $retryMap[$bu . '_proxy'] ?? 0);
-            }
-            $results = dl_batch($batch, $outDir, '', $batchProxyAttempt, $browserMode);
-
-        foreach ($results as $u => $r) {
-            if (!empty($r['cached'])) { $stats['skip']++; continue; }
-
-            if ($r['ok']) {
-                dl_log('ok', basename($r['dest']) . " (" . dl_fmt_size($r['size']) . ")");
-                $stats['ok']++;
-                $stats['bytes'] += $r['size'];
-                if ($deepScan && dl_is_deep_scannable($u)) {
-                    $deepScanQueue[] = ['url' => $u, 'file' => $r['dest']];
-                }
-
-            } elseif ($r['code'] === 429) {
-                // 429 — schedule exponential backoff and optionally try proxies on later attempts
-                $wait = max(5, (int)($r['retryAfter'] ?? 5));
-                $host = parse_url($u, PHP_URL_HOST) ?? '';
-                $proxyAttempt = ($retryMap[$u . '_proxy'] ?? 0) + 1;
-                $retryMap[$u . '_proxy'] = $proxyAttempt;
-
-                // set a host-level backoff to avoid hammering the same host
-                $backoffSecs = min(3600, $wait * (int)pow(2, max(0, $proxyAttempt - 1)));
-                if ($host) {
-                    $hostBackoff[$host] = time() + $backoffSecs;
-                    // Inform client of host backoff window
-                    dl_sse('backoff', ['host' => $host, 'secs' => $backoffSecs, 'attempt' => $proxyAttempt]);
-                }
-                if (!$clientAutoRetry) {
-                    dl_log('warn', "Client disabled auto-retry — skipping proxy retries for {$u}");
-                    $rateLimited[$u] = $wait;
-                } elseif ($proxyAttempt <= count(dl_proxy_pool())) {
-                    $errMsg = $r['err'] ? " ({$r['err']})" : '';
-                    dl_log('warn', "429 for {$u}{$errMsg} — scheduling retry with proxy attempt {$proxyAttempt} after {$backoffSecs}s");
-                    // schedule for next rounds; will be retried with proxyAttempt set
-                    $nextQueue[] = $u;
-                    $stats['retry']++;
-                } else {
-                    $errMsg = $r['err'] ? " ({$r['err']})" : '';
-                    dl_log('warn', "All proxies exhausted for {$u}{$errMsg} — queuing for CDN fallback");
-                    $rateLimited[$u] = $wait;
-                }
-
-            } elseif (($retryMap[$u] ?? 0) < DL_MAX_RETRIES) {
-                $retryMap[$u] = ($retryMap[$u] ?? 0) + 1;
-                $errMsg = $r['err'] ? " ({$r['err']})" : '';
-                dl_log('retry', "Retry {$retryMap[$u]}/" . DL_MAX_RETRIES . " (HTTP {$r['code']}){$errMsg} — {$u}");
-                $nextQueue[] = $u;
-                $stats['retry']++;
-
-            } else {
-                // Persistent failure → CDN fallback
-                $fallbacks = dl_cdn_fallbacks($u, $origin);
-                if ($fallbacks) {
-                    foreach (array_slice($fallbacks, 0, 4) as $i => $cdnUrl) {
-                        if (!isset($processed[$cdnUrl])) {
-                            $cdnQueue[] = ['original' => $u, 'cdn' => $cdnUrl, 'priority' => $i];
-                        }
-                    }
-                    dl_log('cdn', "CDN fallback queue for {$u} (" . count($fallbacks) . " candidates)");
-                } else {
-                    $errMsg = $r['err'] ? " ({$r['err']})" : '';
-                    dl_log('err', "FAILED (HTTP {$r['code']}){$errMsg} — {$u}");
-                    $stats['fail']++;
-                }
-            }
-        }
-
-        // Handle rate-limited batch (brief sleep + CDN fallback)
-        if ($rateLimited) {
-            $maxWait = min(max($rateLimited), 15);
-            dl_log('warn', "Sleeping {$maxWait}s for " . count($rateLimited) . " rate-limited URLs");
-            sleep($maxWait);
-            // Move to CDN fallback after rate-limit sleep
-            foreach ($rateLimited as $u => $w) {
-                $fallbacks = dl_cdn_fallbacks($u, $origin);
-                if ($fallbacks) {
-                    foreach (array_slice($fallbacks, 0, 4) as $i => $cdnUrl) {
-                        if (!isset($processed[$cdnUrl])) {
-                            $cdnQueue[] = ['original' => $u, 'cdn' => $cdnUrl, 'priority' => $i];
-                        }
-                    }
-                } else {
-                    // $r is NOT safe here (it belongs to the outer foreach loop).
-                    // Use a plain message instead.
-                    dl_log('err', "FAILED (rate-limited, no CDN fallback) — {$u}");
-                    $stats['fail']++;
-                }
-            }
-            $rateLimited = [];
-        }
-
-        // Process CDN fallback queue
-        if ($cdnQueue) {
-            usort($cdnQueue, fn($a, $b) => $a['priority'] - $b['priority']);
-            $doneCdn  = [];
-            // $foundOk tracks originals resolved via CDN — lives OUTSIDE the
-            // per-batch loop so results accumulate across all batches.
-            $cdnFoundOk = [];
-
-            foreach (array_chunk($cdnQueue, $conc) as $cdnBatch) {
-                $cdnUrls   = [];
-                $cdnToOrig = [];
-                foreach ($cdnBatch as $item) {
-                    // Skip CDN URLs already attempted or for originals already resolved
-                    if (!in_array($item['cdn'], $doneCdn) && !isset($cdnFoundOk[$item['original']])) {
-                        $cdnToOrig[$item['cdn']] = $item['original'];
-                        $cdnUrls[] = $item['cdn'];
-                        $doneCdn[] = $item['cdn'];
-                        $processed[$item['cdn']] = true;
-                    }
-                }
-                if (!$cdnUrls) continue;
-
-                $cdnResults = dl_batch($cdnUrls, $outDir, '', 0, $browserMode);
-
-                foreach ($cdnResults as $cdnUrl => $cr) {
-                    $orig = $cdnToOrig[$cdnUrl];
-                    if ($cr['ok'] && !isset($cdnFoundOk[$orig])) {
-                        $cdnFoundOk[$orig] = true;
-                        dl_log('cdn', "CDN ✓ " . basename($cr['dest']) . " (" . dl_fmt_size($cr['size']) . ")");
-                        $stats['cdn']++;
-                        $stats['bytes'] += $cr['size'];
-                        if ($deepScan && dl_is_deep_scannable($cdnUrl)) {
-                            $deepScanQueue[] = ['url' => $cdnUrl, 'file' => $cr['dest']];
-                        }
-                    }
-                }
-            }
-
-            // Count failures ONCE per original URL — after ALL CDN batches have
-            // run. Previously this ran inside each batch loop, causing each of the
-            // 4 CDN candidates for a single original to increment fail independently,
-            // inflating the counter up to 4× per genuinely-failed URL.
-            $countedFails = [];
-            foreach ($cdnQueue as $item) {
-                $orig = $item['original'];
-                if (!isset($cdnFoundOk[$orig]) && !isset($countedFails[$orig])) {
-                    $countedFails[$orig] = true;
-                    dl_log('err', "All CDN fallbacks failed — {$orig}");
-                    $stats['fail']++;
-                }
-            }
-
-            $cdnQueue = [];
-        }
-    }
-
-    $queue = array_unique(array_merge($nextQueue, $deferred));
+    dl_run_download_phase(
+        $finalRetryQueue, $outDir, $origin, $conc, $browserMode, $clientAutoRetry,
+        $deepScan, $processed, $retryMap, $stats, $deepScanQueue, 3
+    );
+    dl_log('ok', 'Phase 3 done');
+} else {
+    dl_log('ok', 'Phase 3 — nothing to retry');
 }
 
 // -- Phase 2: deep scan --
