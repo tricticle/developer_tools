@@ -124,7 +124,7 @@ function dl_browser_headers(string $url, ?string $referer = null, string $secFet
     $headers = [
         'Accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8',
         'Accept-Language: en-US,en;q=0.9',
-        'Accept-Encoding: gzip, deflate, br',
+        'Accept-Encoding: gzip, deflate',
         'Cache-Control: no-cache',
         'Pragma: no-cache',
         'DNT: 1',
@@ -426,7 +426,7 @@ function dl_fetch_page(string $url, bool $browserMode = true): array {
         CURLOPT_CONNECTTIMEOUT => DL_CONN_TIMEOUT,
         CURLOPT_TIMEOUT        => DL_PAGE_TIMEOUT,
         CURLOPT_USERAGENT      => $ua,
-        CURLOPT_ENCODING       => 'gzip, deflate, br',
+        CURLOPT_ENCODING       => 'gzip, deflate',
         CURLOPT_SSL_VERIFYPEER => false,
         CURLOPT_SSL_VERIFYHOST => false,
         CURLOPT_HTTP_VERSION   => CURL_HTTP_VERSION_1_1,
@@ -536,7 +536,7 @@ function dl_batch(array $urls, string $outDir, string $host = '', int $proxyAtte
             CURLOPT_USERAGENT      => $ua,
             CURLOPT_SSL_VERIFYPEER => false,
             CURLOPT_SSL_VERIFYHOST => false,
-            CURLOPT_ENCODING       => 'gzip, deflate, br',
+            CURLOPT_ENCODING       => 'gzip, deflate',
             // Use HTTP/1.1 for parallel batch downloads: HTTP/2 multiplexes many streams
             // over one TCP connection, so a single 429 from the server kills ALL streams
             // in that batch simultaneously. HTTP/1.1 keeps connections independent.
