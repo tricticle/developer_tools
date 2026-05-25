@@ -31,10 +31,6 @@ switch ($action) {
     case 'download_sitemap':
         require __DIR__ . '/actions/download_sitemap.php';
         break;
-    case 'validate_site':
-        require __DIR__ . '/actions/validate_site.php';
-        break;
-
     // ── Website Asset Downloader ──────────────────────────────────
     case 'download_website':
         require __DIR__ . '/actions/download_website.php';
