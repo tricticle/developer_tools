@@ -190,18 +190,35 @@
                     </div>
                 </div>
 
-                <!-- Contrast ratio -->
-                <div id="cgContrastBar" class="p-3 rounded-xl" style="background:var(--surface);border:1.5px solid var(--border);">
-                    <div class="flex items-center justify-between mb-1">
-                        <span class="text-xs font-bold" style="color:var(--muted);">Contrast Ratio (vs White)</span>
-                        <span id="cgContrastRatio" class="font-bold text-sm" style="color:var(--ink);">—</span>
+                <!-- Contrast ratios: vs White + vs Black -->
+                <div class="p-3 rounded-xl" style="background:var(--surface);border:1.5px solid var(--border);display:flex;flex-direction:column;gap:10px;">
+                    <!-- vs White -->
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-xs font-bold" style="color:var(--muted);">Contrast vs ☀ White</span>
+                            <span id="cgContrastRatio" class="font-bold text-sm" style="color:var(--ink);">—</span>
+                        </div>
+                        <div style="height:6px;background:var(--border);border-radius:100px;overflow:hidden;">
+                            <div id="cgContrastFill" style="height:100%;border-radius:100px;transition:width .3s;background:var(--accent);width:0%;"></div>
+                        </div>
+                        <div class="flex justify-between mt-1">
+                            <span class="text-xs" style="color:var(--muted);">WCAG AA: 4.5:1</span>
+                            <span id="cgContrastLabel" class="text-xs font-bold"></span>
+                        </div>
                     </div>
-                    <div style="height:6px;background:var(--border);border-radius:100px;overflow:hidden;">
-                        <div id="cgContrastFill" style="height:100%;border-radius:100px;transition:width .3s;background:var(--accent);width:0%;"></div>
-                    </div>
-                    <div class="flex justify-between mt-1">
-                        <span class="text-xs" style="color:var(--muted);">AA Normal: 4.5:1</span>
-                        <span id="cgContrastLabel" class="text-xs font-bold"></span>
+                    <!-- vs Black -->
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-xs font-bold" style="color:var(--muted);">Contrast vs ☾ Black</span>
+                            <span id="cgContrastRatioBlack" class="font-bold text-sm" style="color:var(--ink);">—</span>
+                        </div>
+                        <div style="height:6px;background:var(--border);border-radius:100px;overflow:hidden;">
+                            <div id="cgContrastFillBlack" style="height:100%;border-radius:100px;transition:width .3s;background:var(--accent);width:0%;"></div>
+                        </div>
+                        <div class="flex justify-between mt-1">
+                            <span class="text-xs" style="color:var(--muted);">WCAG AA: 4.5:1</span>
+                            <span id="cgContrastLabelBlack" class="text-xs font-bold"></span>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -248,6 +265,25 @@
                 <div id="cgHistory" class="flex flex-wrap gap-2">
                     <span class="text-xs" style="color:var(--muted);">No saved colours yet. Click "Save" to bookmark a colour.</span>
                 </div>
+            </div>
+
+            <!-- Extract colour from image -->
+            <div class="glass-card p-4">
+                <div class="text-xs font-bold mb-3" style="color:var(--muted);letter-spacing:.06em;text-transform:uppercase;">Extract Colours from Image</div>
+                <label id="cgImgDropZone" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:2px dashed var(--border);border-radius:12px;padding:20px 12px;cursor:pointer;transition:border-color .2s;text-align:center;"
+                    onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">
+                    <i data-lucide="image-plus" style="width:28px;height:28px;color:var(--accent);"></i>
+                    <span class="text-xs font-semibold" style="color:var(--muted);">Drop an image or click to upload</span>
+                    <span class="text-xs" style="color:var(--muted);">JPG, PNG, WebP, GIF — analysed locally</span>
+                    <input type="file" id="cgImgInput" accept="image/*" style="display:none;" onchange="cgExtractFromImage(this.files[0])">
+                </label>
+                <!-- Thumbnail + preview -->
+                <div id="cgImgPreviewWrap" style="display:none;margin-top:12px;">
+                    <img id="cgImgThumb" style="width:100%;max-height:140px;object-fit:cover;border-radius:10px;margin-bottom:10px;" alt="Uploaded image">
+                    <div class="text-xs font-semibold mb-2" style="color:var(--muted);">Dominant Colours — click to use</div>
+                    <div id="cgImgPalette" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+                </div>
+                <canvas id="cgImgCanvas" style="display:none;"></canvas>
             </div>
 
             <!-- CSS export snippets -->

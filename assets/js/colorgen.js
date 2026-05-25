@@ -277,6 +277,37 @@ function cgSyncAll(moveCursor = true, skip = null) {
     cgUpdateCssExport(hexStr, hexFull, r, g, b, a, h, s, l, c, m, yy, k);
 }
 
+// ── WCAG relative luminance (proper sRGB linearisation) ──────────
+function cgRelativeLuminance(r, g, b) {
+    const lin = (c) => {
+        c /= 255;
+        return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+    };
+    return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+}
+
+function cgContrastRatioCalc(L1, L2) {
+    const lighter = Math.max(L1, L2);
+    const darker  = Math.min(L1, L2);
+    return (lighter + 0.05) / (darker + 0.05);
+}
+
+function cgContrastLabel(ratio) {
+    if (ratio >= 7)   return '<span style="color:var(--success);">AAA ✓</span>';
+    if (ratio >= 4.5) return '<span style="color:var(--accent);">AA ✓</span>';
+    if (ratio >= 3)   return '<span style="color:var(--warning);">AA Large</span>';
+    return '<span style="color:var(--danger);">Fail ✗</span>';
+}
+
+function cgRenderContrastBar(ratioId, fillId, labelId, ratio) {
+    document.getElementById(ratioId).textContent = ratio.toFixed(2) + ':1';
+    const pct = Math.min(100, (ratio / 21) * 100);
+    const fill = document.getElementById(fillId);
+    fill.style.width = pct + '%';
+    fill.style.background = ratio >= 7 ? 'var(--success)' : ratio >= 4.5 ? 'var(--accent)' : 'var(--warning)';
+    document.getElementById(labelId).innerHTML = cgContrastLabel(ratio);
+}
+
 // ── Preview ──────────────────────────────────────────────────────
 function cgUpdatePreview(hex, hexFull, r, g, b, a) {
     const alpha = a / 100;
@@ -285,33 +316,22 @@ function cgUpdatePreview(hex, hexFull, r, g, b, a) {
     document.getElementById('cgPreviewBlock').style.background = rgba;
     document.getElementById('cgPreviewHex').textContent = hexFull;
 
-    // Text colour — light or dark?
-    const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-    document.getElementById('cgPreviewHex').style.color = lum > 0.55 ? '#111' : '#fff';
-    document.getElementById('cgPreviewHex').style.textShadow = lum > 0.55
-        ? '0 1px 2px rgba(255,255,255,.4)' : '0 1px 3px rgba(0,0,0,.4)';
+    // Use proper WCAG luminance for text contrast decision
+    const L = cgRelativeLuminance(r, g, b);
+    const vsWhite = cgContrastRatioCalc(L, 1);
+    const vsBlack = cgContrastRatioCalc(L, 0);
+    // Choose text colour that gives better contrast
+    const useLight = vsBlack > vsWhite;
+    document.getElementById('cgPreviewHex').style.color = useLight ? '#fff' : '#111';
+    document.getElementById('cgPreviewHex').style.textShadow = useLight
+        ? '0 1px 3px rgba(0,0,0,.4)' : '0 1px 2px rgba(255,255,255,.4)';
 
-    document.getElementById('cgPreviewDark').style.background = rgba;
+    document.getElementById('cgPreviewDark').style.background  = rgba;
     document.getElementById('cgPreviewLight').style.background = rgba;
 
-    // Contrast ratio vs white
-    const lumNorm = lum;
-    const lumWhite = 1;
-    const ratio = (lumWhite + 0.05) / (lumNorm + 0.05);
-    const ratioStr = ratio.toFixed(2) + ':1';
-    document.getElementById('cgContrastRatio').textContent = ratioStr;
-
-    const pct = Math.min(100, (ratio / 21) * 100);
-    document.getElementById('cgContrastFill').style.width = pct + '%';
-    document.getElementById('cgContrastFill').style.background =
-        ratio >= 7 ? 'var(--success)' : ratio >= 4.5 ? 'var(--accent)' : 'var(--warning)';
-
-    let label = '';
-    if (ratio >= 7)   label = '<span style="color:var(--success);">AAA ✓</span>';
-    else if (ratio >= 4.5) label = '<span style="color:var(--accent);">AA ✓</span>';
-    else if (ratio >= 3)   label = '<span style="color:var(--warning);">AA Large</span>';
-    else                   label = '<span style="color:var(--danger);">Fail ✗</span>';
-    document.getElementById('cgContrastLabel').innerHTML = label;
+    // Contrast ratio bars — vs White and vs Black
+    cgRenderContrastBar('cgContrastRatio',      'cgContrastFill',      'cgContrastLabel',      vsWhite);
+    cgRenderContrastBar('cgContrastRatioBlack', 'cgContrastFillBlack', 'cgContrastLabelBlack', vsBlack);
 }
 
 // ── Palette generators ───────────────────────────────────────────
@@ -515,6 +535,110 @@ function cgRgbToCmyk(r, g, b) {
 function cgHslToHex(h, s, l) {
     const [r, g, b] = cgHslToRgb(h, s, l);
     return '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
+}
+
+// ── Image colour extraction ───────────────────────────────────────
+function cgExtractFromImage(file) {
+    if (!file || !file.type.startsWith('image/')) return;
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        const img = document.getElementById('cgImgThumb');
+        img.src = e.target.result;
+        document.getElementById('cgImgPreviewWrap').style.display = 'block';
+
+        img.onload = function() {
+            const canvas = document.getElementById('cgImgCanvas');
+            // Sample at a capped resolution for speed
+            const MAX = 100;
+            const scale = Math.min(1, MAX / Math.max(img.naturalWidth, img.naturalHeight));
+            canvas.width  = Math.round(img.naturalWidth  * scale);
+            canvas.height = Math.round(img.naturalHeight * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+            const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+            const colours = cgMedianCut(data, 8);
+            cgRenderImgPalette(colours);
+        };
+    };
+    reader.readAsDataURL(file);
+}
+
+// Median-cut colour quantisation → returns up to `count` dominant hex colours
+function cgMedianCut(data, count) {
+    // Build pixel list (ignore near-transparent pixels)
+    const pixels = [];
+    for (let i = 0; i < data.length; i += 4) {
+        if (data[i + 3] < 128) continue;
+        pixels.push([data[i], data[i + 1], data[i + 2]]);
+    }
+    if (!pixels.length) return [];
+
+    function split(bucket) {
+        // Find channel with greatest range
+        let minR=255,maxR=0,minG=255,maxG=0,minB=255,maxB=0;
+        for (const [r,g,b] of bucket) {
+            if(r<minR)minR=r; if(r>maxR)maxR=r;
+            if(g<minG)minG=g; if(g>maxG)maxG=g;
+            if(b<minB)minB=b; if(b>maxB)maxB=b;
+        }
+        const rangeR=maxR-minR, rangeG=maxG-minG, rangeB=maxB-minB;
+        let ch=0;
+        if(rangeG>=rangeR&&rangeG>=rangeB) ch=1;
+        else if(rangeB>=rangeR) ch=2;
+        bucket.sort((a,b)=>a[ch]-b[ch]);
+        const mid=Math.floor(bucket.length/2);
+        return [bucket.slice(0,mid), bucket.slice(mid)];
+    }
+
+    function average(bucket) {
+        let r=0,g=0,b=0;
+        for(const p of bucket){r+=p[0];g+=p[1];b+=p[2];}
+        const n=bucket.length;
+        return [Math.round(r/n),Math.round(g/n),Math.round(b/n)];
+    }
+
+    let buckets = [pixels];
+    while (buckets.length < count) {
+        // Split the largest bucket
+        buckets.sort((a,b)=>b.length-a.length);
+        const [a, b] = split(buckets.shift());
+        if (a.length) buckets.push(a);
+        if (b.length) buckets.push(b);
+        if (!a.length || !b.length) break;
+    }
+
+    // Sort result buckets by perceived brightness (darkest → lightest for nice display)
+    return buckets
+        .filter(b => b.length > 0)
+        .map(b => { const [r,g,b_] = average(b); return { r, g, b: b_, lum: 0.2126*r+0.7152*g+0.0722*b_ }; })
+        .sort((a,b) => b.lum - a.lum)
+        .map(({ r, g, b }) => '#' + [r, g, b].map(v => v.toString(16).padStart(2,'0')).join('').toUpperCase());
+}
+
+function cgRenderImgPalette(colours) {
+    const el = document.getElementById('cgImgPalette');
+    if (!el) return;
+    el.innerHTML = colours.map((hex, i) => `
+        <div title="${hex}" onclick="cgLoadHex('${hex}')"
+            style="width:${i===0?'100%':'calc(50% - 3px)'};height:${i===0?'48px':'36px'};background:${hex};
+                   border-radius:9px;cursor:pointer;border:2px solid rgba(0,0,0,.1);
+                   display:flex;align-items:center;justify-content:center;
+                   transition:transform .15s;font-size:11px;font-weight:700;
+                   color:${cgPickTextForBg(hex)};letter-spacing:.04em;font-family:'DM Mono',monospace;"
+            onmouseover="this.style.transform='scale(1.04)'"
+            onmouseout="this.style.transform=''">
+            ${i===0?hex:''}
+        </div>`).join('');
+}
+
+function cgPickTextForBg(hex) {
+    const r = parseInt(hex.slice(1,3),16);
+    const g = parseInt(hex.slice(3,5),16);
+    const b = parseInt(hex.slice(5,7),16);
+    const L = cgRelativeLuminance(r, g, b);
+    return L > 0.179 ? '#111' : '#fff';
 }
 
 // ── Responsive grid ──────────────────────────────────────────────
