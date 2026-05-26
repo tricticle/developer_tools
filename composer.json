@@ -1,0 +1,7 @@
+{
+  "name": "dev-toolz",
+  "description": "My PHP App",
+  "require": {
+    "php": ">=8.0"
+  }
+}
