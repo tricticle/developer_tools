@@ -1362,6 +1362,19 @@ if (!in_array($page, $validPages)) {
 <script src="assets/js/readability.js"></script>
 <script src="assets/js/wordcount.js"></script>
 
+<!-- ── PWA Install Banner ── -->
+<div id="pwaInstallBanner">
+    <div class="pwa-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+    </div>
+    <div class="pwa-text">
+        <strong>Add to Home Screen</strong>
+        <small>Use DEV Toolz Pro like an app</small>
+    </div>
+    <button class="pwa-btn" id="pwaInstallBtn">Install</button>
+    <button class="pwa-dismiss" id="pwaInstallDismiss" aria-label="Dismiss">&#x2715;</button>
+</div>
+
 <script>
 // ── Service Worker ──
 if ('serviceWorker' in navigator) {
@@ -1443,16 +1456,44 @@ function updateInstallUI(canInstall) {
     if (spBtn) spBtn.style.display = (canInstall || isIOS) ? 'flex' : 'none';
 }
 
+// ── PWA Install Banner wiring ──
+var banner = document.getElementById('pwaInstallBanner');
+var installBtn = document.getElementById('pwaInstallBtn');
+var dismissBtn = document.getElementById('pwaInstallDismiss');
+
+installBtn && installBtn.addEventListener('click', function() {
+    banner && banner.classList.remove('show');
+    if (deferredPrompt) {
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then(function(choice) {
+            if (choice.outcome === 'accepted') {
+                deferredPrompt = null;
+                updateInstallUI(false);
+            }
+        });
+    }
+});
+
+dismissBtn && dismissBtn.addEventListener('click', function() {
+    banner && banner.classList.remove('show');
+    sessionStorage.setItem('pwaBannerDismissed', '1');
+});
+
 window.addEventListener('beforeinstallprompt', function(e) {
     e.preventDefault();
     deferredPrompt = e;
     updateInstallUI(true);
+    // Show banner after 3s if not dismissed this session
+    if (!sessionStorage.getItem('pwaBannerDismissed') && !isInStandaloneMode) {
+        setTimeout(function() { banner && banner.classList.add('show'); }, 3000);
+    }
 });
 
 window.addEventListener('appinstalled', function() {
     deferredPrompt = null;
     updateInstallUI(false);
     closeInstallModal();
+    banner && banner.classList.remove('show');
 });
 
 // On iOS, always show install button in sidebar (can't auto-prompt)
