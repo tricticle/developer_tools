@@ -9,36 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="DEV Toolz">
 <link rel="manifest" href="/manifest.json">
-
-<!-- ── Apple Touch Icons ── -->
-<link rel="apple-touch-icon" href="/icons/icon-180x180.png">
-<link rel="apple-touch-icon" sizes="152x152" href="/icons/icon-152x152.png">
-<link rel="apple-touch-icon" sizes="167x167" href="/icons/icon-167x167.png">
-<link rel="apple-touch-icon" sizes="180x180" href="/icons/icon-180x180.png">
-
-<!-- ── iOS Splash Screens ── -->
-<!-- iPhone 16 Pro Max -->
-<link rel="apple-touch-startup-image" media="screen and (device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3)" href="/icons/splash/splash-1320x2868.png">
-<!-- iPhone 14 Pro Max -->
-<link rel="apple-touch-startup-image" media="screen and (device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3)" href="/icons/splash/splash-1290x2796.png">
-<!-- iPhone 14 Pro -->
-<link rel="apple-touch-startup-image" media="screen and (device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3)" href="/icons/splash/splash-1179x2556.png">
-<!-- iPhone 12/13/14 -->
-<link rel="apple-touch-startup-image" media="screen and (device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3)" href="/icons/splash/splash-1170x2532.png">
-<!-- iPhone XS Max / 11 Pro Max -->
-<link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3)" href="/icons/splash/splash-1242x2688.png">
-<!-- iPhone XR / 11 -->
-<link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2)" href="/icons/splash/splash-828x1792.png">
-<!-- iPhone X / XS / 11 Pro -->
-<link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3)" href="/icons/splash/splash-1125x2436.png">
-<!-- iPhone 8 / SE 2 -->
-<link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2)" href="/icons/splash/splash-750x1334.png">
-<!-- iPad Pro 12.9" -->
-<link rel="apple-touch-startup-image" media="screen and (device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2)" href="/icons/splash/splash-2048x2732.png">
-<!-- iPad Pro 11" -->
-<link rel="apple-touch-startup-image" media="screen and (device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2)" href="/icons/splash/splash-1668x2388.png">
-<!-- iPad Air / Mini -->
-<link rel="apple-touch-startup-image" media="screen and (device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2)" href="/icons/splash/splash-1536x2048.png">
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><rect width='180' height='180' rx='38' fill='%233b5bdb'/><circle cx='79' cy='79' r='39' fill='none' stroke='%23fff' stroke-width='14'/><line x1='110' y1='110' x2='146' y2='146' stroke='%23fff' stroke-width='14' stroke-linecap='round'/></svg>">
 
 <!-- ── SEO Meta Tags ── -->
 <title>DEV Toolz Pro — Free SEO Tools, DNS Lookup, WHOIS, QR Code Generator &amp; More</title>
@@ -300,104 +271,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <a class="sp-item" href="https://toolbox.googleapps.com/apps/main/" target="_blank" rel="noopener">
             <i data-lucide="external-link"></i> Google Toolbox
         </a>
-        <div class="sp-divider"></div>
-        <button class="sp-item sp-install-btn" id="spInstallBtn" onclick="openInstallModal()" style="width:100%;text-align:left;background:linear-gradient(135deg,#3b5bdb,#4f46e5);color:#fff;border:none;cursor:pointer;margin-top:4px;">
-            <i data-lucide="download"></i> Install App
-        </button>
     </div>
 </nav>
-
-<!-- ── Install Modal ── -->
-<div id="installModal" style="display:none;position:fixed;inset:0;z-index:1100;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);animation:fadeIn .2s;" onclick="if(event.target===this)closeInstallModal()">
-    <div id="installModalInner" style="position:absolute;bottom:0;left:0;right:0;background:#fff;border-radius:28px 28px 0 0;padding:0;max-height:92vh;overflow-y:auto;animation:slideUp .35s cubic-bezier(.34,1.2,.64,1);">
-        <!-- Handle bar -->
-        <div style="display:flex;justify-content:center;padding:12px 0 0;"><div style="width:40px;height:4px;background:#e5e7eb;border-radius:100px;"></div></div>
-        <!-- Header -->
-        <div style="padding:16px 24px 0;display:flex;align-items:center;justify-content:space-between;">
-            <div style="display:flex;align-items:center;gap:12px;">
-                <div style="width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,#3b5bdb,#4f46e5);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                </div>
-                <div>
-                    <div style="font-weight:800;font-size:17px;color:#0d1117;font-family:'DM Sans',sans-serif;">DEV Toolz Pro</div>
-                    <div style="font-size:12px;color:#6b7280;font-family:'DM Sans',sans-serif;">devtoolzpro.com</div>
-                </div>
-            </div>
-            <button onclick="closeInstallModal()" style="width:32px;height:32px;border-radius:50%;background:#f3f4f6;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;color:#6b7280;">&#x2715;</button>
-        </div>
-
-        <!-- Android / Desktop install (shown when prompt available) -->
-        <div id="installStepAndroid" style="padding:20px 24px 32px;display:none;">
-            <div style="background:linear-gradient(135deg,#ecfdf5,#d1fae5);border-radius:16px;padding:16px;margin-bottom:20px;display:flex;align-items:center;gap:12px;">
-                <div style="font-size:28px;">🎉</div>
-                <div>
-                    <div style="font-weight:800;font-size:14px;color:#065f46;font-family:'DM Sans',sans-serif;">Ready to install!</div>
-                    <div style="font-size:12px;color:#047857;font-family:'DM Sans',sans-serif;">Tap the button below to add to your home screen</div>
-                </div>
-            </div>
-            <button id="triggerInstallBtn" onclick="triggerInstall()" style="width:100%;background:linear-gradient(135deg,#3b5bdb,#4f46e5);color:#fff;border:none;border-radius:16px;padding:16px;font-size:16px;font-weight:800;cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 4px 20px rgba(59,91,219,.4);">
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                Install DEV Toolz Pro
-            </button>
-        </div>
-
-        <!-- iOS instructions -->
-        <div id="installStepIOS" style="padding:20px 24px 32px;display:none;">
-            <div style="font-weight:700;font-size:13px;color:#6b7280;text-transform:uppercase;letter-spacing:.08em;margin-bottom:16px;font-family:'DM Sans',sans-serif;">Follow these steps on your iPhone / iPad</div>
-            <div style="display:flex;flex-direction:column;gap:12px;">
-                <div style="display:flex;align-items:flex-start;gap:14px;background:#f9fafb;border-radius:14px;padding:14px;">
-                    <div style="width:32px;height:32px;background:linear-gradient(135deg,#3b5bdb,#4f46e5);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-weight:900;color:#fff;font-size:14px;font-family:'DM Sans',sans-serif;">1</div>
-                    <div>
-                        <div style="font-weight:700;font-size:14px;color:#0d1117;font-family:'DM Sans',sans-serif;">Tap the Share button</div>
-                        <div style="font-size:12px;color:#6b7280;font-family:'DM Sans',sans-serif;margin-top:3px;">The <strong>⬆ Share</strong> icon at the bottom of Safari (or top right on iPad)</div>
-                    </div>
-                </div>
-                <div style="display:flex;align-items:flex-start;gap:14px;background:#f9fafb;border-radius:14px;padding:14px;">
-                    <div style="width:32px;height:32px;background:linear-gradient(135deg,#3b5bdb,#4f46e5);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-weight:900;color:#fff;font-size:14px;font-family:'DM Sans',sans-serif;">2</div>
-                    <div>
-                        <div style="font-weight:700;font-size:14px;color:#0d1117;font-family:'DM Sans',sans-serif;">Scroll down &amp; tap "Add to Home Screen"</div>
-                        <div style="font-size:12px;color:#6b7280;font-family:'DM Sans',sans-serif;margin-top:3px;">Look for the <strong>＋ Add to Home Screen</strong> option in the share sheet</div>
-                    </div>
-                </div>
-                <div style="display:flex;align-items:flex-start;gap:14px;background:#f9fafb;border-radius:14px;padding:14px;">
-                    <div style="width:32px;height:32px;background:linear-gradient(135deg,#3b5bdb,#4f46e5);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-weight:900;color:#fff;font-size:14px;font-family:'DM Sans',sans-serif;">3</div>
-                    <div>
-                        <div style="font-weight:700;font-size:14px;color:#0d1117;font-family:'DM Sans',sans-serif;">Tap "Add"</div>
-                        <div style="font-size:12px;color:#6b7280;font-family:'DM Sans',sans-serif;margin-top:3px;">DEV Toolz Pro will appear on your home screen like a native app</div>
-                    </div>
-                </div>
-            </div>
-            <div style="background:#eff6ff;border-radius:12px;padding:12px 14px;margin-top:16px;font-size:12px;color:#1d4ed8;font-family:'DM Sans',sans-serif;">
-                <strong>Tip:</strong> Make sure you're using Safari — iOS only supports installation from Safari.
-            </div>
-        </div>
-
-        <!-- Desktop instructions -->
-        <div id="installStepDesktop" style="padding:20px 24px 32px;display:none;">
-            <div style="font-weight:700;font-size:13px;color:#6b7280;text-transform:uppercase;letter-spacing:.08em;margin-bottom:16px;font-family:'DM Sans',sans-serif;">Install on your computer</div>
-            <div style="display:flex;flex-direction:column;gap:12px;">
-                <div style="display:flex;align-items:flex-start;gap:14px;background:#f9fafb;border-radius:14px;padding:14px;">
-                    <div style="width:32px;height:32px;background:linear-gradient(135deg,#3b5bdb,#4f46e5);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-weight:900;color:#fff;font-size:14px;font-family:'DM Sans',sans-serif;">1</div>
-                    <div>
-                        <div style="font-weight:700;font-size:14px;color:#0d1117;font-family:'DM Sans',sans-serif;">Look for the install icon in your browser</div>
-                        <div style="font-size:12px;color:#6b7280;font-family:'DM Sans',sans-serif;margin-top:3px;">In Chrome/Edge, look for a <strong>⊕</strong> or computer icon in the address bar</div>
-                    </div>
-                </div>
-                <div style="display:flex;align-items:flex-start;gap:14px;background:#f9fafb;border-radius:14px;padding:14px;">
-                    <div style="width:32px;height:32px;background:linear-gradient(135deg,#3b5bdb,#4f46e5);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-weight:900;color:#fff;font-size:14px;font-family:'DM Sans',sans-serif;">2</div>
-                    <div>
-                        <div style="font-weight:700;font-size:14px;color:#0d1117;font-family:'DM Sans',sans-serif;">Click "Install" in the popup</div>
-                        <div style="font-size:12px;color:#6b7280;font-family:'DM Sans',sans-serif;margin-top:3px;">The app will open in its own window, without browser toolbars</div>
-                    </div>
-                </div>
-            </div>
-            <button id="triggerInstallBtnDesktop" onclick="triggerInstall()" style="width:100%;background:linear-gradient(135deg,#3b5bdb,#4f46e5);color:#fff;border:none;border-radius:16px;padding:14px;font-size:15px;font-weight:800;cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 4px 20px rgba(59,91,219,.4);margin-top:16px;">
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                Install Now
-            </button>
-        </div>
-    </div>
-</div>
 
 <!-- ── Bottom Navigation (mobile) ── -->
 <nav id="bottomNav" aria-label="Quick navigation">
@@ -416,10 +291,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <a class="bn-item" href="?page=qr" data-page="qr" onclick="return bnNav('qr')">
         <i data-lucide="qr-code"></i>
         <span>QR Code</span>
-    </a>
-    <a class="bn-item" href="#" onclick="openInstallModal();return false;" id="bnInstallBtn" style="display:none;">
-        <i data-lucide="download"></i>
-        <span>Install</span>
     </a>
     <a class="bn-item" href="#" onclick="toggleSidePanel();return false;">
         <i data-lucide="grid-2x2"></i>

@@ -1365,7 +1365,7 @@ if (!in_array($page, $validPages)) {
 <!-- ── PWA Install Banner ── -->
 <div id="pwaInstallBanner">
     <div class="pwa-icon">
-        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
     </div>
     <div class="pwa-text">
         <strong>Add to Home Screen</strong>
@@ -1406,100 +1406,37 @@ function bnNav(page) {
     }
 })();
 
-// ── Install Modal ──
+// ── PWA Install Prompt ──
 var deferredPrompt = null;
-var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
-var isInStandaloneMode = window.navigator.standalone || window.matchMedia('(display-mode: standalone)').matches;
-
-function openInstallModal() {
-    var modal = document.getElementById('installModal');
-    if (!modal) return;
-    modal.style.display = 'block';
-    document.body.style.overflow = 'hidden';
-
-    // Reset all panels
-    document.getElementById('installStepAndroid').style.display = 'none';
-    document.getElementById('installStepIOS').style.display = 'none';
-    document.getElementById('installStepDesktop').style.display = 'none';
-
-    if (deferredPrompt) {
-        document.getElementById('installStepAndroid').style.display = 'block';
-    } else if (isIOS) {
-        document.getElementById('installStepIOS').style.display = 'block';
-    } else {
-        document.getElementById('installStepDesktop').style.display = 'block';
-    }
-}
-
-function closeInstallModal() {
-    var modal = document.getElementById('installModal');
-    if (modal) modal.style.display = 'none';
-    document.body.style.overflow = '';
-}
-
-function triggerInstall() {
-    if (deferredPrompt) {
-        deferredPrompt.prompt();
-        deferredPrompt.userChoice.then(function(choice) {
-            if (choice.outcome === 'accepted') closeInstallModal();
-            deferredPrompt = null;
-        });
-    }
-}
-
-// Show/hide install button based on installability
-function updateInstallUI(canInstall) {
-    var bnBtn = document.getElementById('bnInstallBtn');
-    var spBtn = document.getElementById('spInstallBtn');
-    if (bnBtn) bnBtn.style.display = canInstall ? 'flex' : 'none';
-    // Always show in sidebar for iOS too
-    if (spBtn) spBtn.style.display = (canInstall || isIOS) ? 'flex' : 'none';
-}
-
-// ── PWA Install Banner wiring ──
 var banner = document.getElementById('pwaInstallBanner');
 var installBtn = document.getElementById('pwaInstallBtn');
 var dismissBtn = document.getElementById('pwaInstallDismiss');
 
-installBtn && installBtn.addEventListener('click', function() {
-    banner && banner.classList.remove('show');
-    if (deferredPrompt) {
-        deferredPrompt.prompt();
-        deferredPrompt.userChoice.then(function(choice) {
-            if (choice.outcome === 'accepted') {
-                deferredPrompt = null;
-                updateInstallUI(false);
-            }
-        });
-    }
-});
-
-dismissBtn && dismissBtn.addEventListener('click', function() {
-    banner && banner.classList.remove('show');
-    sessionStorage.setItem('pwaBannerDismissed', '1');
-});
-
 window.addEventListener('beforeinstallprompt', function(e) {
     e.preventDefault();
     deferredPrompt = e;
-    updateInstallUI(true);
-    // Show banner after 3s if not dismissed this session
-    if (!sessionStorage.getItem('pwaBannerDismissed') && !isInStandaloneMode) {
+    if (!sessionStorage.getItem('pwaDismissed')) {
         setTimeout(function() { banner && banner.classList.add('show'); }, 3000);
     }
 });
 
-window.addEventListener('appinstalled', function() {
-    deferredPrompt = null;
-    updateInstallUI(false);
-    closeInstallModal();
-    banner && banner.classList.remove('show');
+installBtn && installBtn.addEventListener('click', function() {
+    banner.classList.remove('show');
+    if (deferredPrompt) {
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then(function() { deferredPrompt = null; });
+    }
 });
 
-// On iOS, always show install button in sidebar (can't auto-prompt)
-if (isIOS && !isInStandaloneMode) {
-    updateInstallUI(true);
-}
+dismissBtn && dismissBtn.addEventListener('click', function() {
+    banner.classList.remove('show');
+    sessionStorage.setItem('pwaDismissed', '1');
+});
+
+window.addEventListener('appinstalled', function() {
+    banner && banner.classList.remove('show');
+    deferredPrompt = null;
+});
 
 // ── Swipe to open/close side panel ──
 (function() {
