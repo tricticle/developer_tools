@@ -224,7 +224,7 @@ input,button,select,textarea{font-size:16px!important} /* prevent zoom on iOS */
 @media(max-width:640px){
     .modal-inner{border-radius:18px;max-height:96vh;margin:6px auto 20px}
     .score-ring{width:52px;height:52px;font-size:16px}
-    .page-wrap.top{margin-top:69px}
+    .page-wrap.top{margin-top:69px;padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))!important}
     .glass-card{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
     .finish-banner{padding:18px 20px}
     #pageBreadcrumb{padding:8px 12px;font-size:11px}
@@ -234,7 +234,82 @@ input,button,select,textarea{font-size:16px!important} /* prevent zoom on iOS */
     .modal-inner .p-6{padding:18px!important}
     .sp-item{font-size:12px;padding:9px 10px}
     #sidePanel{width:260px}
+    #spToggleBtn{display:none}
 }
+
+/* ── Bottom Navigation Bar ── */
+#bottomNav{
+    display:none;
+    position:fixed;
+    bottom:0;left:0;right:0;
+    z-index:190;
+    background:rgba(255,255,255,.97);
+    backdrop-filter:blur(20px);
+    -webkit-backdrop-filter:blur(20px);
+    border-top:1.5px solid var(--border);
+    padding:6px 0 calc(6px + env(safe-area-inset-bottom,0px));
+    box-shadow:0 -4px 24px rgba(13,17,23,.08);
+    display:none;
+    flex-direction:row;
+    align-items:stretch;
+}
+.bn-item{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:3px;
+    padding:6px 4px;
+    text-decoration:none;
+    color:var(--muted);
+    font-size:10px;
+    font-weight:700;
+    font-family:'DM Sans',sans-serif;
+    letter-spacing:.02em;
+    transition:color .15s,background .15s;
+    border-radius:12px;
+    margin:2px;
+    -webkit-tap-highlight-color:transparent;
+    touch-action:manipulation;
+    min-height:52px;
+}
+.bn-item i{width:22px;height:22px;flex-shrink:0}
+.bn-item:active{background:var(--surface-2);transform:scale(.94)}
+.bn-item.active{color:var(--accent)}
+.bn-item.active i{stroke:var(--accent)}
+@media(max-width:640px){
+    #bottomNav{display:flex}
+}
+@media(min-width:641px){
+    #bottomNav{display:none!important}
+    #spToggleBtn{display:flex}
+}
+
+/* ── PWA Install Banner ── */
+#pwaInstallBanner{
+    position:fixed;
+    bottom:calc(72px + env(safe-area-inset-bottom,0px));
+    left:12px;right:12px;
+    z-index:188;
+    background:var(--ink-2);
+    color:#fff;
+    border-radius:18px;
+    padding:14px 18px;
+    display:flex;
+    align-items:center;
+    gap:14px;
+    box-shadow:0 8px 32px rgba(13,17,23,.25);
+    animation:slideUp .35s cubic-bezier(.34,1.2,.64,1);
+    display:none;
+}
+#pwaInstallBanner.show{display:flex}
+.pwa-icon{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.pwa-text{flex:1;min-width:0}
+.pwa-text strong{display:block;font-size:13px;font-weight:800;margin-bottom:2px}
+.pwa-text small{font-size:11px;color:rgba(255,255,255,.7)}
+.pwa-btn{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;border:none;border-radius:10px;padding:8px 16px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;font-family:'DM Sans',sans-serif}
+.pwa-dismiss{background:none;border:none;color:rgba(255,255,255,.5);cursor:pointer;padding:4px;line-height:1;font-size:20px;flex-shrink:0}
 
 /* DNS tools */
 .dns-record-row{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:10px 14px;border-bottom:1px solid var(--border);flex-wrap:wrap;}

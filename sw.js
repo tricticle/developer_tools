@@ -1,0 +1,74 @@
+const CACHE = 'devtoolz-v1';
+const STATIC = [
+  '/',
+  '/assets/css/app.css',
+  '/assets/js/router.js',
+  '/assets/js/audit.js',
+  '/assets/js/dns.js',
+  '/assets/js/mx.js',
+  '/assets/js/whois.js',
+  '/assets/js/browser.js',
+  '/assets/js/ua.js',
+  '/assets/js/ip.js',
+  '/assets/js/caseconvert.js',
+  '/assets/js/qr.js',
+  '/assets/js/codeformat.js',
+  '/assets/js/numgen.js',
+  '/assets/js/colorgen.js',
+  '/assets/js/hash.js',
+  '/assets/js/jwt.js',
+  '/assets/js/ssl.js',
+  '/assets/js/secheaders.js',
+  '/assets/js/base64.js',
+  '/assets/js/urlencode.js',
+  '/assets/js/jsonconvert.js',
+  '/assets/js/csvconvert.js',
+  '/assets/js/timestamp.js',
+  '/assets/js/regex.js',
+  '/assets/js/diffcheck.js',
+  '/assets/js/cron.js',
+  '/assets/js/lorem.js',
+  '/assets/js/markdown.js',
+  '/assets/js/gradient.js',
+  '/assets/js/boxshadow.js',
+  '/assets/js/ogpreview.js',
+  '/assets/js/favicon.js',
+  '/assets/js/httpinspect.js',
+  '/assets/js/pagespeed.js',
+  '/assets/js/readability.js',
+  '/assets/js/wordcount.js',
+  '/assets/js/downloader.js'
+];
+
+self.addEventListener('install', e => {
+  e.waitUntil(
+    caches.open(CACHE).then(c => c.addAll(STATIC)).then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener('activate', e => {
+  e.waitUntil(
+    caches.keys().then(keys =>
+      Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))
+    ).then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', e => {
+  const url = new URL(e.request.url);
+  if (e.request.method !== 'GET') return;
+  if (url.pathname.startsWith('/api') || url.search.includes('action=')) return;
+
+  e.respondWith(
+    caches.match(e.request).then(cached => {
+      const network = fetch(e.request).then(res => {
+        if (res.ok && url.origin === location.origin) {
+          const clone = res.clone();
+          caches.open(CACHE).then(c => c.put(e.request, clone));
+        }
+        return res;
+      }).catch(() => cached);
+      return cached || network;
+    })
+  );
+});

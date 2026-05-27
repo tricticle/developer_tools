@@ -3,6 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
+<meta name="theme-color" content="#3b5bdb">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="DEV Toolz">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><rect width='180' height='180' rx='38' fill='%233b5bdb'/><circle cx='79' cy='79' r='39' fill='none' stroke='%23fff' stroke-width='14'/><line x1='110' y1='110' x2='146' y2='146' stroke='%23fff' stroke-width='14' stroke-linecap='round'/></svg>">
 
 <!-- ── SEO Meta Tags ── -->
 <title>DEV Toolz Pro — Free SEO Tools, DNS Lookup, WHOIS, QR Code Generator &amp; More</title>
@@ -265,6 +272,30 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             <i data-lucide="external-link"></i> Google Toolbox
         </a>
     </div>
+</nav>
+
+<!-- ── Bottom Navigation (mobile) ── -->
+<nav id="bottomNav" aria-label="Quick navigation">
+    <a class="bn-item active" href="/" data-page="home" onclick="return bnNav('home')">
+        <i data-lucide="home"></i>
+        <span>Home</span>
+    </a>
+    <a class="bn-item" href="?page=audit" data-page="audit" onclick="return bnNav('audit')">
+        <i data-lucide="search"></i>
+        <span>SEO Audit</span>
+    </a>
+    <a class="bn-item" href="?page=dns" data-page="dns" onclick="return bnNav('dns')">
+        <i data-lucide="terminal"></i>
+        <span>DNS</span>
+    </a>
+    <a class="bn-item" href="?page=qr" data-page="qr" onclick="return bnNav('qr')">
+        <i data-lucide="qr-code"></i>
+        <span>QR Code</span>
+    </a>
+    <a class="bn-item" href="#" onclick="toggleSidePanel();return false;">
+        <i data-lucide="grid-2x2"></i>
+        <span>All Tools</span>
+    </a>
 </nav>
 
 <div class="page-wrap top max-w-6xl mx-auto" style="padding:var(--sp-4) clamp(14px,4vw,24px) var(--sp-5)">

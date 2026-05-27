@@ -1362,5 +1362,101 @@ if (!in_array($page, $validPages)) {
 <script src="assets/js/readability.js"></script>
 <script src="assets/js/wordcount.js"></script>
 
+<!-- ── PWA Install Banner ── -->
+<div id="pwaInstallBanner">
+    <div class="pwa-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    </div>
+    <div class="pwa-text">
+        <strong>Add to Home Screen</strong>
+        <small>Use DEV Toolz Pro like an app</small>
+    </div>
+    <button class="pwa-btn" id="pwaInstallBtn">Install</button>
+    <button class="pwa-dismiss" id="pwaInstallDismiss" aria-label="Dismiss">&#x2715;</button>
+</div>
+
+<script>
+// ── Service Worker ──
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function() {
+        navigator.serviceWorker.register('/sw.js').catch(function(){});
+    });
+}
+
+// ── Bottom Nav: bnNav helper ──
+function bnNav(page) {
+    navigateTo(page);
+    document.querySelectorAll('.bn-item[data-page]').forEach(function(el) {
+        el.classList.toggle('active', el.dataset.page === page);
+    });
+    return false;
+}
+
+// Keep bottom nav in sync when navigateTo is called directly
+(function() {
+    var _orig = window.navigateTo;
+    if (typeof _orig === 'function') {
+        window.navigateTo = function(page) {
+            var r = _orig.call(this, page);
+            document.querySelectorAll('.bn-item[data-page]').forEach(function(el) {
+                el.classList.toggle('active', el.dataset.page === page);
+            });
+            return r;
+        };
+    }
+})();
+
+// ── PWA Install Prompt ──
+var deferredPrompt = null;
+var banner = document.getElementById('pwaInstallBanner');
+var installBtn = document.getElementById('pwaInstallBtn');
+var dismissBtn = document.getElementById('pwaInstallDismiss');
+
+window.addEventListener('beforeinstallprompt', function(e) {
+    e.preventDefault();
+    deferredPrompt = e;
+    if (!sessionStorage.getItem('pwaDismissed')) {
+        setTimeout(function() { banner && banner.classList.add('show'); }, 3000);
+    }
+});
+
+installBtn && installBtn.addEventListener('click', function() {
+    banner.classList.remove('show');
+    if (deferredPrompt) {
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then(function() { deferredPrompt = null; });
+    }
+});
+
+dismissBtn && dismissBtn.addEventListener('click', function() {
+    banner.classList.remove('show');
+    sessionStorage.setItem('pwaDismissed', '1');
+});
+
+window.addEventListener('appinstalled', function() {
+    banner && banner.classList.remove('show');
+    deferredPrompt = null;
+});
+
+// ── Swipe to open/close side panel ──
+(function() {
+    var startX = 0, startY = 0, tracking = false;
+    document.addEventListener('touchstart', function(e) {
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        tracking = true;
+    }, {passive: true});
+    document.addEventListener('touchend', function(e) {
+        if (!tracking) return;
+        tracking = false;
+        var dx = e.changedTouches[0].clientX - startX;
+        var dy = e.changedTouches[0].clientY - startY;
+        if (Math.abs(dy) > Math.abs(dx)) return;
+        if (dx > 60 && startX < 30) { openSidePanel && openSidePanel(); }
+        else if (dx < -60) { closeSidePanel && closeSidePanel(); }
+    }, {passive: true});
+})();
+</script>
+
 </body>
 </html>
