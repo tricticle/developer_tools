@@ -234,7 +234,6 @@ input,button,select,textarea{font-size:16px!important} /* prevent zoom on iOS */
     .modal-inner .p-6{padding:18px!important}
     .sp-item{font-size:12px;padding:9px 10px}
     #sidePanel{width:260px}
-    #spToggleBtn{display:none}
 }
 
 /* ── Bottom Navigation Bar ── */
