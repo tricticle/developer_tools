@@ -1362,19 +1362,6 @@ if (!in_array($page, $validPages)) {
 <script src="assets/js/readability.js"></script>
 <script src="assets/js/wordcount.js"></script>
 
-<!-- ── PWA Install Banner ── -->
-<div id="pwaInstallBanner">
-    <div class="pwa-icon">
-        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-    </div>
-    <div class="pwa-text">
-        <strong>Add to Home Screen</strong>
-        <small>Use DEV Toolz Pro like an app</small>
-    </div>
-    <button class="pwa-btn" id="pwaInstallBtn">Install</button>
-    <button class="pwa-dismiss" id="pwaInstallDismiss" aria-label="Dismiss">&#x2715;</button>
-</div>
-
 <script>
 // ── Service Worker ──
 if ('serviceWorker' in navigator) {
@@ -1406,37 +1393,72 @@ function bnNav(page) {
     }
 })();
 
-// ── PWA Install Prompt ──
+// ── Install Modal ──
 var deferredPrompt = null;
-var banner = document.getElementById('pwaInstallBanner');
-var installBtn = document.getElementById('pwaInstallBtn');
-var dismissBtn = document.getElementById('pwaInstallDismiss');
+var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+var isInStandaloneMode = window.navigator.standalone || window.matchMedia('(display-mode: standalone)').matches;
+
+function openInstallModal() {
+    var modal = document.getElementById('installModal');
+    if (!modal) return;
+    modal.style.display = 'block';
+    document.body.style.overflow = 'hidden';
+
+    // Reset all panels
+    document.getElementById('installStepAndroid').style.display = 'none';
+    document.getElementById('installStepIOS').style.display = 'none';
+    document.getElementById('installStepDesktop').style.display = 'none';
+
+    if (deferredPrompt) {
+        document.getElementById('installStepAndroid').style.display = 'block';
+    } else if (isIOS) {
+        document.getElementById('installStepIOS').style.display = 'block';
+    } else {
+        document.getElementById('installStepDesktop').style.display = 'block';
+    }
+}
+
+function closeInstallModal() {
+    var modal = document.getElementById('installModal');
+    if (modal) modal.style.display = 'none';
+    document.body.style.overflow = '';
+}
+
+function triggerInstall() {
+    if (deferredPrompt) {
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then(function(choice) {
+            if (choice.outcome === 'accepted') closeInstallModal();
+            deferredPrompt = null;
+        });
+    }
+}
+
+// Show/hide install button based on installability
+function updateInstallUI(canInstall) {
+    var bnBtn = document.getElementById('bnInstallBtn');
+    var spBtn = document.getElementById('spInstallBtn');
+    if (bnBtn) bnBtn.style.display = canInstall ? 'flex' : 'none';
+    // Always show in sidebar for iOS too
+    if (spBtn) spBtn.style.display = (canInstall || isIOS) ? 'flex' : 'none';
+}
 
 window.addEventListener('beforeinstallprompt', function(e) {
     e.preventDefault();
     deferredPrompt = e;
-    if (!sessionStorage.getItem('pwaDismissed')) {
-        setTimeout(function() { banner && banner.classList.add('show'); }, 3000);
-    }
-});
-
-installBtn && installBtn.addEventListener('click', function() {
-    banner.classList.remove('show');
-    if (deferredPrompt) {
-        deferredPrompt.prompt();
-        deferredPrompt.userChoice.then(function() { deferredPrompt = null; });
-    }
-});
-
-dismissBtn && dismissBtn.addEventListener('click', function() {
-    banner.classList.remove('show');
-    sessionStorage.setItem('pwaDismissed', '1');
+    updateInstallUI(true);
 });
 
 window.addEventListener('appinstalled', function() {
-    banner && banner.classList.remove('show');
     deferredPrompt = null;
+    updateInstallUI(false);
+    closeInstallModal();
 });
+
+// On iOS, always show install button in sidebar (can't auto-prompt)
+if (isIOS && !isInStandaloneMode) {
+    updateInstallUI(true);
+}
 
 // ── Swipe to open/close side panel ──
 (function() {
