@@ -23,7 +23,7 @@ The TWA needs your site on a real HTTPS URL. Deploy your Replit app:
 
 ## Step 2 — Update your app URL (2 places)
 
-Open these two files and replace `YOUR-APP.replit.app` with your real deployed domain:
+Open these two files and replace `tricticle.in` with your real deployed domain:
 
 **File 1:** `app/src/main/res/values/strings.xml`
 ```xml
@@ -34,7 +34,7 @@ Open these two files and replace `YOUR-APP.replit.app` with your real deployed d
 ```xml
 <data
     android:scheme="https"
-    android:host="YOUR-APP.replit.app" />
+    android:host="tricticle.in" />
 ```
 Change to:
 ```xml

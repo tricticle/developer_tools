@@ -57,7 +57,7 @@
                 <!-- IMPORTANT: Replace with your deployed domain below -->
                 <data
                     android:scheme="https"
-                    android:host="YOUR-APP.replit.app" />
+                    android:host="tricticle.in" />
             </intent-filter>
         </activity>
 
