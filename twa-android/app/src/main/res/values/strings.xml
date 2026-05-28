@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DEV Toolz Pro</string>
+    <!-- IMPORTANT: Replace with your deployed Replit app URL after deploying -->
+    <string name="app_url">https://YOUR-APP.replit.app</string>
+    <string name="asset_statements">[{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"android_app\",\"package_name\":\"com.devtoolzpro.app\",\"sha256_cert_fingerprints\":[\"%s\"]}}]</string>
+</resources>
