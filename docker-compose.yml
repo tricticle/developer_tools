@@ -10,3 +10,6 @@ services:
 
     restart: unless-stopped
 #docker stop developer_tools_app
+
+#sudo apt update && sudo apt install -y php php-cli php-mbstring php-xml php-curl
+#php -S 0.0.0.0:80
