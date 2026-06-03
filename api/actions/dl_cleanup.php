@@ -2,15 +2,34 @@
 // Session cleanup — called via navigator.sendBeacon on tab close
 http_response_code(204);
 
-$sessionId = basename($_POST['session'] ?? '');
+// Accept session id from form-encoded POST or raw payload (beacon variations)
+$sessionRaw = $_POST['session'] ?? '';
+if (!$sessionRaw) {
+    $raw = file_get_contents('php://input');
+    if ($raw) {
+        // Try parse_str (for form-encoded) and also simple JSON
+        parse_str($raw, $p);
+        $sessionRaw = $p['session'] ?? $sessionRaw;
+        if (!$sessionRaw) {
+            $j = json_decode($raw, true);
+            $sessionRaw = $j['session'] ?? $sessionRaw;
+        }
+    }
+}
+
+$sessionId = basename((string)$sessionRaw);
 if (!$sessionId || !preg_match('/^[a-zA-Z0-9_\-]+$/', $sessionId)) exit;
 
 $baseWork   = __DIR__ . '/../../downloads';
 $sessionDir = $baseWork . '/' . $sessionId;
-$zipPattern = $baseWork . '/dl_' . $sessionId . '.zip';
+$zipPath    = $baseWork . '/dl_' . $sessionId . '.zip';
+
+// Expiration durations
+$sessionExpireSecs = 300;   // 5 minutes for temp session folder
+$zipExpireSecs     = 3600;  // 1 hour for ZIP packages
 
 // If ZIP file exists, delete original session folder (files have been zipped)
-if (file_exists($zipPattern)) {
+if (file_exists($zipPath)) {
     if (is_dir($sessionDir)) {
         $it = new RecursiveIteratorIterator(
             new RecursiveDirectoryIterator($sessionDir, RecursiveDirectoryIterator::SKIP_DOTS),
@@ -21,15 +40,14 @@ if (file_exists($zipPattern)) {
         }
         @rmdir($sessionDir);
     }
-    // Clean up session expiration marker if it exists
+    // Remove any leftover session expire marker
     @unlink($sessionDir . '.expire');
-    
-    // Set ZIP file expiration to 5 minutes from now
-    file_put_contents($zipPattern . '.expire', (string)(time() + 300));
+    // Ensure ZIP has an expire marker (extend/update)
+    @file_put_contents($zipPath . '.expire', (string)(time() + $zipExpireSecs));
 } else {
-    // No ZIP created yet, just update session expiration to 5 minutes from now
+    // No ZIP created yet — update session expiration to keep folder alive briefly
     if (is_dir($sessionDir)) {
-        file_put_contents($sessionDir . '.expire', (string)(time() + 300));
+        @file_put_contents($sessionDir . '.expire', (string)(time() + $sessionExpireSecs));
     }
 }
 
