@@ -44,4 +44,4 @@ RUN mkdir -p /var/www/html/downloads \
 EXPOSE 80
 
 CMD ["sudo apt update && sudo apt install -y php php-cli php-mbstring php-xml php-curl php-zip php-gd php-intl php-bcmath unzip"]
-CMD ["php -S 0.0.0.0:80 -t /var/www/html"]
+CMD ["php -S 0.0.0.0:80"]
