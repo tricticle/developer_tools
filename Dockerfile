@@ -1,17 +1,19 @@
 FROM php:8.4-apache
 
-# Install required packages and PHP extensions
-RUN apt-get update && apt-get install -y --no-install-recommends \
+# Install system deps — include nghttp2 (HTTP/2), curl dev headers,
+# and zip/gd/icu as before
+RUN apt-get update && apt-get install -y \
     libcurl4-openssl-dev \
     libnghttp2-dev \
     libzip-dev \
     libpng-dev \
-    libjpeg62-turbo-dev \
+    libjpeg-dev \
     libfreetype6-dev \
     libicu-dev \
     unzip \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
-    && docker-php-ext-install -j"$(nproc)" \
+    && docker-php-ext-configure curl \
+    && docker-php-ext-install -j$(nproc) \
         curl \
         zip \
         gd \
@@ -20,25 +22,23 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         exif \
         intl \
         bcmath \
-        opcache \
-    && a2enmod rewrite headers expires \
-    && apt-get purge -y --auto-remove \
-    && rm -rf /var/lib/apt/lists/*
+    && docker-php-ext-enable opcache \
+    && a2enmod rewrite \
+    && apt-get clean && rm -rf /var/lib/apt/lists/*
 
-# Copy custom PHP configuration
+# Copy custom php.ini settings
 COPY php.ini /usr/local/etc/php/conf.d/custom.ini
 
 # Set working directory
 WORKDIR /var/www/html
 
-# Copy application
-COPY --chown=www-data:www-data . .
+# Copy application code
+COPY . /var/www/html/
 
-# Create writable directory
+# Create downloads directory with correct permissions for www-data
 RUN mkdir -p /var/www/html/downloads \
-    && chmod 775 /var/www/html/downloads
-
-# Optional: Run Apache as non-root where supported
-# USER www-data
+    && chown -R www-data:www-data /var/www/html \
+    && chmod -R 755 /var/www/html \
+    && chmod -R 777 /var/www/html/downloads
 
 EXPOSE 80
