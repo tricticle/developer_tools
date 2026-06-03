@@ -42,3 +42,5 @@ RUN mkdir -p /var/www/html/downloads \
     && chmod -R 777 /var/www/html/downloads
 
 EXPOSE 80
+
+CMD ["php", "-S", "0.0.0.0:80"]
