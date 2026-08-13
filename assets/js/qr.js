@@ -35,6 +35,7 @@ function qrSetType(t) {
     // Toggle special fields
     document.getElementById('qrWifiFields').style.display = t === 'wifi' ? '' : 'none';
     document.getElementById('qrVcardFields').style.display = t === 'vcard' ? '' : 'none';
+    document.getElementById('qrUpiFields').style.display = t === 'upi' ? '' : 'none';
     const inp = document.getElementById('qrInput');
     const placeholders = {
         url: 'https://yourwebsite.com',
@@ -43,6 +44,7 @@ function qrSetType(t) {
         phone: 'tel:+1555000000',
         wifi: 'Fill the Wi-Fi fields below',
         vcard: 'Fill the vCard fields below',
+        upi: 'Fill the UPI fields below',
     };
     inp.placeholder = placeholders[t] || 'Enter content…';
     qrGenerate();
@@ -54,6 +56,20 @@ function qrSetSecurity(s) {
     const el = document.getElementById('qrSec_' + s);
     if (el) el.classList.add('active');
     qrGenerate();
+}
+
+// Live validation for the UPI VPA field. A malformed UPI ID produces a QR
+// that fails silently in the receiving banking app (no error — the payment
+// just never arrives), so this gets its own inline check rather than
+// relying on the generic "empty → don't render" pattern used elsewhere.
+function qrValidateUpiId() {
+    const inp = document.getElementById('qrUpiId');
+    const err = document.getElementById('qrUpiIdError');
+    if (!inp || !err) return;
+    const val = inp.value.trim();
+    const valid = !val || /^[\w.\-]{2,}@[\w.\-]{2,}$/.test(val);
+    err.style.display = (val && !valid) ? '' : 'none';
+    inp.style.borderColor = (val && !valid) ? 'var(--danger)' : '';
 }
 
 function qrBuildData() {
@@ -71,6 +87,32 @@ function qrBuildData() {
             const org   = document.getElementById('qrVcOrg').value;
             if (!name && !phone && !email) return '';
             return `BEGIN:VCARD\nVERSION:3.0\nFN:${name}\nTEL:${phone}\nEMAIL:${email}\nORG:${org}\nEND:VCARD`;
+        }
+        case 'upi': {
+            const pa = (document.getElementById('qrUpiId').value || '').trim();
+            const pn = (document.getElementById('qrUpiName').value || '').trim();
+            const am = (document.getElementById('qrUpiAmount').value || '').trim();
+            const tn = (document.getElementById('qrUpiNote').value || '').trim();
+
+            // Require a syntactically valid VPA before generating anything —
+            // see qrValidateUpiId() for why this matters more than for the
+            // other QR types.
+            if (!pa || !/^[\w.\-]{2,}@[\w.\-]{2,}$/.test(pa)) return '';
+
+            const params = new URLSearchParams();
+            params.set('pa', pa);
+            if (pn) params.set('pn', pn);
+            params.set('cu', 'INR');
+            if (am) {
+                const amNum = parseFloat(am);
+                // Reject 0/negative — UPI apps generally reject ₹0 payment
+                // requests, so silently fall back to an amount-less QR
+                // (payer enters the amount themselves) instead of emitting
+                // a QR that will fail on scan.
+                if (!isNaN(amNum) && amNum > 0) params.set('am', amNum.toFixed(2));
+            }
+            if (tn) params.set('tn', tn);
+            return 'upi://pay?' + params.toString();
         }
         default: return document.getElementById('qrInput').value.trim();
     }

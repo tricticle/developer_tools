@@ -7,7 +7,7 @@
             </div>
             <div>
                 <h2 class="heading font-bold" style="font-size:var(--fs-xl);color:var(--ink);">QR Code Generator</h2>
-                <p style="font-size:var(--fs-sm);color:var(--muted);">Encode URLs, text, contacts &amp; more — download as SVG, PNG, or JPG</p>
+                <p style="font-size:var(--fs-sm);color:var(--muted);">Encode URLs, text, contacts, UPI payments &amp; more — download as SVG, PNG, or JPG</p>
             </div>
         </div>
 
@@ -24,7 +24,7 @@
                 </div>
                 <!-- Type tabs -->
                 <div class="flex flex-wrap gap-2 mb-4">
-                    <?php foreach([['url','link','URL'],['text','type','Text'],['email','mail','Email'],['phone','phone','Phone'],['wifi','wifi','Wi-Fi'],['vcard','user','vCard']] as [$t,$ic,$lab]): ?>
+                    <?php foreach([['url','link','URL'],['text','type','Text'],['email','mail','Email'],['phone','phone','Phone'],['wifi','wifi','Wi-Fi'],['vcard','user','vCard'],['upi','indian-rupee','UPI']] as [$t,$ic,$lab]): ?>
                     <button class="case-btn" id="qrType_<?=$t?>" onclick="qrSetType('<?=$t?>')" title="<?=$lab?>">
                         <i data-lucide="<?=$ic?>" class="icon-sm"></i> <?=$lab?>
                     </button>
@@ -86,6 +86,51 @@
                             </div>
                         </div>
                     </div>
+                </div>
+                <!-- UPI fields (hidden by default) -->
+                <div id="qrUpiFields" style="display:none;margin-bottom:var(--sp-3);">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+                        <div>
+                            <label class="font-bold" style="font-size:var(--fs-xs);color:var(--muted);display:block;margin-bottom:5px;">
+                                UPI ID (VPA) <span style="color:var(--danger);">*</span>
+                            </label>
+                            <div style="position:relative;">
+                                <i data-lucide="at-sign" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--muted);pointer-events:none;"></i>
+                                <input id="qrUpiId" class="search-input" style="padding-left:36px;" placeholder="yourname@bank"
+                                    autocomplete="off" autocapitalize="off" spellcheck="false"
+                                    oninput="qrValidateUpiId();qrGenerate()">
+                            </div>
+                            <p id="qrUpiIdError" style="display:none;color:var(--danger);font-size:11px;margin-top:4px;">
+                                Enter a valid UPI ID, e.g. <code>name@bank</code>
+                            </p>
+                        </div>
+                        <div>
+                            <label class="font-bold" style="font-size:var(--fs-xs);color:var(--muted);display:block;margin-bottom:5px;">Payee Name</label>
+                            <div style="position:relative;">
+                                <i data-lucide="user" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--muted);pointer-events:none;"></i>
+                                <input id="qrUpiName" class="search-input" style="padding-left:36px;" placeholder="Jane Doe" maxlength="60" oninput="qrGenerate()">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="font-bold" style="font-size:var(--fs-xs);color:var(--muted);display:block;margin-bottom:5px;">Amount (optional)</label>
+                            <div style="position:relative;">
+                                <i data-lucide="indian-rupee" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--muted);pointer-events:none;"></i>
+                                <input id="qrUpiAmount" type="number" min="0" step="0.01" inputmode="decimal"
+                                    class="search-input" style="padding-left:36px;" placeholder="Leave blank — payer enters amount"
+                                    oninput="qrGenerate()">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="font-bold" style="font-size:var(--fs-xs);color:var(--muted);display:block;margin-bottom:5px;">Note (optional)</label>
+                            <div style="position:relative;">
+                                <i data-lucide="message-square" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--muted);pointer-events:none;"></i>
+                                <input id="qrUpiNote" class="search-input" style="padding-left:36px;" maxlength="50" placeholder="Payment for…" oninput="qrGenerate()">
+                            </div>
+                        </div>
+                    </div>
+                    <p style="font-size:11px;color:var(--muted);line-height:1.5;">
+                        Scannable with any UPI app (GPay, PhonePe, Paytm, BHIM…). Leave amount blank to let the payer choose how much to pay — this is standard for shop counters and donation QR codes.
+                    </p>
                 </div>
 
                 <!-- Design options -->
