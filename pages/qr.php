@@ -7,7 +7,7 @@
             </div>
             <div>
                 <h2 class="heading font-bold" style="font-size:var(--fs-xl);color:var(--ink);">QR Code Generator</h2>
-                <p style="font-size:var(--fs-sm);color:var(--muted);">Encode URLs, text, contacts, UPI payments &amp; more — download as SVG, PNG, or JPG</p>
+                <p style="font-size:var(--fs-sm);color:var(--muted);">Encode URLs, text, contacts, payments, events &amp; more — download as SVG, PNG, or JPG</p>
             </div>
         </div>
 
@@ -24,12 +24,26 @@
                 </div>
                 <!-- Type tabs -->
                 <div class="flex flex-wrap gap-2 mb-4">
-                    <?php foreach([['url','link','URL'],['text','type','Text'],['email','mail','Email'],['phone','phone','Phone'],['wifi','wifi','Wi-Fi'],['vcard','user','vCard'],['upi','indian-rupee','UPI']] as [$t,$ic,$lab]): ?>
+                    <?php foreach([
+                        ['url','link','URL'],
+                        ['text','type','Text'],
+                        ['email','mail','Email'],
+                        ['phone','phone','Phone'],
+                        ['whatsapp','message-circle','WhatsApp'],
+                        ['sms','message-square','SMS'],
+                        ['wifi','wifi','Wi-Fi'],
+                        ['vcard','user','vCard'],
+                        ['geo','map-pin','Location'],
+                        ['event','calendar','Event'],
+                        ['upi','indian-rupee','UPI'],
+                        ['crypto','bitcoin','Crypto'],
+                    ] as [$t,$ic,$lab]): ?>
                     <button class="case-btn" id="qrType_<?=$t?>" onclick="qrSetType('<?=$t?>')" title="<?=$lab?>">
                         <i data-lucide="<?=$ic?>" class="icon-sm"></i> <?=$lab?>
                     </button>
                     <?php endforeach; ?>
                 </div>
+
                 <!-- Wi-Fi fields (hidden by default) -->
                 <div id="qrWifiFields" style="display:none;margin-bottom:var(--sp-3);">
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
@@ -54,6 +68,7 @@
                         <?php endforeach; ?>
                     </div>
                 </div>
+
                 <!-- vCard fields -->
                 <div id="qrVcardFields" style="display:none;margin-bottom:var(--sp-3);">
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -87,6 +102,7 @@
                         </div>
                     </div>
                 </div>
+
                 <!-- UPI fields (hidden by default) -->
                 <div id="qrUpiFields" style="display:none;margin-bottom:var(--sp-3);">
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
@@ -129,8 +145,143 @@
                         </div>
                     </div>
                     <p style="font-size:11px;color:var(--muted);line-height:1.5;">
-                        Scannable with any UPI app (GPay, PhonePe, Paytm, BHIM…). Leave amount blank to let the payer choose how much to pay — this is standard for shop counters and donation QR codes.
+                        Scannable with any UPI app (GPay, PhonePe, Paytm, BHIM…). Leave amount blank to let the payer choose how much to pay.
                     </p>
+                </div>
+
+                <!-- WhatsApp fields -->
+                <div id="qrWaFields" style="display:none;margin-bottom:var(--sp-3);">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-2">
+                        <div>
+                            <label class="font-bold" style="font-size:var(--fs-xs);color:var(--muted);display:block;margin-bottom:5px;">
+                                WhatsApp Number (with country code) <span style="color:var(--danger);">*</span>
+                            </label>
+                            <div style="position:relative;">
+                                <i data-lucide="phone" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--muted);pointer-events:none;"></i>
+                                <input id="qrWaNumber" class="search-input" style="padding-left:36px;" placeholder="+14155552671" inputmode="tel"
+                                    oninput="qrValidateWaNumber();qrGenerate()">
+                            </div>
+                            <p id="qrWaNumberError" style="display:none;color:var(--danger);font-size:11px;margin-top:4px;">Enter a full number with country code (7–15 digits)</p>
+                        </div>
+                        <div>
+                            <label class="font-bold" style="font-size:var(--fs-xs);color:var(--muted);display:block;margin-bottom:5px;">Pre-filled Message (optional)</label>
+                            <div style="position:relative;">
+                                <i data-lucide="message-circle" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--muted);pointer-events:none;"></i>
+                                <input id="qrWaMsg" class="search-input" style="padding-left:36px;" maxlength="200" placeholder="Hi! I'd like to…" oninput="qrGenerate()">
+                            </div>
+                        </div>
+                    </div>
+                    <p style="font-size:11px;color:var(--muted);line-height:1.5;">Opens a WhatsApp chat with this number and message pre-filled — the scanner doesn't need you in their contacts.</p>
+                </div>
+
+                <!-- SMS fields -->
+                <div id="qrSmsFields" style="display:none;margin-bottom:var(--sp-3);">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="font-bold" style="font-size:var(--fs-xs);color:var(--muted);display:block;margin-bottom:5px;">Phone Number <span style="color:var(--danger);">*</span></label>
+                            <div style="position:relative;">
+                                <i data-lucide="phone" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--muted);pointer-events:none;"></i>
+                                <input id="qrSmsNumber" class="search-input" style="padding-left:36px;" placeholder="+15550001234" inputmode="tel" oninput="qrGenerate()">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="font-bold" style="font-size:var(--fs-xs);color:var(--muted);display:block;margin-bottom:5px;">Message (optional)</label>
+                            <div style="position:relative;">
+                                <i data-lucide="message-square" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--muted);pointer-events:none;"></i>
+                                <input id="qrSmsMsg" class="search-input" style="padding-left:36px;" maxlength="160" placeholder="Text message…" oninput="qrGenerate()">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Geo location fields -->
+                <div id="qrGeoFields" style="display:none;margin-bottom:var(--sp-3);">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-2">
+                        <div>
+                            <label class="font-bold" style="font-size:var(--fs-xs);color:var(--muted);display:block;margin-bottom:5px;">Latitude <span style="color:var(--danger);">*</span></label>
+                            <div style="position:relative;">
+                                <i data-lucide="map-pin" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--muted);pointer-events:none;"></i>
+                                <input id="qrGeoLat" type="number" step="any" min="-90" max="90" class="search-input" style="padding-left:36px;" placeholder="28.6139" oninput="qrGenerate()">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="font-bold" style="font-size:var(--fs-xs);color:var(--muted);display:block;margin-bottom:5px;">Longitude <span style="color:var(--danger);">*</span></label>
+                            <div style="position:relative;">
+                                <i data-lucide="map-pin" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--muted);pointer-events:none;"></i>
+                                <input id="qrGeoLon" type="number" step="any" min="-180" max="180" class="search-input" style="padding-left:36px;" placeholder="77.2090" oninput="qrGenerate()">
+                            </div>
+                        </div>
+                    </div>
+                    <p style="font-size:11px;color:var(--muted);line-height:1.5;">Opens the device's default maps app centered on this point when scanned. Tip: right-click a spot on Google Maps and copy the lat/long shown.</p>
+                </div>
+
+                <!-- Calendar event fields -->
+                <div id="qrEventFields" style="display:none;margin-bottom:var(--sp-3);">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+                        <div style="grid-column:1/-1;">
+                            <label class="font-bold" style="font-size:var(--fs-xs);color:var(--muted);display:block;margin-bottom:5px;">Event Title <span style="color:var(--danger);">*</span></label>
+                            <div style="position:relative;">
+                                <i data-lucide="calendar" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--muted);pointer-events:none;"></i>
+                                <input id="qrEvTitle" class="search-input" style="padding-left:36px;" maxlength="100" placeholder="Team Meeting" oninput="qrGenerate()">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="font-bold" style="font-size:var(--fs-xs);color:var(--muted);display:block;margin-bottom:5px;">Starts <span style="color:var(--danger);">*</span></label>
+                            <input id="qrEvStart" type="datetime-local" class="search-input" oninput="qrGenerate()">
+                        </div>
+                        <div>
+                            <label class="font-bold" style="font-size:var(--fs-xs);color:var(--muted);display:block;margin-bottom:5px;">Ends (optional)</label>
+                            <input id="qrEvEnd" type="datetime-local" class="search-input" oninput="qrGenerate()">
+                        </div>
+                        <div>
+                            <label class="font-bold" style="font-size:var(--fs-xs);color:var(--muted);display:block;margin-bottom:5px;">Location (optional)</label>
+                            <div style="position:relative;">
+                                <i data-lucide="map-pin" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--muted);pointer-events:none;"></i>
+                                <input id="qrEvLocation" class="search-input" style="padding-left:36px;" maxlength="150" placeholder="Conference Room A" oninput="qrGenerate()">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="font-bold" style="font-size:var(--fs-xs);color:var(--muted);display:block;margin-bottom:5px;">Description (optional)</label>
+                            <input id="qrEvDesc" class="search-input" maxlength="200" placeholder="Notes…" oninput="qrGenerate()">
+                        </div>
+                    </div>
+                    <p style="font-size:11px;color:var(--muted);line-height:1.5;">Scanning offers to add this straight to the phone's calendar app.</p>
+                </div>
+
+                <!-- Crypto address fields -->
+                <div id="qrCryptoFields" style="display:none;margin-bottom:var(--sp-3);">
+                    <input type="hidden" id="qrCryptoCoin" value="btc">
+                    <div class="flex gap-2 mb-3">
+                        <button class="case-btn active" id="qrCoin_btc" onclick="qrSetCryptoCoin('btc')">
+                            <i data-lucide="bitcoin" class="icon-sm"></i> Bitcoin
+                        </button>
+                        <button class="case-btn" id="qrCoin_eth" onclick="qrSetCryptoCoin('eth')">
+                            <i data-lucide="gem" class="icon-sm"></i> Ethereum
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-2">
+                        <div style="grid-column:1/-1;">
+                            <label class="font-bold" style="font-size:var(--fs-xs);color:var(--muted);display:block;margin-bottom:5px;">
+                                Wallet Address <span style="color:var(--danger);">*</span>
+                            </label>
+                            <div style="position:relative;">
+                                <i data-lucide="wallet" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--muted);pointer-events:none;"></i>
+                                <input id="qrCryptoAddr" class="search-input" style="padding-left:36px;font-family:'DM Mono',monospace;font-size:12px!important;" placeholder="bc1q… or 0x…"
+                                    autocomplete="off" autocapitalize="off" spellcheck="false"
+                                    oninput="qrValidateCryptoAddr();qrGenerate()">
+                            </div>
+                            <p id="qrCryptoAddrError" style="display:none;color:var(--danger);font-size:11px;margin-top:4px;">That doesn't look like a valid address for the selected coin</p>
+                        </div>
+                        <div>
+                            <label class="font-bold" style="font-size:var(--fs-xs);color:var(--muted);display:block;margin-bottom:5px;">Amount (optional)</label>
+                            <input id="qrCryptoAmt" type="number" min="0" step="any" inputmode="decimal" class="search-input" placeholder="0.00" oninput="qrGenerate()">
+                        </div>
+                        <div>
+                            <label class="font-bold" style="font-size:var(--fs-xs);color:var(--muted);display:block;margin-bottom:5px;">Label (optional, BTC only)</label>
+                            <input id="qrCryptoLabel" class="search-input" maxlength="60" placeholder="Donation" oninput="qrGenerate()">
+                        </div>
+                    </div>
+                    <p style="font-size:11px;color:var(--muted);line-height:1.5;">Leave amount blank to let the sender choose how much to send. Double-check the address — crypto payments cannot be reversed.</p>
                 </div>
 
                 <!-- Design options -->
@@ -156,6 +307,23 @@
                             </div>
                         </div>
                     </div>
+
+                    <!-- Module style presets -->
+                    <div style="margin-bottom:14px;">
+                        <label class="font-bold" style="font-size:var(--fs-xs);color:var(--muted);display:block;margin-bottom:6px;">Module Style</label>
+                        <div class="flex gap-2">
+                            <button class="case-btn active" id="qrStyle_square" onclick="qrSetStyle('square')">
+                                <i data-lucide="square" class="icon-sm"></i> Square
+                            </button>
+                            <button class="case-btn" id="qrStyle_rounded" onclick="qrSetStyle('rounded')">
+                                <i data-lucide="squircle" class="icon-sm"></i> Rounded
+                            </button>
+                            <button class="case-btn" id="qrStyle_dots" onclick="qrSetStyle('dots')">
+                                <i data-lucide="circle" class="icon-sm"></i> Dots
+                            </button>
+                        </div>
+                    </div>
+
                     <!-- Size -->
                     <div>
                         <label class="font-bold" style="font-size:var(--fs-xs);color:var(--muted);display:block;margin-bottom:6px;">Size: <span id="qrSizeLabel">300</span>px</label>
@@ -167,6 +335,10 @@
             <!-- RHS: Preview + Download -->
             <div class="glass-card" style="padding:var(--sp-4);display:flex;flex-direction:column;align-items:center;text-align:center;">
                 <div class="font-bold mb-3" style="font-size:var(--fs-sm);color:var(--ink);width:100%;text-align:left;">Preview</div>
+
+                <!-- Contrast / scannability warning -->
+                <div id="qrContrastWarning" style="display:none;width:100%;margin-bottom:10px;padding:10px 12px;border-radius:10px;font-size:12px;font-weight:600;text-align:left;align-items:flex-start;gap:8px;"></div>
+
                 <div class="qr-preview-box w-full mb-4" id="qrPreviewBox">
                     <div style="color:var(--muted);text-align:center;">
                         <i data-lucide="qr-code" style="width:48px;height:48px;opacity:.2;margin:0 auto 8px;display:block;"></i>
@@ -188,7 +360,6 @@
                     </div>
                     <p class="text-center mt-2" style="font-size:var(--fs-xs);color:var(--muted);">Downloads at <span id="qrDlSizeLabel">300</span>px resolution</p>
                 </div>
-                <canvas id="qrCanvas" style="display:none;position:absolute;left:-9999px;"></canvas>
             </div>
         </div>
     </div><!-- /page-qr -->

@@ -1,41 +1,45 @@
 // QR Code Generator page
 
 // ══════════════════════════════════════════════════════════════
-//  QR CODE GENERATOR (client-side using qrcodejs)
+//  QR CODE GENERATOR
+//  Renders through a single code path (module matrix → SVG string)
+//  so the on-screen preview and every downloaded format (SVG/PNG/JPG)
+//  always match exactly — including the module style (square/rounded/dots).
 // ══════════════════════════════════════════════════════════════
-let _qrType = 'url', _qrSecurity = 'WPA', _qrInstance = null, _qrGenerated = false;
+let _qrType = 'url', _qrSecurity = 'WPA', _qrStyle = 'square', _qrGenerated = false;
 
-// Lazy-load qrcode-generator (exposes module matrix — needed for clean SVG output)
-// Also lazy-load qrcodejs for canvas preview
+// Lazy-load qrcode-generator — exposes the raw module matrix, which is all
+// we need; we do our own SVG/canvas rendering instead of relying on a
+// second canvas-drawing library.
 function qrLoadLib() {
     return new Promise((resolve) => {
-        if (window.qrcode && window.QRCode) { resolve(); return; }
-        var pending = 2;
-        var done = function() { if (--pending === 0) resolve(); };
-        if (!window.qrcode) {
-            var s1 = document.createElement('script');
-            s1.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';
-            s1.onload = done;
-            document.head.appendChild(s1);
-        } else { done(); }
-        if (!window.QRCode) {
-            var s2 = document.createElement('script');
-            s2.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
-            s2.onload = done;
-            document.head.appendChild(s2);
-        } else { done(); }
+        if (window.qrcode) { resolve(); return; }
+        const s = document.createElement('script');
+        s.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';
+        s.onload = resolve;
+        s.onerror = resolve; // fail open — qrGenerate()'s try/catch surfaces the real error
+        document.head.appendChild(s);
     });
 }
 
+// ── Type / field switching ──────────────────────────────────────
 function qrSetType(t) {
     _qrType = t;
     document.querySelectorAll('[id^="qrType_"]').forEach(b => b.classList.remove('active'));
     const el = document.getElementById('qrType_' + t);
     if (el) el.classList.add('active');
-    // Toggle special fields
-    document.getElementById('qrWifiFields').style.display = t === 'wifi' ? '' : 'none';
-    document.getElementById('qrVcardFields').style.display = t === 'vcard' ? '' : 'none';
-    document.getElementById('qrUpiFields').style.display = t === 'upi' ? '' : 'none';
+
+    const fieldBlocks = ['qrWifiFields','qrVcardFields','qrUpiFields','qrWaFields','qrSmsFields','qrGeoFields','qrEventFields','qrCryptoFields'];
+    const activeBlock = {
+        wifi: 'qrWifiFields', vcard: 'qrVcardFields', upi: 'qrUpiFields',
+        whatsapp: 'qrWaFields', sms: 'qrSmsFields', geo: 'qrGeoFields',
+        event: 'qrEventFields', crypto: 'qrCryptoFields',
+    }[t];
+    fieldBlocks.forEach(id => {
+        const block = document.getElementById(id);
+        if (block) block.style.display = (id === activeBlock) ? '' : 'none';
+    });
+
     const inp = document.getElementById('qrInput');
     const placeholders = {
         url: 'https://yourwebsite.com',
@@ -45,6 +49,11 @@ function qrSetType(t) {
         wifi: 'Fill the Wi-Fi fields below',
         vcard: 'Fill the vCard fields below',
         upi: 'Fill the UPI fields below',
+        whatsapp: 'Fill the WhatsApp fields below',
+        sms: 'Fill the SMS fields below',
+        geo: 'Fill the coordinates below',
+        event: 'Fill the event details below',
+        crypto: 'Fill the wallet details below',
     };
     inp.placeholder = placeholders[t] || 'Enter content…';
     qrGenerate();
@@ -58,10 +67,32 @@ function qrSetSecurity(s) {
     qrGenerate();
 }
 
-// Live validation for the UPI VPA field. A malformed UPI ID produces a QR
-// that fails silently in the receiving banking app (no error — the payment
-// just never arrives), so this gets its own inline check rather than
-// relying on the generic "empty → don't render" pattern used elsewhere.
+function qrSetStyle(style) {
+    _qrStyle = style;
+    ['square','rounded','dots'].forEach(s => {
+        const btn = document.getElementById('qrStyle_' + s);
+        if (btn) btn.classList.toggle('active', s === style);
+    });
+    qrGenerate();
+}
+
+function qrSetCryptoCoin(coin) {
+    const hidden = document.getElementById('qrCryptoCoin');
+    if (hidden) hidden.value = coin;
+    const btnBtc = document.getElementById('qrCoin_btc');
+    const btnEth = document.getElementById('qrCoin_eth');
+    if (btnBtc) btnBtc.classList.toggle('active', coin === 'btc');
+    if (btnEth) btnEth.classList.toggle('active', coin === 'eth');
+    qrValidateCryptoAddr();
+    qrGenerate();
+}
+
+// ── Inline field validators ─────────────────────────────────────
+// UPI, WhatsApp and crypto fields get live validation because a malformed
+// value in any of them produces a QR that fails SILENTLY when scanned — no
+// error, the payment/chat/etc. just never happens. That's a worse failure
+// mode than an empty preview, so these get feedback the simpler types don't.
+
 function qrValidateUpiId() {
     const inp = document.getElementById('qrUpiId');
     const err = document.getElementById('qrUpiIdError');
@@ -72,6 +103,90 @@ function qrValidateUpiId() {
     inp.style.borderColor = (val && !valid) ? 'var(--danger)' : '';
 }
 
+function qrValidateWaNumber() {
+    const inp = document.getElementById('qrWaNumber');
+    const err = document.getElementById('qrWaNumberError');
+    if (!inp || !err) return;
+    const val = inp.value.trim();
+    const digits = val.replace(/[^\d]/g, '');
+    const valid = !val || (digits.length >= 7 && digits.length <= 15);
+    err.style.display = (val && !valid) ? '' : 'none';
+    inp.style.borderColor = (val && !valid) ? 'var(--danger)' : '';
+}
+
+function qrValidateCryptoAddress(coin, addr) {
+    if (!addr) return false;
+    if (coin === 'btc') return /^(bc1[a-z0-9]{25,90}|[13][a-km-zA-HJ-NP-Z1-9]{25,34})$/.test(addr);
+    if (coin === 'eth') return /^0x[a-fA-F0-9]{40}$/.test(addr);
+    return false;
+}
+
+function qrValidateCryptoAddr() {
+    const inp = document.getElementById('qrCryptoAddr');
+    const err = document.getElementById('qrCryptoAddrError');
+    if (!inp || !err) return;
+    const coinEl = document.getElementById('qrCryptoCoin');
+    const coin = coinEl ? coinEl.value : 'btc';
+    const val = inp.value.trim();
+    const valid = !val || qrValidateCryptoAddress(coin, val);
+    err.style.display = (val && !valid) ? '' : 'none';
+    inp.style.borderColor = (val && !valid) ? 'var(--danger)' : '';
+}
+
+// Convert a decimal ETH amount string to an integer wei string using BigInt
+// math — floating point (`eth * 1e18`) silently loses precision on typical
+// amounts and would under/overcharge by fractions of a cent worth of ETH.
+function qrEthToWei(ethStr) {
+    if (!/^\d*\.?\d*$/.test(ethStr) || ethStr === '' || ethStr === '.') return null;
+    let [intPart, fracPart] = ethStr.split('.');
+    intPart = intPart || '0';
+    fracPart = ((fracPart || '') + '0'.repeat(18)).slice(0, 18);
+    try {
+        const wei = (BigInt(intPart) * 1000000000000000000n + BigInt(fracPart || '0')).toString();
+        return wei;
+    } catch (e) { return null; }
+}
+
+// ── Contrast / scannability check ───────────────────────────────
+function qrRelLuminance(hex) {
+    const r = parseInt(hex.slice(1, 3), 16) / 255;
+    const g = parseInt(hex.slice(3, 5), 16) / 255;
+    const b = parseInt(hex.slice(5, 7), 16) / 255;
+    const lin = c => c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+    return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+}
+function qrContrastRatio(hex1, hex2) {
+    const L1 = qrRelLuminance(hex1), L2 = qrRelLuminance(hex2);
+    const lighter = Math.max(L1, L2), darker = Math.min(L1, L2);
+    return (lighter + 0.05) / (darker + 0.05);
+}
+function qrCheckContrast() {
+    const fgEl = document.getElementById('qrFgHex');
+    const bgEl = document.getElementById('qrBgHex');
+    const warnEl = document.getElementById('qrContrastWarning');
+    if (!fgEl || !bgEl || !warnEl) return;
+    const fg = fgEl.value || '#000000';
+    const bg = bgEl.value || '#ffffff';
+    if (!/^#[0-9a-fA-F]{6}$/.test(fg) || !/^#[0-9a-fA-F]{6}$/.test(bg)) { warnEl.style.display = 'none'; return; }
+
+    const ratio = qrContrastRatio(fg, bg);
+    if (ratio < 2.5) {
+        warnEl.style.display = 'flex';
+        warnEl.style.background = 'var(--danger-bg)';
+        warnEl.style.color = 'var(--danger)';
+        warnEl.innerHTML = `<i data-lucide="alert-octagon" class="icon-sm" style="flex-shrink:0;margin-top:1px;"></i><span>Contrast is too low (${ratio.toFixed(1)}:1) — this QR code likely won't scan. Use a darker foreground or lighter background.</span>`;
+    } else if (ratio < 4.5) {
+        warnEl.style.display = 'flex';
+        warnEl.style.background = 'var(--warning-bg)';
+        warnEl.style.color = '#b45309';
+        warnEl.innerHTML = `<i data-lucide="alert-triangle" class="icon-sm" style="flex-shrink:0;margin-top:1px;"></i><span>Contrast is a bit low (${ratio.toFixed(1)}:1) — may struggle to scan in dim lighting or on small prints.</span>`;
+    } else {
+        warnEl.style.display = 'none';
+    }
+    refreshIcons();
+}
+
+// ── Payload builders ─────────────────────────────────────────────
 function qrBuildData() {
     switch (_qrType) {
         case 'wifi': {
@@ -93,10 +208,6 @@ function qrBuildData() {
             const pn = (document.getElementById('qrUpiName').value || '').trim();
             const am = (document.getElementById('qrUpiAmount').value || '').trim();
             const tn = (document.getElementById('qrUpiNote').value || '').trim();
-
-            // Require a syntactically valid VPA before generating anything —
-            // see qrValidateUpiId() for why this matters more than for the
-            // other QR types.
             if (!pa || !/^[\w.\-]{2,}@[\w.\-]{2,}$/.test(pa)) return '';
 
             const params = new URLSearchParams();
@@ -105,20 +216,134 @@ function qrBuildData() {
             params.set('cu', 'INR');
             if (am) {
                 const amNum = parseFloat(am);
-                // Reject 0/negative — UPI apps generally reject ₹0 payment
-                // requests, so silently fall back to an amount-less QR
-                // (payer enters the amount themselves) instead of emitting
-                // a QR that will fail on scan.
                 if (!isNaN(amNum) && amNum > 0) params.set('am', amNum.toFixed(2));
             }
             if (tn) params.set('tn', tn);
             return 'upi://pay?' + params.toString();
         }
+        case 'whatsapp': {
+            const raw = (document.getElementById('qrWaNumber').value || '').trim();
+            const msg = (document.getElementById('qrWaMsg').value || '').trim();
+            const digits = raw.replace(/[^\d]/g, '');
+            if (digits.length < 7 || digits.length > 15) return '';
+            let url = `https://wa.me/${digits}`;
+            if (msg) url += `?text=${encodeURIComponent(msg)}`;
+            return url;
+        }
+        case 'sms': {
+            const num = (document.getElementById('qrSmsNumber').value || '').trim();
+            const msg = (document.getElementById('qrSmsMsg').value || '').trim();
+            if (!num) return '';
+            // SMSTO: is the widely-supported QR convention (ZXing and most
+            // modern scanner apps, including current iOS/Android camera apps).
+            return `SMSTO:${num}:${msg}`;
+        }
+        case 'geo': {
+            const latRaw = (document.getElementById('qrGeoLat').value || '').trim();
+            const lonRaw = (document.getElementById('qrGeoLon').value || '').trim();
+            if (!latRaw || !lonRaw) return '';
+            const lat = parseFloat(latRaw), lon = parseFloat(lonRaw);
+            if (isNaN(lat) || isNaN(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180) return '';
+            return `geo:${lat},${lon}`;
+        }
+        case 'event': {
+            const title = (document.getElementById('qrEvTitle').value || '').trim();
+            const loc   = (document.getElementById('qrEvLocation').value || '').trim();
+            const start = document.getElementById('qrEvStart').value; // "YYYY-MM-DDTHH:MM"
+            const end   = document.getElementById('qrEvEnd').value;
+            const desc  = (document.getElementById('qrEvDesc').value || '').trim();
+            if (!title || !start) return '';
+
+            const toIcal = (dtLocal) => {
+                if (!dtLocal) return '';
+                const clean = dtLocal.replace(/[-:]/g, ''); // "20250601T1430"
+                return clean.length === 13 ? clean + '00' : clean; // append seconds if missing
+            };
+            const dtStart = toIcal(start);
+            const dtEnd = end ? toIcal(end) : dtStart;
+
+            let ical = 'BEGIN:VCALENDAR\nVERSION:2.0\nBEGIN:VEVENT\n';
+            ical += `SUMMARY:${title}\n`;
+            if (loc) ical += `LOCATION:${loc}\n`;
+            ical += `DTSTART:${dtStart}\n`;
+            ical += `DTEND:${dtEnd}\n`;
+            if (desc) ical += `DESCRIPTION:${desc}\n`;
+            ical += 'END:VEVENT\nEND:VCALENDAR';
+            return ical;
+        }
+        case 'crypto': {
+            const coinEl = document.getElementById('qrCryptoCoin');
+            const coin = coinEl ? coinEl.value : 'btc';
+            const addr = (document.getElementById('qrCryptoAddr').value || '').trim();
+            const amt  = (document.getElementById('qrCryptoAmt').value || '').trim();
+            const label = (document.getElementById('qrCryptoLabel').value || '').trim();
+            if (!qrValidateCryptoAddress(coin, addr)) return '';
+
+            if (coin === 'btc') {
+                const params = new URLSearchParams();
+                if (amt) {
+                    const a = parseFloat(amt);
+                    if (!isNaN(a) && a > 0) params.set('amount', a.toFixed(8));
+                }
+                if (label) params.set('label', label);
+                const qs = params.toString();
+                return `bitcoin:${addr}` + (qs ? `?${qs}` : '');
+            }
+            // ethereum — EIP-681: amount, if present, must be wei
+            let uri = `ethereum:${addr}`;
+            if (amt) {
+                const wei = qrEthToWei(amt);
+                if (wei && wei !== '0') uri += `?value=${wei}`;
+            }
+            return uri;
+        }
         default: return document.getElementById('qrInput').value.trim();
     }
 }
 
+// ── Rendering: module matrix → SVG string ────────────────────────
+// One renderer feeds the live preview AND every download format, so style
+// presets (square/rounded/dots) are always visually identical everywhere.
+function qrBuildSvgString(matrix, fg, bg, style, pxSize) {
+    const count = matrix.getModuleCount();
+    let inner = '';
+
+    if (style === 'dots') {
+        let shapes = '';
+        for (let r = 0; r < count; r++) {
+            for (let c = 0; c < count; c++) {
+                if (matrix.isDark(r, c)) shapes += `<circle cx="${c + 0.5}" cy="${r + 0.5}" r="0.46"/>`;
+            }
+        }
+        inner = `<g fill="${fg}">${shapes}</g>`;
+    } else if (style === 'rounded') {
+        let shapes = '';
+        for (let r = 0; r < count; r++) {
+            for (let c = 0; c < count; c++) {
+                if (matrix.isDark(r, c)) shapes += `<rect x="${c + 0.08}" y="${r + 0.08}" width="0.84" height="0.84" rx="0.24" ry="0.24"/>`;
+            }
+        }
+        inner = `<g fill="${fg}">${shapes}</g>`;
+    } else {
+        // square — single path, smallest file size, crisp edges
+        let d = '';
+        for (let r = 0; r < count; r++) {
+            for (let c = 0; c < count; c++) {
+                if (matrix.isDark(r, c)) d += `M${c},${r}h1v1h-1z`;
+            }
+        }
+        inner = `<path fill="${fg}" d="${d}"/>`;
+    }
+
+    const rendering = style === 'square' ? ' shape-rendering="crispEdges"' : '';
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${count} ${count}" width="${pxSize}" height="${pxSize}"${rendering}>`
+         + `<rect width="${count}" height="${count}" fill="${bg}"/>${inner}</svg>`;
+}
+
+// ── Generate + preview ────────────────────────────────────────────
 async function qrGenerate() {
+    qrCheckContrast();
+
     const data = qrBuildData();
     const previewBox = document.getElementById('qrPreviewBox');
     if (!data) {
@@ -135,17 +360,12 @@ async function qrGenerate() {
     const size = parseInt(document.getElementById('qrSizeRange').value) || 300;
     const displaySize = Math.min(size, 280);
 
-    previewBox.innerHTML = '<div id="qrRender" style="background:' + escapeHtml(bg) + ';display:inline-block;padding:10px;border-radius:8px;"></div>';
-
     try {
-        new QRCode(document.getElementById('qrRender'), {
-            text: data,
-            width: displaySize,
-            height: displaySize,
-            colorDark: fg,
-            colorLight: bg,
-            correctLevel: QRCode.CorrectLevel.H,
-        });
+        const qr = qrcode(0, 'H'); // typeNumber 0 = auto-detect smallest size that fits
+        qr.addData(data);
+        qr.make();
+        const svgStr = qrBuildSvgString(qr, fg, bg, _qrStyle, displaySize);
+        previewBox.innerHTML = `<div style="background:${escapeHtml(bg)};display:inline-block;padding:10px;border-radius:8px;">${svgStr}</div>`;
         _qrGenerated = true;
         document.getElementById('qrDownloadBtns').style.display = '';
         document.getElementById('qrDlSizeLabel').textContent = size;
@@ -180,6 +400,7 @@ function qrPickerSync(which) {
     qrGenerate();
 }
 
+// ── Download (SVG direct, PNG/JPG rasterized from the same SVG) ───
 async function qrDownload(format) {
     if (!_qrGenerated) return;
     const size = parseInt(document.getElementById('qrSizeRange').value) || 300;
@@ -189,69 +410,50 @@ async function qrDownload(format) {
     if (!data) return;
 
     await qrLoadLib();
-
-    // Render off-screen at full resolution
-    const offDiv = document.createElement('div');
-    offDiv.style.cssText = 'position:absolute;left:-9999px;top:-9999px;';
-    document.body.appendChild(offDiv);
-
-    new QRCode(offDiv, {
-        text: data, width: size, height: size,
-        colorDark: fg, colorLight: bg,
-        correctLevel: QRCode.CorrectLevel.H,
-    });
-
-    await new Promise(r => setTimeout(r, 120));
-
-    const canvas = offDiv.querySelector('canvas');
-
+    const qr = qrcode(0, 'H');
+    qr.addData(data);
+    qr.make();
+    const svgStr = qrBuildSvgString(qr, fg, bg, _qrStyle, size);
 
     if (format === 'svg') {
-        // Use qrcode-generator matrix directly — produces a single <path>, tiny file (~2-5 KB)
-        var typeNumber = 0; // auto-detect
-        var qr = qrcode(typeNumber, 'H');
-        qr.addData(data);
-        qr.make();
-
-        var count = qr.getModuleCount();
-        var pathD = '';
-        for (var row = 0; row < count; row++) {
-            for (var col = 0; col < count; col++) {
-                if (qr.isDark(row, col)) {
-                    pathD += 'M' + col + ',' + row + 'h1v1h-1z';
-                }
-            }
-        }
-
-        var svgStr = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + count + ' ' + count + '" width="300" height="300" shape-rendering="crispEdges">'
-                   + '<rect width="' + count + '" height="' + count + '" fill="' + bg + '"/>'
-                   + '<path fill="' + fg + '" d="' + pathD + '"/>'
-                   + '</svg>';
-
-        var blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
-        var url  = URL.createObjectURL(blob);
-        var link = document.createElement('a');
+        const blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+        const url  = URL.createObjectURL(blob);
+        const link = document.createElement('a');
         link.download = 'qrcode.svg';
         link.href = url;
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
         URL.revokeObjectURL(url);
-        document.body.removeChild(offDiv);
         return;
     }
 
-    // PNG / JPG
-    if (canvas) {
+    // PNG / JPG — rasterize the exact same SVG onto a canvas, so the
+    // exported raster always matches the on-screen preview and style.
+    const svgBlob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+    const svgUrl  = URL.createObjectURL(svgBlob);
+    const img = new Image();
+    img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = size; canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        if (format === 'jpg') { ctx.fillStyle = bg; ctx.fillRect(0, 0, size, size); } // JPG has no alpha channel
+        ctx.drawImage(img, 0, 0, size, size);
         const link = document.createElement('a');
         link.download = format === 'jpg' ? 'qrcode.jpg' : 'qrcode.png';
-        const mime   = format === 'jpg' ? 'image/jpeg' : 'image/png';
-        link.href    = canvas.toDataURL(mime, 0.92);
+        link.href = canvas.toDataURL(format === 'jpg' ? 'image/jpeg' : 'image/png', 0.92);
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
-    }
-    document.body.removeChild(offDiv);
+        URL.revokeObjectURL(svgUrl);
+    };
+    img.onerror = () => {
+        URL.revokeObjectURL(svgUrl);
+        if (typeof showNotifToast === 'function') {
+            showNotifToast('danger', 'Export Failed', 'Could not render the QR code as an image. Try the SVG download instead.');
+        }
+    };
+    img.src = svgUrl;
 }
 
 // Init QR type on page load — merged into main DOMContentLoaded above
