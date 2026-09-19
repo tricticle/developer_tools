@@ -240,6 +240,19 @@ function qrGetHex(id, fallback) {
     return /^#[0-9a-fA-F]{6}$/.test(value) ? value : fallback;
 }
 
+function qrGetGradientSettings() {
+    const read = (id, fallback, min, max) => {
+        const value = parseFloat(document.getElementById(id)?.value);
+        if (!Number.isFinite(value)) return fallback;
+        return Math.min(max, Math.max(min, value));
+    };
+    return {
+        angle: read('qrGradientAngle', 135, 0, 360),
+        startOpacity: read('qrGradientStartOpacity', 1, 0.1, 1),
+        endOpacity: read('qrGradientEndOpacity', 1, 0.1, 1),
+    };
+}
+
 function qrCheckContrast() {
     const warnEl = document.getElementById('qrContrastWarning');
     if (!warnEl) return;
@@ -405,12 +418,14 @@ function qrBuildFinderSvg(x, y, fill, bg, style) {
         + `<rect x="${x + 2}" y="${y + 2}" width="3" height="3" rx="${centerRadius}" fill="${fill}"/></g>`;
 }
 
-function qrBuildSvgString(matrix, fg, fg2, bg, style, eyeStyle, fillStyle, pxSize) {
+function qrBuildSvgString(matrix, fg, fg2, bg, style, eyeStyle, fillStyle, gradientSettings, pxSize) {
     const count = matrix.getModuleCount();
     const fill = fillStyle === 'gradient' ? 'url(#qrForegroundGradient)' : fg;
+    const gradient = gradientSettings || { angle: 135, startOpacity: 1, endOpacity: 1 };
     const defs = fillStyle === 'gradient'
-        ? `<defs><linearGradient id="qrForegroundGradient" x1="0%" y1="0%" x2="100%" y2="100%">`
-            + `<stop offset="0%" stop-color="${fg}"/><stop offset="100%" stop-color="${fg2}"/></linearGradient></defs>`
+        ? `<defs><linearGradient id="qrForegroundGradient" x1="0%" y1="0%" x2="100%" y2="0%" gradientTransform="rotate(${gradient.angle} .5 .5)">`
+            + `<stop offset="0%" stop-color="${fg}" stop-opacity="${gradient.startOpacity}"/>`
+            + `<stop offset="100%" stop-color="${fg2}" stop-opacity="${gradient.endOpacity}"/></linearGradient></defs>`
         : '';
     let inner = '';
 
@@ -495,6 +510,7 @@ async function qrGenerate() {
     const fg = qrGetHex('qrFgHex', '#000000');
     const fg2 = qrGetHex('qrFg2Hex', fg);
     const bg = qrGetHex('qrBgHex', '#ffffff');
+    const gradientSettings = qrGetGradientSettings();
     const size = parseInt(document.getElementById('qrSizeRange').value) || 300;
     const displaySize = Math.min(size, 280);
 
@@ -502,7 +518,7 @@ async function qrGenerate() {
         const qr = qrcode(0, _qrErrorLevel); // typeNumber 0 = auto-detect smallest size that fits
         qr.addData(data);
         qr.make();
-        const svgStr = qrBuildSvgString(qr, fg, fg2, bg, _qrStyle, _qrEyeStyle, _qrFillStyle, displaySize);
+        const svgStr = qrBuildSvgString(qr, fg, fg2, bg, _qrStyle, _qrEyeStyle, _qrFillStyle, gradientSettings, displaySize);
         previewBox.innerHTML = `<div style="background:${escapeHtml(bg)};display:inline-block;padding:10px;border-radius:8px;">${svgStr}</div>`;
         _qrGenerated = true;
         document.getElementById('qrDownloadBtns').style.display = '';
@@ -559,6 +575,7 @@ async function qrDownload(format) {
     const bg   = qrGetHex('qrBgHex', '#ffffff');
     const fg   = qrGetHex('qrFgHex', '#000000');
     const fg2  = qrGetHex('qrFg2Hex', fg);
+    const gradientSettings = qrGetGradientSettings();
     const data = qrBuildData();
     if (!data) return;
 
@@ -566,7 +583,7 @@ async function qrDownload(format) {
     const qr = qrcode(0, _qrErrorLevel);
     qr.addData(data);
     qr.make();
-    const svgStr = qrBuildSvgString(qr, fg, fg2, bg, _qrStyle, _qrEyeStyle, _qrFillStyle, size);
+    const svgStr = qrBuildSvgString(qr, fg, fg2, bg, _qrStyle, _qrEyeStyle, _qrFillStyle, gradientSettings, size);
 
     if (format === 'svg') {
         const blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });

@@ -285,124 +285,138 @@
                 </div>
 
                 <!-- Design options -->
-                <div style="border-top:1.5px solid var(--border);padding-top:var(--sp-3);margin-top:var(--sp-3);">
-                    <div class="font-bold mb-3" style="font-size:var(--fs-sm);color:var(--ink);">Design Options</div>
-                    <div class="grid grid-cols-2 gap-3 mb-3">
-                        <!-- Foreground color -->
+                <div class="qr-design-panel">
+                    <div class="qr-design-heading">
                         <div>
-                            <label class="font-bold" style="font-size:var(--fs-xs);color:var(--muted);display:block;margin-bottom:6px;">Foreground</label>
-                            <div style="display:flex;align-items:center;gap:8px;border:2px solid var(--border);border-radius:10px;padding:6px 10px;background:#fff;transition:border-color .2s;" id="qrFgWrap">
-                                <div class="color-swatch" id="qrFgSwatch" style="background:#000000;" onclick="document.getElementById('qrFgPicker').click()"></div>
-                                <input type="text" id="qrFgHex" value="#000000" maxlength="7" class="search-input" style="border:none!important;box-shadow:none!important;padding:0!important;font-size:13px!important;font-weight:700;text-transform:uppercase;" oninput="qrSyncColor('fg')">
-                                <input type="color" id="qrFgPicker" value="#000000" style="position:absolute;opacity:0;pointer-events:none;width:0;height:0;" oninput="qrPickerSync('fg')">
+                            <div class="font-bold" style="font-size:var(--fs-sm);color:var(--ink);">Design Options</div>
+                            <p>Build a branded code without losing scan quality.</p>
+                        </div>
+                        <i data-lucide="sliders-horizontal" style="width:18px;height:18px;color:var(--accent);"></i>
+                    </div>
+
+                    <details class="qr-design-section" open>
+                        <summary>
+                            <span class="qr-section-title"><i data-lucide="palette" class="icon-sm"></i> Colors &amp; Fill</span>
+                            <span class="qr-section-note">color, gradient, opacity</span>
+                        </summary>
+                        <div class="qr-section-content">
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="qr-control-label">Foreground</label>
+                                    <div class="qr-color-control" id="qrFgWrap">
+                                        <div class="color-swatch" id="qrFgSwatch" style="background:#000000;" onclick="document.getElementById('qrFgPicker').click()"></div>
+                                        <input type="text" id="qrFgHex" value="#000000" maxlength="7" class="search-input qr-hex-input" oninput="qrSyncColor('fg')">
+                                        <input type="color" id="qrFgPicker" value="#000000" style="position:absolute;opacity:0;pointer-events:none;width:0;height:0;" oninput="qrPickerSync('fg')">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="qr-control-label">Background</label>
+                                    <div class="qr-color-control" id="qrBgWrap">
+                                        <div class="color-swatch" id="qrBgSwatch" style="background:#ffffff;border:1.5px solid #e5e7eb;" onclick="document.getElementById('qrBgPicker').click()"></div>
+                                        <input type="text" id="qrBgHex" value="#FFFFFF" maxlength="7" class="search-input qr-hex-input" oninput="qrSyncColor('bg')">
+                                        <input type="color" id="qrBgPicker" value="#ffffff" style="position:absolute;opacity:0;pointer-events:none;width:0;height:0;" oninput="qrPickerSync('bg')">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="qr-control-label qr-subheading">Foreground fill</div>
+                            <div class="qr-segmented">
+                                <button class="case-btn active" id="qrFill_solid" onclick="qrSetFill('solid')">
+                                    <i data-lucide="paint-bucket" class="icon-sm"></i> Solid
+                                </button>
+                                <button class="case-btn" id="qrFill_gradient" onclick="qrSetFill('gradient')">
+                                    <i data-lucide="blend" class="icon-sm"></i> Gradient
+                                </button>
+                            </div>
+
+                            <div id="qrGradientColorWrap" class="qr-gradient-panel" style="display:none;">
+                                <div class="qr-gradient-heading">
+                                    <div>
+                                        <strong>Gradient controls</strong>
+                                        <span>Fine-tune the blend for a custom finish.</span>
+                                    </div>
+                                    <i data-lucide="sparkles" class="icon-sm"></i>
+                                </div>
+                                <label class="qr-control-label">End color</label>
+                                <div class="qr-color-control" id="qrFg2Wrap">
+                                    <div class="color-swatch" id="qrFg2Swatch" style="background:#2563EB;" onclick="document.getElementById('qrFg2Picker').click()"></div>
+                                    <input type="text" id="qrFg2Hex" value="#2563EB" maxlength="7" class="search-input qr-hex-input" oninput="qrSyncColor('fg2')">
+                                    <input type="color" id="qrFg2Picker" value="#2563eb" style="position:absolute;opacity:0;pointer-events:none;width:0;height:0;" oninput="qrPickerSync('fg2')">
+                                </div>
+                                <div class="qr-range-grid">
+                                    <div>
+                                        <label class="qr-range-label">Direction <output id="qrGradientAngleLabel">135°</output></label>
+                                        <input type="range" id="qrGradientAngle" min="0" max="360" value="135" step="1" oninput="document.getElementById('qrGradientAngleLabel').textContent=this.value+'°';qrGenerate()">
+                                    </div>
+                                    <div>
+                                        <label class="qr-range-label">Start opacity <output id="qrGradientStartOpacityLabel">100%</output></label>
+                                        <input type="range" id="qrGradientStartOpacity" min="0.1" max="1" value="1" step="0.05" oninput="document.getElementById('qrGradientStartOpacityLabel').textContent=Math.round(this.value*100)+'%';qrGenerate()">
+                                    </div>
+                                    <div>
+                                        <label class="qr-range-label">End opacity <output id="qrGradientEndOpacityLabel">100%</output></label>
+                                        <input type="range" id="qrGradientEndOpacity" min="0.1" max="1" value="1" step="0.05" oninput="document.getElementById('qrGradientEndOpacityLabel').textContent=Math.round(this.value*100)+'%';qrGenerate()">
+                                    </div>
+                                </div>
+                                <p class="qr-gradient-note"><i data-lucide="info" class="icon-sm"></i> Lower opacity can reduce scan reliability. Use High error correction for decorative codes.</p>
+                            </div>
+
+                            <div class="qr-control-label qr-subheading">Quick palette</div>
+                            <div class="flex gap-2 flex-wrap">
+                                <button class="case-btn" onclick="qrApplyPreset('classic')">Classic</button>
+                                <button class="case-btn" onclick="qrApplyPreset('ocean')">Ocean</button>
+                                <button class="case-btn" onclick="qrApplyPreset('sunset')">Sunset</button>
+                                <button class="case-btn" onclick="qrApplyPreset('forest')">Forest</button>
                             </div>
                         </div>
-                        <!-- Background color -->
-                        <div>
-                            <label class="font-bold" style="font-size:var(--fs-xs);color:var(--muted);display:block;margin-bottom:6px;">Background</label>
-                            <div style="display:flex;align-items:center;gap:8px;border:2px solid var(--border);border-radius:10px;padding:6px 10px;background:#fff;transition:border-color .2s;" id="qrBgWrap">
-                                <div class="color-swatch" id="qrBgSwatch" style="background:#ffffff;border:1.5px solid #e5e7eb;" onclick="document.getElementById('qrBgPicker').click()"></div>
-                                <input type="text" id="qrBgHex" value="#FFFFFF" maxlength="7" class="search-input" style="border:none!important;box-shadow:none!important;padding:0!important;font-size:13px!important;font-weight:700;text-transform:uppercase;" oninput="qrSyncColor('bg')">
-                                <input type="color" id="qrBgPicker" value="#ffffff" style="position:absolute;opacity:0;pointer-events:none;width:0;height:0;" oninput="qrPickerSync('bg')">
+                    </details>
+
+                    <details class="qr-design-section" open>
+                        <summary>
+                            <span class="qr-section-title"><i data-lucide="shapes" class="icon-sm"></i> Shape</span>
+                            <span class="qr-section-note">modules &amp; corner markers</span>
+                        </summary>
+                        <div class="qr-section-content">
+                            <div class="qr-control-label">Module shape</div>
+                            <div class="flex gap-2 flex-wrap">
+                                <button class="case-btn active" id="qrStyle_square" onclick="qrSetStyle('square')"><i data-lucide="square" class="icon-sm"></i> Square</button>
+                                <button class="case-btn" id="qrStyle_rounded" onclick="qrSetStyle('rounded')"><i data-lucide="squircle" class="icon-sm"></i> Rounded</button>
+                                <button class="case-btn" id="qrStyle_dots" onclick="qrSetStyle('dots')"><i data-lucide="circle" class="icon-sm"></i> Dots</button>
+                                <button class="case-btn" id="qrStyle_diamond" onclick="qrSetStyle('diamond')"><i data-lucide="diamond" class="icon-sm"></i> Diamond</button>
+                                <button class="case-btn" id="qrStyle_hex" onclick="qrSetStyle('hex')"><i data-lucide="hexagon" class="icon-sm"></i> Hex</button>
+                            </div>
+                            <div class="qr-control-label qr-subheading">Corner marker shape</div>
+                            <div class="flex gap-2 flex-wrap">
+                                <button class="case-btn active" id="qrEyeStyle_square" onclick="qrSetEyeStyle('square')"><i data-lucide="square" class="icon-sm"></i> Square</button>
+                                <button class="case-btn" id="qrEyeStyle_rounded" onclick="qrSetEyeStyle('rounded')"><i data-lucide="squircle" class="icon-sm"></i> Rounded</button>
+                                <button class="case-btn" id="qrEyeStyle_circle" onclick="qrSetEyeStyle('circle')"><i data-lucide="circle" class="icon-sm"></i> Circle</button>
                             </div>
                         </div>
-                    </div>
+                    </details>
 
-                    <!-- Foreground fill -->
-                    <div style="margin-bottom:14px;">
-                        <label class="font-bold" style="font-size:var(--fs-xs);color:var(--muted);display:block;margin-bottom:6px;">Foreground Fill</label>
-                        <div class="flex gap-2">
-                            <button class="case-btn active" id="qrFill_solid" onclick="qrSetFill('solid')">
-                                <i data-lucide="paint-bucket" class="icon-sm"></i> Solid
-                            </button>
-                            <button class="case-btn" id="qrFill_gradient" onclick="qrSetFill('gradient')">
-                                <i data-lucide="blend" class="icon-sm"></i> Gradient
-                            </button>
+                    <details class="qr-design-section">
+                        <summary>
+                            <span class="qr-section-title"><i data-lucide="settings-2" class="icon-sm"></i> Quality &amp; Size</span>
+                            <span class="qr-section-note">reliability &amp; export size</span>
+                        </summary>
+                        <div class="qr-section-content">
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="qr-control-label">Error correction</label>
+                                    <select id="qrErrorLevel" class="search-input" onchange="qrSetErrorLevel(this.value)">
+                                        <option value="L">Low — 7%</option>
+                                        <option value="M">Medium — 15%</option>
+                                        <option value="Q">Quartile — 25%</option>
+                                        <option value="H" selected>High — 30%</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="qr-control-label">Export size <output id="qrSizeLabel">300px</output></label>
+                                    <input type="range" id="qrSizeRange" min="100" max="1200" value="300" step="50" oninput="document.getElementById('qrSizeLabel').textContent=this.value+'px';qrGenerate()">
+                                </div>
+                            </div>
+                            <p class="qr-quality-note"><i data-lucide="shield-check" class="icon-sm"></i> High correction is recommended when using gradients, transparency, or decorative shapes.</p>
                         </div>
-                    </div>
-
-                    <!-- Gradient end color -->
-                    <div id="qrGradientColorWrap" style="display:none;margin-bottom:14px;">
-                        <label class="font-bold" style="font-size:var(--fs-xs);color:var(--muted);display:block;margin-bottom:6px;">Gradient End Color</label>
-                        <div style="display:flex;align-items:center;gap:8px;border:2px solid var(--border);border-radius:10px;padding:6px 10px;background:#fff;transition:border-color .2s;" id="qrFg2Wrap">
-                            <div class="color-swatch" id="qrFg2Swatch" style="background:#2563EB;" onclick="document.getElementById('qrFg2Picker').click()"></div>
-                            <input type="text" id="qrFg2Hex" value="#2563EB" maxlength="7" class="search-input" style="border:none!important;box-shadow:none!important;padding:0!important;font-size:13px!important;font-weight:700;text-transform:uppercase;" oninput="qrSyncColor('fg2')">
-                            <input type="color" id="qrFg2Picker" value="#2563eb" style="position:absolute;opacity:0;pointer-events:none;width:0;height:0;" oninput="qrPickerSync('fg2')">
-                        </div>
-                    </div>
-
-                    <!-- Quick design presets -->
-                    <div style="margin-bottom:14px;">
-                        <label class="font-bold" style="font-size:var(--fs-xs);color:var(--muted);display:block;margin-bottom:6px;">Quick Palette</label>
-                        <div class="flex gap-2 flex-wrap">
-                            <button class="case-btn" onclick="qrApplyPreset('classic')">Classic</button>
-                            <button class="case-btn" onclick="qrApplyPreset('ocean')">Ocean</button>
-                            <button class="case-btn" onclick="qrApplyPreset('sunset')">Sunset</button>
-                            <button class="case-btn" onclick="qrApplyPreset('forest')">Forest</button>
-                        </div>
-                    </div>
-
-                    <!-- Module style presets -->
-                    <div style="margin-bottom:14px;">
-                        <label class="font-bold" style="font-size:var(--fs-xs);color:var(--muted);display:block;margin-bottom:6px;">Module Style</label>
-                        <div class="flex gap-2 flex-wrap">
-                            <button class="case-btn active" id="qrStyle_square" onclick="qrSetStyle('square')">
-                                <i data-lucide="square" class="icon-sm"></i> Square
-                            </button>
-                            <button class="case-btn" id="qrStyle_rounded" onclick="qrSetStyle('rounded')">
-                                <i data-lucide="squircle" class="icon-sm"></i> Rounded
-                            </button>
-                            <button class="case-btn" id="qrStyle_dots" onclick="qrSetStyle('dots')">
-                                <i data-lucide="circle" class="icon-sm"></i> Dots
-                            </button>
-                            <button class="case-btn" id="qrStyle_diamond" onclick="qrSetStyle('diamond')">
-                                <i data-lucide="diamond" class="icon-sm"></i> Diamond
-                            </button>
-                            <button class="case-btn" id="qrStyle_hex" onclick="qrSetStyle('hex')">
-                                <i data-lucide="hexagon" class="icon-sm"></i> Hex
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Finder marker style -->
-                    <div style="margin-bottom:14px;">
-                        <label class="font-bold" style="font-size:var(--fs-xs);color:var(--muted);display:block;margin-bottom:6px;">
-                            Finder Style <span style="font-weight:400;color:var(--muted);">(large corner markers)</span>
-                        </label>
-                        <div class="flex gap-2 flex-wrap">
-                            <button class="case-btn active" id="qrEyeStyle_square" onclick="qrSetEyeStyle('square')">
-                                <i data-lucide="square" class="icon-sm"></i> Square
-                            </button>
-                            <button class="case-btn" id="qrEyeStyle_rounded" onclick="qrSetEyeStyle('rounded')">
-                                <i data-lucide="squircle" class="icon-sm"></i> Rounded
-                            </button>
-                            <button class="case-btn" id="qrEyeStyle_circle" onclick="qrSetEyeStyle('circle')">
-                                <i data-lucide="circle" class="icon-sm"></i> Circle
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Error correction -->
-                    <div class="grid grid-cols-2 gap-3 mb-3">
-                        <div>
-                            <label class="font-bold" style="font-size:var(--fs-xs);color:var(--muted);display:block;margin-bottom:6px;">Error Correction</label>
-                            <select id="qrErrorLevel" class="search-input" onchange="qrSetErrorLevel(this.value)">
-                                <option value="L">Low — 7%</option>
-                                <option value="M">Medium — 15%</option>
-                                <option value="Q">Quartile — 25%</option>
-                                <option value="H" selected>High — 30%</option>
-                            </select>
-                        </div>
-                        <div style="display:flex;align-items:flex-end;padding-bottom:8px;">
-                            <span style="font-size:11px;line-height:1.45;color:var(--muted);">Higher correction is safer for styled codes, but creates a denser pattern.</span>
-                        </div>
-                    </div>
-
-                    <!-- Size -->
-                    <div>
-                        <label class="font-bold" style="font-size:var(--fs-xs);color:var(--muted);display:block;margin-bottom:6px;">Size: <span id="qrSizeLabel">300</span>px</label>
-                        <input type="range" id="qrSizeRange" min="100" max="1200" value="300" step="50" style="width:100%;accent-color:var(--accent);" oninput="document.getElementById('qrSizeLabel').textContent=this.value;qrGenerate()">
-                    </div>
+                    </details>
                 </div>
             </div>
 
