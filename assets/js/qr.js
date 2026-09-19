@@ -4,9 +4,9 @@
 //  QR CODE GENERATOR
 //  Renders through a single code path (module matrix → SVG string)
 //  so the on-screen preview and every downloaded format (SVG/PNG/JPG)
-//  always match exactly — including the module style (square/rounded/dots).
+//  always match exactly — including module and finder styles.
 // ══════════════════════════════════════════════════════════════
-let _qrType = 'url', _qrSecurity = 'WPA', _qrStyle = 'square', _qrGenerated = false;
+let _qrType = 'url', _qrSecurity = 'WPA', _qrStyle = 'square', _qrEyeStyle = 'square', _qrGenerated = false;
 
 // Lazy-load qrcode-generator — exposes the raw module matrix, which is all
 // we need; we do our own SVG/canvas rendering instead of relying on a
@@ -71,6 +71,16 @@ function qrSetStyle(style) {
     _qrStyle = style;
     ['square','rounded','dots'].forEach(s => {
         const btn = document.getElementById('qrStyle_' + s);
+        if (btn) btn.classList.toggle('active', s === style);
+    });
+    qrGenerate();
+}
+
+function qrSetEyeStyle(style) {
+    if (!['square', 'rounded', 'circle'].includes(style)) return;
+    _qrEyeStyle = style;
+    ['square', 'rounded', 'circle'].forEach(s => {
+        const btn = document.getElementById('qrEyeStyle_' + s);
         if (btn) btn.classList.toggle('active', s === style);
     });
     qrGenerate();
@@ -302,9 +312,30 @@ function qrBuildData() {
 }
 
 // ── Rendering: module matrix → SVG string ────────────────────────
-// One renderer feeds the live preview AND every download format, so style
-// presets (square/rounded/dots) are always visually identical everywhere.
-function qrBuildSvgString(matrix, fg, bg, style, pxSize) {
+// One renderer feeds the live preview AND every download format, so module
+// presets and finder marker styles are always visually identical everywhere.
+function qrIsFinderCell(row, col, count) {
+    return (row < 7 && col < 7)
+        || (row < 7 && col >= count - 7)
+        || (row >= count - 7 && col < 7);
+}
+
+function qrBuildFinderSvg(x, y, fg, bg, style) {
+    if (style === 'circle') {
+        return `<g><circle cx="${x + 3.5}" cy="${y + 3.5}" r="3.5" fill="${fg}"/>`
+            + `<circle cx="${x + 3.5}" cy="${y + 3.5}" r="2.5" fill="${bg}"/>`
+            + `<circle cx="${x + 3.5}" cy="${y + 3.5}" r="1.5" fill="${fg}"/></g>`;
+    }
+
+    const radius = style === 'rounded' ? 1.3 : 0;
+    const innerRadius = style === 'rounded' ? 0.9 : 0;
+    const centerRadius = style === 'rounded' ? 0.55 : 0;
+    return `<g><rect x="${x}" y="${y}" width="7" height="7" rx="${radius}" fill="${fg}"/>`
+        + `<rect x="${x + 1}" y="${y + 1}" width="5" height="5" rx="${innerRadius}" fill="${bg}"/>`
+        + `<rect x="${x + 2}" y="${y + 2}" width="3" height="3" rx="${centerRadius}" fill="${fg}"/></g>`;
+}
+
+function qrBuildSvgString(matrix, fg, bg, style, eyeStyle, pxSize) {
     const count = matrix.getModuleCount();
     let inner = '';
 
@@ -312,7 +343,9 @@ function qrBuildSvgString(matrix, fg, bg, style, pxSize) {
         let shapes = '';
         for (let r = 0; r < count; r++) {
             for (let c = 0; c < count; c++) {
-                if (matrix.isDark(r, c)) shapes += `<circle cx="${c + 0.5}" cy="${r + 0.5}" r="0.46"/>`;
+                if (!qrIsFinderCell(r, c, count) && matrix.isDark(r, c)) {
+                    shapes += `<circle cx="${c + 0.5}" cy="${r + 0.5}" r="0.46"/>`;
+                }
             }
         }
         inner = `<g fill="${fg}">${shapes}</g>`;
@@ -320,7 +353,9 @@ function qrBuildSvgString(matrix, fg, bg, style, pxSize) {
         let shapes = '';
         for (let r = 0; r < count; r++) {
             for (let c = 0; c < count; c++) {
-                if (matrix.isDark(r, c)) shapes += `<rect x="${c + 0.08}" y="${r + 0.08}" width="0.84" height="0.84" rx="0.24" ry="0.24"/>`;
+                if (!qrIsFinderCell(r, c, count) && matrix.isDark(r, c)) {
+                    shapes += `<rect x="${c + 0.08}" y="${r + 0.08}" width="0.84" height="0.84" rx="0.24" ry="0.24"/>`;
+                }
             }
         }
         inner = `<g fill="${fg}">${shapes}</g>`;
@@ -329,13 +364,19 @@ function qrBuildSvgString(matrix, fg, bg, style, pxSize) {
         let d = '';
         for (let r = 0; r < count; r++) {
             for (let c = 0; c < count; c++) {
-                if (matrix.isDark(r, c)) d += `M${c},${r}h1v1h-1z`;
+                if (!qrIsFinderCell(r, c, count) && matrix.isDark(r, c)) {
+                    d += `M${c},${r}h1v1h-1z`;
+                }
             }
         }
         inner = `<path fill="${fg}" d="${d}"/>`;
     }
 
-    const rendering = style === 'square' ? ' shape-rendering="crispEdges"' : '';
+    inner += qrBuildFinderSvg(0, 0, fg, bg, eyeStyle);
+    inner += qrBuildFinderSvg(count - 7, 0, fg, bg, eyeStyle);
+    inner += qrBuildFinderSvg(0, count - 7, fg, bg, eyeStyle);
+
+    const rendering = style === 'square' && eyeStyle === 'square' ? ' shape-rendering="crispEdges"' : '';
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${count} ${count}" width="${pxSize}" height="${pxSize}"${rendering}>`
          + `<rect width="${count}" height="${count}" fill="${bg}"/>${inner}</svg>`;
 }
@@ -364,7 +405,7 @@ async function qrGenerate() {
         const qr = qrcode(0, 'H'); // typeNumber 0 = auto-detect smallest size that fits
         qr.addData(data);
         qr.make();
-        const svgStr = qrBuildSvgString(qr, fg, bg, _qrStyle, displaySize);
+        const svgStr = qrBuildSvgString(qr, fg, bg, _qrStyle, _qrEyeStyle, displaySize);
         previewBox.innerHTML = `<div style="background:${escapeHtml(bg)};display:inline-block;padding:10px;border-radius:8px;">${svgStr}</div>`;
         _qrGenerated = true;
         document.getElementById('qrDownloadBtns').style.display = '';
@@ -413,7 +454,7 @@ async function qrDownload(format) {
     const qr = qrcode(0, 'H');
     qr.addData(data);
     qr.make();
-    const svgStr = qrBuildSvgString(qr, fg, bg, _qrStyle, size);
+    const svgStr = qrBuildSvgString(qr, fg, bg, _qrStyle, _qrEyeStyle, size);
 
     if (format === 'svg') {
         const blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });

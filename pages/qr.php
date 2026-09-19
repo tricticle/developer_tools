@@ -324,6 +324,24 @@
                         </div>
                     </div>
 
+                    <!-- Finder marker style -->
+                    <div style="margin-bottom:14px;">
+                        <label class="font-bold" style="font-size:var(--fs-xs);color:var(--muted);display:block;margin-bottom:6px;">
+                            Finder Style <span style="font-weight:400;color:var(--muted);">(large corner markers)</span>
+                        </label>
+                        <div class="flex gap-2 flex-wrap">
+                            <button class="case-btn active" id="qrEyeStyle_square" onclick="qrSetEyeStyle('square')">
+                                <i data-lucide="square" class="icon-sm"></i> Square
+                            </button>
+                            <button class="case-btn" id="qrEyeStyle_rounded" onclick="qrSetEyeStyle('rounded')">
+                                <i data-lucide="squircle" class="icon-sm"></i> Rounded
+                            </button>
+                            <button class="case-btn" id="qrEyeStyle_circle" onclick="qrSetEyeStyle('circle')">
+                                <i data-lucide="circle" class="icon-sm"></i> Circle
+                            </button>
+                        </div>
+                    </div>
+
                     <!-- Size -->
                     <div>
                         <label class="font-bold" style="font-size:var(--fs-xs);color:var(--muted);display:block;margin-bottom:6px;">Size: <span id="qrSizeLabel">300</span>px</label>
