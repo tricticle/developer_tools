@@ -343,21 +343,17 @@
                                     <input type="text" id="qrFg2Hex" value="#2563EB" maxlength="7" class="search-input qr-hex-input" oninput="qrSyncColor('fg2')">
                                     <input type="color" id="qrFg2Picker" value="#2563eb" style="position:absolute;opacity:0;pointer-events:none;width:0;height:0;" oninput="qrPickerSync('fg2')">
                                 </div>
-                                <div class="qr-range-grid">
+                                <div class="qr-range-grid qr-range-grid--two">
                                     <div>
                                         <label class="qr-range-label">Direction <output id="qrGradientAngleLabel">135°</output></label>
                                         <input type="range" id="qrGradientAngle" min="0" max="360" value="135" step="1" oninput="document.getElementById('qrGradientAngleLabel').textContent=this.value+'°';qrGenerate()">
                                     </div>
                                     <div>
-                                        <label class="qr-range-label">Start opacity <output id="qrGradientStartOpacityLabel">100%</output></label>
-                                        <input type="range" id="qrGradientStartOpacity" min="0.1" max="1" value="1" step="0.05" oninput="document.getElementById('qrGradientStartOpacityLabel').textContent=Math.round(this.value*100)+'%';qrGenerate()">
-                                    </div>
-                                    <div>
-                                        <label class="qr-range-label">End opacity <output id="qrGradientEndOpacityLabel">100%</output></label>
-                                        <input type="range" id="qrGradientEndOpacity" min="0.1" max="1" value="1" step="0.05" oninput="document.getElementById('qrGradientEndOpacityLabel').textContent=Math.round(this.value*100)+'%';qrGenerate()">
+                                        <label class="qr-range-label">Overall opacity <output id="qrGradientOpacityLabel">100%</output></label>
+                                        <input type="range" id="qrGradientOpacity" min="0.1" max="1" value="1" step="0.05" oninput="document.getElementById('qrGradientOpacityLabel').textContent=Math.round(this.value*100)+'%';qrGenerate()">
                                     </div>
                                 </div>
-                                <p class="qr-gradient-note"><i data-lucide="info" class="icon-sm"></i> The gradient flows across the whole QR code as one continuous fill. Lower opacity can reduce scan reliability.</p>
+                                <p class="qr-gradient-note"><i data-lucide="info" class="icon-sm"></i> The gradient flows across the whole QR code as one continuous fill. Overall opacity affects both colors, every module, and all corner markers.</p>
                             </div>
 
                             <div class="qr-control-label qr-subheading">Quick palette</div>

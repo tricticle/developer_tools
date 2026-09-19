@@ -353,6 +353,7 @@ select{appearance:auto;-webkit-appearance:auto}
 .qr-gradient-heading span{display:block;font-size:10px;font-weight:500;color:var(--muted);margin-top:2px}
 .qr-range-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
 .qr-range-grid>div:last-child{grid-column:1/-1}
+.qr-range-grid--two>div:last-child{grid-column:auto}
 .qr-range-label{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:10px;font-weight:700;color:var(--muted);margin-bottom:5px}
 .qr-range-grid input[type=range],.qr-section-content input[type=range]{width:100%;accent-color:var(--accent);cursor:pointer}
 .qr-gradient-note,.qr-quality-note{display:flex;align-items:flex-start;gap:6px;font-size:10px;line-height:1.45;color:var(--muted);margin:10px 0 0}

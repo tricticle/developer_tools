@@ -240,6 +240,15 @@ function qrGetHex(id, fallback) {
     return /^#[0-9a-fA-F]{6}$/.test(value) ? value : fallback;
 }
 
+function qrBlendHex(foreground, background, opacity) {
+    const channel = (hex, offset) => parseInt(hex.slice(offset, offset + 2), 16);
+    const blend = offset => Math.round(
+        channel(foreground, offset) * opacity
+        + channel(background, offset) * (1 - opacity)
+    ).toString(16).padStart(2, '0');
+    return `#${blend(1)}${blend(3)}${blend(5)}`;
+}
+
 function qrGetGradientSettings() {
     const read = (id, fallback, min, max) => {
         const value = parseFloat(document.getElementById(id)?.value);
@@ -248,8 +257,7 @@ function qrGetGradientSettings() {
     };
     return {
         angle: read('qrGradientAngle', 135, 0, 360),
-        startOpacity: read('qrGradientStartOpacity', 1, 0.1, 1),
-        endOpacity: read('qrGradientEndOpacity', 1, 0.1, 1),
+        opacity: read('qrGradientOpacity', 1, 0.1, 1),
     };
 }
 
@@ -259,9 +267,12 @@ function qrCheckContrast() {
     const fg = qrGetHex('qrFgHex', '#000000');
     const fg2 = qrGetHex('qrFg2Hex', fg);
     const bg = qrGetHex('qrBgHex', '#ffffff');
+    const gradient = qrGetGradientSettings();
+    const visibleFg = _qrFillStyle === 'gradient' ? qrBlendHex(fg, bg, gradient.opacity) : fg;
+    const visibleFg2 = _qrFillStyle === 'gradient' ? qrBlendHex(fg2, bg, gradient.opacity) : fg2;
 
     const ratio = _qrFillStyle === 'gradient'
-        ? Math.min(qrContrastRatio(fg, bg), qrContrastRatio(fg2, bg))
+        ? Math.min(qrContrastRatio(visibleFg, bg), qrContrastRatio(visibleFg2, bg))
         : qrContrastRatio(fg, bg);
     if (ratio < 2.5) {
         warnEl.style.display = 'flex';
@@ -439,8 +450,8 @@ function qrBuildSvgString(matrix, fg, fg2, bg, style, eyeStyle, fillStyle, gradi
     const coordinates = qrGradientCoordinates(count, gradient.angle);
     const defs = fillStyle === 'gradient'
         ? `<defs><linearGradient id="qrForegroundGradient" gradientUnits="userSpaceOnUse" x1="${coordinates.x1}" y1="${coordinates.y1}" x2="${coordinates.x2}" y2="${coordinates.y2}">`
-            + `<stop offset="0%" stop-color="${fg}" stop-opacity="${gradient.startOpacity}"/>`
-            + `<stop offset="100%" stop-color="${fg2}" stop-opacity="${gradient.endOpacity}"/></linearGradient></defs>`
+            + `<stop offset="0%" stop-color="${fg}" stop-opacity="${gradient.opacity}"/>`
+            + `<stop offset="100%" stop-color="${fg2}" stop-opacity="${gradient.opacity}"/></linearGradient></defs>`
         : '';
     let inner = '';
 
