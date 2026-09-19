@@ -357,7 +357,7 @@
                                         <input type="range" id="qrGradientEndOpacity" min="0.1" max="1" value="1" step="0.05" oninput="document.getElementById('qrGradientEndOpacityLabel').textContent=Math.round(this.value*100)+'%';qrGenerate()">
                                     </div>
                                 </div>
-                                <p class="qr-gradient-note"><i data-lucide="info" class="icon-sm"></i> Lower opacity can reduce scan reliability. Use High error correction for decorative codes.</p>
+                                <p class="qr-gradient-note"><i data-lucide="info" class="icon-sm"></i> The gradient flows across the whole QR code as one continuous fill. Lower opacity can reduce scan reliability.</p>
                             </div>
 
                             <div class="qr-control-label qr-subheading">Quick palette</div>

@@ -418,12 +418,27 @@ function qrBuildFinderSvg(x, y, fill, bg, style) {
         + `<rect x="${x + 2}" y="${y + 2}" width="3" height="3" rx="${centerRadius}" fill="${fill}"/></g>`;
 }
 
+function qrGradientCoordinates(size, angle) {
+    const radians = angle * Math.PI / 180;
+    const dx = Math.cos(radians);
+    const dy = Math.sin(radians);
+    const halfLength = size * (Math.abs(dx) + Math.abs(dy)) / 2;
+    const center = size / 2;
+    return {
+        x1: (center - dx * halfLength).toFixed(3),
+        y1: (center - dy * halfLength).toFixed(3),
+        x2: (center + dx * halfLength).toFixed(3),
+        y2: (center + dy * halfLength).toFixed(3),
+    };
+}
+
 function qrBuildSvgString(matrix, fg, fg2, bg, style, eyeStyle, fillStyle, gradientSettings, pxSize) {
     const count = matrix.getModuleCount();
     const fill = fillStyle === 'gradient' ? 'url(#qrForegroundGradient)' : fg;
     const gradient = gradientSettings || { angle: 135, startOpacity: 1, endOpacity: 1 };
+    const coordinates = qrGradientCoordinates(count, gradient.angle);
     const defs = fillStyle === 'gradient'
-        ? `<defs><linearGradient id="qrForegroundGradient" x1="0%" y1="0%" x2="100%" y2="0%" gradientTransform="rotate(${gradient.angle} .5 .5)">`
+        ? `<defs><linearGradient id="qrForegroundGradient" gradientUnits="userSpaceOnUse" x1="${coordinates.x1}" y1="${coordinates.y1}" x2="${coordinates.x2}" y2="${coordinates.y2}">`
             + `<stop offset="0%" stop-color="${fg}" stop-opacity="${gradient.startOpacity}"/>`
             + `<stop offset="100%" stop-color="${fg2}" stop-opacity="${gradient.endOpacity}"/></linearGradient></defs>`
         : '';
