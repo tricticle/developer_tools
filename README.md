@@ -244,7 +244,7 @@ Requires PHP 8.0+ with `curl` and `openssl` extensions enabled.
 
 **Development (built-in server):**
 ```bash
-php -S 0.0.0.0:5000 serve.php
+php -S 0.0.0.0:80
 ```
 
 **Production (Apache / Nginx):**
