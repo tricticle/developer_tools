@@ -308,10 +308,44 @@
                         </div>
                     </div>
 
+                    <!-- Foreground fill -->
+                    <div style="margin-bottom:14px;">
+                        <label class="font-bold" style="font-size:var(--fs-xs);color:var(--muted);display:block;margin-bottom:6px;">Foreground Fill</label>
+                        <div class="flex gap-2">
+                            <button class="case-btn active" id="qrFill_solid" onclick="qrSetFill('solid')">
+                                <i data-lucide="paint-bucket" class="icon-sm"></i> Solid
+                            </button>
+                            <button class="case-btn" id="qrFill_gradient" onclick="qrSetFill('gradient')">
+                                <i data-lucide="blend" class="icon-sm"></i> Gradient
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Gradient end color -->
+                    <div id="qrGradientColorWrap" style="display:none;margin-bottom:14px;">
+                        <label class="font-bold" style="font-size:var(--fs-xs);color:var(--muted);display:block;margin-bottom:6px;">Gradient End Color</label>
+                        <div style="display:flex;align-items:center;gap:8px;border:2px solid var(--border);border-radius:10px;padding:6px 10px;background:#fff;transition:border-color .2s;" id="qrFg2Wrap">
+                            <div class="color-swatch" id="qrFg2Swatch" style="background:#2563EB;" onclick="document.getElementById('qrFg2Picker').click()"></div>
+                            <input type="text" id="qrFg2Hex" value="#2563EB" maxlength="7" class="search-input" style="border:none!important;box-shadow:none!important;padding:0!important;font-size:13px!important;font-weight:700;text-transform:uppercase;" oninput="qrSyncColor('fg2')">
+                            <input type="color" id="qrFg2Picker" value="#2563eb" style="position:absolute;opacity:0;pointer-events:none;width:0;height:0;" oninput="qrPickerSync('fg2')">
+                        </div>
+                    </div>
+
+                    <!-- Quick design presets -->
+                    <div style="margin-bottom:14px;">
+                        <label class="font-bold" style="font-size:var(--fs-xs);color:var(--muted);display:block;margin-bottom:6px;">Quick Palette</label>
+                        <div class="flex gap-2 flex-wrap">
+                            <button class="case-btn" onclick="qrApplyPreset('classic')">Classic</button>
+                            <button class="case-btn" onclick="qrApplyPreset('ocean')">Ocean</button>
+                            <button class="case-btn" onclick="qrApplyPreset('sunset')">Sunset</button>
+                            <button class="case-btn" onclick="qrApplyPreset('forest')">Forest</button>
+                        </div>
+                    </div>
+
                     <!-- Module style presets -->
                     <div style="margin-bottom:14px;">
                         <label class="font-bold" style="font-size:var(--fs-xs);color:var(--muted);display:block;margin-bottom:6px;">Module Style</label>
-                        <div class="flex gap-2">
+                        <div class="flex gap-2 flex-wrap">
                             <button class="case-btn active" id="qrStyle_square" onclick="qrSetStyle('square')">
                                 <i data-lucide="square" class="icon-sm"></i> Square
                             </button>
@@ -320,6 +354,12 @@
                             </button>
                             <button class="case-btn" id="qrStyle_dots" onclick="qrSetStyle('dots')">
                                 <i data-lucide="circle" class="icon-sm"></i> Dots
+                            </button>
+                            <button class="case-btn" id="qrStyle_diamond" onclick="qrSetStyle('diamond')">
+                                <i data-lucide="diamond" class="icon-sm"></i> Diamond
+                            </button>
+                            <button class="case-btn" id="qrStyle_hex" onclick="qrSetStyle('hex')">
+                                <i data-lucide="hexagon" class="icon-sm"></i> Hex
                             </button>
                         </div>
                     </div>
@@ -339,6 +379,22 @@
                             <button class="case-btn" id="qrEyeStyle_circle" onclick="qrSetEyeStyle('circle')">
                                 <i data-lucide="circle" class="icon-sm"></i> Circle
                             </button>
+                        </div>
+                    </div>
+
+                    <!-- Error correction -->
+                    <div class="grid grid-cols-2 gap-3 mb-3">
+                        <div>
+                            <label class="font-bold" style="font-size:var(--fs-xs);color:var(--muted);display:block;margin-bottom:6px;">Error Correction</label>
+                            <select id="qrErrorLevel" class="search-input" onchange="qrSetErrorLevel(this.value)">
+                                <option value="L">Low — 7%</option>
+                                <option value="M">Medium — 15%</option>
+                                <option value="Q">Quartile — 25%</option>
+                                <option value="H" selected>High — 30%</option>
+                            </select>
+                        </div>
+                        <div style="display:flex;align-items:flex-end;padding-bottom:8px;">
+                            <span style="font-size:11px;line-height:1.45;color:var(--muted);">Higher correction is safer for styled codes, but creates a denser pattern.</span>
                         </div>
                     </div>
 

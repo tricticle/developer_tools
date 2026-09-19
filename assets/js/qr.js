@@ -6,7 +6,8 @@
 //  so the on-screen preview and every downloaded format (SVG/PNG/JPG)
 //  always match exactly — including module and finder styles.
 // ══════════════════════════════════════════════════════════════
-let _qrType = 'url', _qrSecurity = 'WPA', _qrStyle = 'square', _qrEyeStyle = 'square', _qrGenerated = false;
+let _qrType = 'url', _qrSecurity = 'WPA', _qrStyle = 'square', _qrEyeStyle = 'square',
+    _qrFillStyle = 'solid', _qrErrorLevel = 'H', _qrGenerated = false;
 
 // Lazy-load qrcode-generator — exposes the raw module matrix, which is all
 // we need; we do our own SVG/canvas rendering instead of relying on a
@@ -68,8 +69,9 @@ function qrSetSecurity(s) {
 }
 
 function qrSetStyle(style) {
+    if (!['square', 'rounded', 'dots', 'diamond', 'hex'].includes(style)) return;
     _qrStyle = style;
-    ['square','rounded','dots'].forEach(s => {
+    ['square','rounded','dots','diamond','hex'].forEach(s => {
         const btn = document.getElementById('qrStyle_' + s);
         if (btn) btn.classList.toggle('active', s === style);
     });
@@ -83,6 +85,68 @@ function qrSetEyeStyle(style) {
         const btn = document.getElementById('qrEyeStyle_' + s);
         if (btn) btn.classList.toggle('active', s === style);
     });
+    qrGenerate();
+}
+
+function qrSetFill(fill) {
+    if (!['solid', 'gradient'].includes(fill)) return;
+    _qrFillStyle = fill;
+    ['solid', 'gradient'].forEach(s => {
+        const btn = document.getElementById('qrFill_' + s);
+        if (btn) btn.classList.toggle('active', s === fill);
+    });
+    const gradientWrap = document.getElementById('qrGradientColorWrap');
+    if (gradientWrap) gradientWrap.style.display = fill === 'gradient' ? '' : 'none';
+    qrGenerate();
+}
+
+function qrSetErrorLevel(level) {
+    if (!['L', 'M', 'Q', 'H'].includes(level)) return;
+    _qrErrorLevel = level;
+    qrGenerate();
+}
+
+function qrApplyPreset(name) {
+    const presets = {
+        classic: { fg: '#111827', fg2: '#2563EB', bg: '#FFFFFF', fill: 'solid', style: 'square', eye: 'square' },
+        ocean:   { fg: '#0E7490', fg2: '#2563EB', bg: '#F0FDFA', fill: 'gradient', style: 'rounded', eye: 'rounded' },
+        sunset:  { fg: '#DB2777', fg2: '#F97316', bg: '#FFF7ED', fill: 'gradient', style: 'diamond', eye: 'circle' },
+        forest:  { fg: '#166534', fg2: '#65A30D', bg: '#F0FDF4', fill: 'solid', style: 'hex', eye: 'rounded' },
+    };
+    const preset = presets[name];
+    if (!preset) return;
+
+    const colors = [
+        ['qrFgHex', 'qrFgPicker', 'qrFgSwatch', preset.fg],
+        ['qrFg2Hex', 'qrFg2Picker', 'qrFg2Swatch', preset.fg2],
+        ['qrBgHex', 'qrBgPicker', 'qrBgSwatch', preset.bg],
+    ];
+    colors.forEach(([hexId, pickerId, swatchId, value]) => {
+        const hex = document.getElementById(hexId);
+        const picker = document.getElementById(pickerId);
+        const swatch = document.getElementById(swatchId);
+        if (hex) hex.value = value;
+        if (picker) picker.value = value;
+        if (swatch) swatch.style.background = value;
+    });
+
+    _qrStyle = preset.style;
+    ['square', 'rounded', 'dots', 'diamond', 'hex'].forEach(s => {
+        const btn = document.getElementById('qrStyle_' + s);
+        if (btn) btn.classList.toggle('active', s === preset.style);
+    });
+    _qrEyeStyle = preset.eye;
+    ['square', 'rounded', 'circle'].forEach(s => {
+        const btn = document.getElementById('qrEyeStyle_' + s);
+        if (btn) btn.classList.toggle('active', s === preset.eye);
+    });
+    _qrFillStyle = preset.fill;
+    ['solid', 'gradient'].forEach(s => {
+        const btn = document.getElementById('qrFill_' + s);
+        if (btn) btn.classList.toggle('active', s === preset.fill);
+    });
+    const gradientWrap = document.getElementById('qrGradientColorWrap');
+    if (gradientWrap) gradientWrap.style.display = preset.fill === 'gradient' ? '' : 'none';
     qrGenerate();
 }
 
@@ -170,16 +234,22 @@ function qrContrastRatio(hex1, hex2) {
     const lighter = Math.max(L1, L2), darker = Math.min(L1, L2);
     return (lighter + 0.05) / (darker + 0.05);
 }
-function qrCheckContrast() {
-    const fgEl = document.getElementById('qrFgHex');
-    const bgEl = document.getElementById('qrBgHex');
-    const warnEl = document.getElementById('qrContrastWarning');
-    if (!fgEl || !bgEl || !warnEl) return;
-    const fg = fgEl.value || '#000000';
-    const bg = bgEl.value || '#ffffff';
-    if (!/^#[0-9a-fA-F]{6}$/.test(fg) || !/^#[0-9a-fA-F]{6}$/.test(bg)) { warnEl.style.display = 'none'; return; }
 
-    const ratio = qrContrastRatio(fg, bg);
+function qrGetHex(id, fallback) {
+    const value = (document.getElementById(id)?.value || '').trim();
+    return /^#[0-9a-fA-F]{6}$/.test(value) ? value : fallback;
+}
+
+function qrCheckContrast() {
+    const warnEl = document.getElementById('qrContrastWarning');
+    if (!warnEl) return;
+    const fg = qrGetHex('qrFgHex', '#000000');
+    const fg2 = qrGetHex('qrFg2Hex', fg);
+    const bg = qrGetHex('qrBgHex', '#ffffff');
+
+    const ratio = _qrFillStyle === 'gradient'
+        ? Math.min(qrContrastRatio(fg, bg), qrContrastRatio(fg2, bg))
+        : qrContrastRatio(fg, bg);
     if (ratio < 2.5) {
         warnEl.style.display = 'flex';
         warnEl.style.background = 'var(--danger-bg)';
@@ -320,23 +390,28 @@ function qrIsFinderCell(row, col, count) {
         || (row >= count - 7 && col < 7);
 }
 
-function qrBuildFinderSvg(x, y, fg, bg, style) {
+function qrBuildFinderSvg(x, y, fill, bg, style) {
     if (style === 'circle') {
-        return `<g><circle cx="${x + 3.5}" cy="${y + 3.5}" r="3.5" fill="${fg}"/>`
+        return `<g><circle cx="${x + 3.5}" cy="${y + 3.5}" r="3.5" fill="${fill}"/>`
             + `<circle cx="${x + 3.5}" cy="${y + 3.5}" r="2.5" fill="${bg}"/>`
-            + `<circle cx="${x + 3.5}" cy="${y + 3.5}" r="1.5" fill="${fg}"/></g>`;
+            + `<circle cx="${x + 3.5}" cy="${y + 3.5}" r="1.5" fill="${fill}"/></g>`;
     }
 
     const radius = style === 'rounded' ? 1.3 : 0;
     const innerRadius = style === 'rounded' ? 0.9 : 0;
     const centerRadius = style === 'rounded' ? 0.55 : 0;
-    return `<g><rect x="${x}" y="${y}" width="7" height="7" rx="${radius}" fill="${fg}"/>`
+    return `<g><rect x="${x}" y="${y}" width="7" height="7" rx="${radius}" fill="${fill}"/>`
         + `<rect x="${x + 1}" y="${y + 1}" width="5" height="5" rx="${innerRadius}" fill="${bg}"/>`
-        + `<rect x="${x + 2}" y="${y + 2}" width="3" height="3" rx="${centerRadius}" fill="${fg}"/></g>`;
+        + `<rect x="${x + 2}" y="${y + 2}" width="3" height="3" rx="${centerRadius}" fill="${fill}"/></g>`;
 }
 
-function qrBuildSvgString(matrix, fg, bg, style, eyeStyle, pxSize) {
+function qrBuildSvgString(matrix, fg, fg2, bg, style, eyeStyle, fillStyle, pxSize) {
     const count = matrix.getModuleCount();
+    const fill = fillStyle === 'gradient' ? 'url(#qrForegroundGradient)' : fg;
+    const defs = fillStyle === 'gradient'
+        ? `<defs><linearGradient id="qrForegroundGradient" x1="0%" y1="0%" x2="100%" y2="100%">`
+            + `<stop offset="0%" stop-color="${fg}"/><stop offset="100%" stop-color="${fg2}"/></linearGradient></defs>`
+        : '';
     let inner = '';
 
     if (style === 'dots') {
@@ -348,7 +423,7 @@ function qrBuildSvgString(matrix, fg, bg, style, eyeStyle, pxSize) {
                 }
             }
         }
-        inner = `<g fill="${fg}">${shapes}</g>`;
+        inner = `<g fill="${fill}">${shapes}</g>`;
     } else if (style === 'rounded') {
         let shapes = '';
         for (let r = 0; r < count; r++) {
@@ -358,7 +433,27 @@ function qrBuildSvgString(matrix, fg, bg, style, eyeStyle, pxSize) {
                 }
             }
         }
-        inner = `<g fill="${fg}">${shapes}</g>`;
+        inner = `<g fill="${fill}">${shapes}</g>`;
+    } else if (style === 'diamond') {
+        let shapes = '';
+        for (let r = 0; r < count; r++) {
+            for (let c = 0; c < count; c++) {
+                if (!qrIsFinderCell(r, c, count) && matrix.isDark(r, c)) {
+                    shapes += `<polygon points="${c + 0.5},${r + 0.04} ${c + 0.96},${r + 0.5} ${c + 0.5},${r + 0.96} ${c + 0.04},${r + 0.5}"/>`;
+                }
+            }
+        }
+        inner = `<g fill="${fill}">${shapes}</g>`;
+    } else if (style === 'hex') {
+        let shapes = '';
+        for (let r = 0; r < count; r++) {
+            for (let c = 0; c < count; c++) {
+                if (!qrIsFinderCell(r, c, count) && matrix.isDark(r, c)) {
+                    shapes += `<polygon points="${c + 0.24},${r + 0.04} ${c + 0.76},${r + 0.04} ${c + 0.98},${r + 0.5} ${c + 0.76},${r + 0.96} ${c + 0.24},${r + 0.96} ${c + 0.02},${r + 0.5}"/>`;
+                }
+            }
+        }
+        inner = `<g fill="${fill}">${shapes}</g>`;
     } else {
         // square — single path, smallest file size, crisp edges
         let d = '';
@@ -369,16 +464,17 @@ function qrBuildSvgString(matrix, fg, bg, style, eyeStyle, pxSize) {
                 }
             }
         }
-        inner = `<path fill="${fg}" d="${d}"/>`;
+        inner = `<path fill="${fill}" d="${d}"/>`;
     }
 
-    inner += qrBuildFinderSvg(0, 0, fg, bg, eyeStyle);
-    inner += qrBuildFinderSvg(count - 7, 0, fg, bg, eyeStyle);
-    inner += qrBuildFinderSvg(0, count - 7, fg, bg, eyeStyle);
+    inner += qrBuildFinderSvg(0, 0, fill, bg, eyeStyle);
+    inner += qrBuildFinderSvg(count - 7, 0, fill, bg, eyeStyle);
+    inner += qrBuildFinderSvg(0, count - 7, fill, bg, eyeStyle);
 
-    const rendering = style === 'square' && eyeStyle === 'square' ? ' shape-rendering="crispEdges"' : '';
+    const rendering = style === 'square' && eyeStyle === 'square' && fillStyle === 'solid'
+        ? ' shape-rendering="crispEdges"' : '';
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${count} ${count}" width="${pxSize}" height="${pxSize}"${rendering}>`
-         + `<rect width="${count}" height="${count}" fill="${bg}"/>${inner}</svg>`;
+         + defs + `<rect width="${count}" height="${count}" fill="${bg}"/>${inner}</svg>`;
 }
 
 // ── Generate + preview ────────────────────────────────────────────
@@ -396,16 +492,17 @@ async function qrGenerate() {
     }
     await qrLoadLib();
 
-    const fg = document.getElementById('qrFgHex').value || '#000000';
-    const bg = document.getElementById('qrBgHex').value || '#ffffff';
+    const fg = qrGetHex('qrFgHex', '#000000');
+    const fg2 = qrGetHex('qrFg2Hex', fg);
+    const bg = qrGetHex('qrBgHex', '#ffffff');
     const size = parseInt(document.getElementById('qrSizeRange').value) || 300;
     const displaySize = Math.min(size, 280);
 
     try {
-        const qr = qrcode(0, 'H'); // typeNumber 0 = auto-detect smallest size that fits
+        const qr = qrcode(0, _qrErrorLevel); // typeNumber 0 = auto-detect smallest size that fits
         qr.addData(data);
         qr.make();
-        const svgStr = qrBuildSvgString(qr, fg, bg, _qrStyle, _qrEyeStyle, displaySize);
+        const svgStr = qrBuildSvgString(qr, fg, fg2, bg, _qrStyle, _qrEyeStyle, _qrFillStyle, displaySize);
         previewBox.innerHTML = `<div style="background:${escapeHtml(bg)};display:inline-block;padding:10px;border-radius:8px;">${svgStr}</div>`;
         _qrGenerated = true;
         document.getElementById('qrDownloadBtns').style.display = '';
@@ -419,9 +516,16 @@ async function qrGenerate() {
 }
 
 function qrSyncColor(which) {
-    const hexEl = document.getElementById(which === 'fg' ? 'qrFgHex' : 'qrBgHex');
-    const swatchEl = document.getElementById(which === 'fg' ? 'qrFgSwatch' : 'qrBgSwatch');
-    const pickerEl = document.getElementById(which === 'fg' ? 'qrFgPicker' : 'qrBgPicker');
+    const ids = {
+        fg:  ['qrFgHex', 'qrFgSwatch', 'qrFgPicker'],
+        fg2: ['qrFg2Hex', 'qrFg2Swatch', 'qrFg2Picker'],
+        bg:  ['qrBgHex', 'qrBgSwatch', 'qrBgPicker'],
+    }[which];
+    if (!ids) return;
+    const hexEl = document.getElementById(ids[0]);
+    const swatchEl = document.getElementById(ids[1]);
+    const pickerEl = document.getElementById(ids[2]);
+    if (!hexEl || !swatchEl || !pickerEl) return;
     let val = hexEl.value;
     if (/^#?[0-9a-fA-F]{6}$/.test(val)) {
         if (!val.startsWith('#')) val = '#' + val;
@@ -433,9 +537,16 @@ function qrSyncColor(which) {
 }
 
 function qrPickerSync(which) {
-    const pickerEl = document.getElementById(which === 'fg' ? 'qrFgPicker' : 'qrBgPicker');
-    const hexEl = document.getElementById(which === 'fg' ? 'qrFgHex' : 'qrBgHex');
-    const swatchEl = document.getElementById(which === 'fg' ? 'qrFgSwatch' : 'qrBgSwatch');
+    const ids = {
+        fg:  ['qrFgHex', 'qrFgSwatch', 'qrFgPicker'],
+        fg2: ['qrFg2Hex', 'qrFg2Swatch', 'qrFg2Picker'],
+        bg:  ['qrBgHex', 'qrBgSwatch', 'qrBgPicker'],
+    }[which];
+    if (!ids) return;
+    const pickerEl = document.getElementById(ids[2]);
+    const hexEl = document.getElementById(ids[0]);
+    const swatchEl = document.getElementById(ids[1]);
+    if (!pickerEl || !hexEl || !swatchEl) return;
     hexEl.value = pickerEl.value.toUpperCase();
     swatchEl.style.background = pickerEl.value;
     qrGenerate();
@@ -445,16 +556,17 @@ function qrPickerSync(which) {
 async function qrDownload(format) {
     if (!_qrGenerated) return;
     const size = parseInt(document.getElementById('qrSizeRange').value) || 300;
-    const bg   = document.getElementById('qrBgHex').value || '#ffffff';
-    const fg   = document.getElementById('qrFgHex').value || '#000000';
+    const bg   = qrGetHex('qrBgHex', '#ffffff');
+    const fg   = qrGetHex('qrFgHex', '#000000');
+    const fg2  = qrGetHex('qrFg2Hex', fg);
     const data = qrBuildData();
     if (!data) return;
 
     await qrLoadLib();
-    const qr = qrcode(0, 'H');
+    const qr = qrcode(0, _qrErrorLevel);
     qr.addData(data);
     qr.make();
-    const svgStr = qrBuildSvgString(qr, fg, bg, _qrStyle, _qrEyeStyle, size);
+    const svgStr = qrBuildSvgString(qr, fg, fg2, bg, _qrStyle, _qrEyeStyle, _qrFillStyle, size);
 
     if (format === 'svg') {
         const blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
