@@ -403,19 +403,19 @@ function qrIsFinderCell(row, col, count) {
         || (row >= count - 7 && col < 7);
 }
 
-function qrBuildFinderSvg(x, y, fill, bg, style) {
+function qrBuildFinderSvg(x, y, bg, style) {
     if (style === 'circle') {
-        return `<g><circle cx="${x + 3.5}" cy="${y + 3.5}" r="3.5" fill="${fill}"/>`
+        return `<g><circle cx="${x + 3.5}" cy="${y + 3.5}" r="3.5"/>`
             + `<circle cx="${x + 3.5}" cy="${y + 3.5}" r="2.5" fill="${bg}"/>`
-            + `<circle cx="${x + 3.5}" cy="${y + 3.5}" r="1.5" fill="${fill}"/></g>`;
+            + `<circle cx="${x + 3.5}" cy="${y + 3.5}" r="1.5"/></g>`;
     }
 
     const radius = style === 'rounded' ? 1.3 : 0;
     const innerRadius = style === 'rounded' ? 0.9 : 0;
     const centerRadius = style === 'rounded' ? 0.55 : 0;
-    return `<g><rect x="${x}" y="${y}" width="7" height="7" rx="${radius}" fill="${fill}"/>`
+    return `<g><rect x="${x}" y="${y}" width="7" height="7" rx="${radius}"/>`
         + `<rect x="${x + 1}" y="${y + 1}" width="5" height="5" rx="${innerRadius}" fill="${bg}"/>`
-        + `<rect x="${x + 2}" y="${y + 2}" width="3" height="3" rx="${centerRadius}" fill="${fill}"/></g>`;
+        + `<rect x="${x + 2}" y="${y + 2}" width="3" height="3" rx="${centerRadius}"/></g>`;
 }
 
 function qrGradientCoordinates(size, angle) {
@@ -497,9 +497,14 @@ function qrBuildSvgString(matrix, fg, fg2, bg, style, eyeStyle, fillStyle, gradi
         inner = `<path fill="${fill}" d="${d}"/>`;
     }
 
-    inner += qrBuildFinderSvg(0, 0, fill, bg, eyeStyle);
-    inner += qrBuildFinderSvg(count - 7, 0, fill, bg, eyeStyle);
-    inner += qrBuildFinderSvg(0, count - 7, fill, bg, eyeStyle);
+    // Keep all three finder markers under one shared paint context. With a
+    // user-space gradient this makes the Instagram-style corner markers use
+    // the same continuous QR-wide gradient rather than separate gradients.
+    inner += `<g id="qrFinderMarkers" fill="${fill}">`
+        + qrBuildFinderSvg(0, 0, bg, eyeStyle)
+        + qrBuildFinderSvg(count - 7, 0, bg, eyeStyle)
+        + qrBuildFinderSvg(0, count - 7, bg, eyeStyle)
+        + `</g>`;
 
     const rendering = style === 'square' && eyeStyle === 'square' && fillStyle === 'solid'
         ? ' shape-rendering="crispEdges"' : '';
