@@ -7,7 +7,8 @@
 //  always match exactly — including module and finder styles.
 // ══════════════════════════════════════════════════════════════
 let _qrType = 'url', _qrSecurity = 'WPA', _qrStyle = 'square', _qrEyeStyle = 'square',
-    _qrFillStyle = 'solid', _qrErrorLevel = 'H', _qrGenerated = false;
+    _qrFillStyle = 'solid', _qrErrorLevel = 'H', _qrGenerated = false,
+    _qrImageData = '', _qrImageName = '';
 
 // Lazy-load qrcode-generator — exposes the raw module matrix, which is all
 // we need; we do our own SVG/canvas rendering instead of relying on a
@@ -89,15 +90,72 @@ function qrSetEyeStyle(style) {
 }
 
 function qrSetFill(fill) {
-    if (!['solid', 'gradient'].includes(fill)) return;
+    if (!['solid', 'gradient', 'image'].includes(fill)) return;
     _qrFillStyle = fill;
-    ['solid', 'gradient'].forEach(s => {
+    ['solid', 'gradient', 'image'].forEach(s => {
         const btn = document.getElementById('qrFill_' + s);
         if (btn) btn.classList.toggle('active', s === fill);
     });
     const gradientWrap = document.getElementById('qrGradientColorWrap');
     if (gradientWrap) gradientWrap.style.display = fill === 'gradient' ? '' : 'none';
+    const imageWrap = document.getElementById('qrImageFillWrap');
+    if (imageWrap) imageWrap.style.display = fill === 'image' ? '' : 'none';
     qrGenerate();
+}
+
+function qrHandleImageUpload(input) {
+    const file = input?.files?.[0];
+    if (!file) return;
+
+    const status = document.getElementById('qrImageFileStatus');
+    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
+        if (status) status.textContent = 'Please choose a PNG, JPG, or WebP image.';
+        input.value = '';
+        return;
+    }
+    if (file.size > 6 * 1024 * 1024) {
+        if (status) status.textContent = 'That image is too large. Choose a file under 6 MB.';
+        input.value = '';
+        return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+        _qrImageData = typeof reader.result === 'string' ? reader.result : '';
+        _qrImageName = file.name;
+        const preview = document.getElementById('qrImagePreview');
+        const previewWrap = document.getElementById('qrImagePreviewWrap');
+        const clearBtn = document.getElementById('qrImageClear');
+        if (preview && _qrImageData) {
+            preview.src = _qrImageData;
+            if (previewWrap) previewWrap.style.display = '';
+        }
+        if (clearBtn) clearBtn.style.display = '';
+        if (status) status.textContent = `${file.name} · ${(file.size / 1024 / 1024).toFixed(1)} MB`;
+        qrSetFill('image');
+    };
+    reader.onerror = () => {
+        if (status) status.textContent = 'Could not read that image. Try another file.';
+        input.value = '';
+    };
+    reader.readAsDataURL(file);
+}
+
+function qrClearImage() {
+    _qrImageData = '';
+    _qrImageName = '';
+    const input = document.getElementById('qrImageInput');
+    const preview = document.getElementById('qrImagePreview');
+    const previewWrap = document.getElementById('qrImagePreviewWrap');
+    const clearBtn = document.getElementById('qrImageClear');
+    const status = document.getElementById('qrImageFileStatus');
+    if (input) input.value = '';
+    if (preview) preview.removeAttribute('src');
+    if (previewWrap) previewWrap.style.display = 'none';
+    if (clearBtn) clearBtn.style.display = 'none';
+    if (status) status.textContent = 'PNG, JPG, or WebP · up to 6 MB';
+    if (_qrFillStyle === 'image') qrSetFill('solid');
+    else qrGenerate();
 }
 
 function qrSetErrorLevel(level) {
@@ -141,12 +199,14 @@ function qrApplyPreset(name) {
         if (btn) btn.classList.toggle('active', s === preset.eye);
     });
     _qrFillStyle = preset.fill;
-    ['solid', 'gradient'].forEach(s => {
+    ['solid', 'gradient', 'image'].forEach(s => {
         const btn = document.getElementById('qrFill_' + s);
         if (btn) btn.classList.toggle('active', s === preset.fill);
     });
     const gradientWrap = document.getElementById('qrGradientColorWrap');
     if (gradientWrap) gradientWrap.style.display = preset.fill === 'gradient' ? '' : 'none';
+    const imageWrap = document.getElementById('qrImageFillWrap');
+    if (imageWrap) imageWrap.style.display = preset.fill === 'image' ? '' : 'none';
     qrGenerate();
 }
 
@@ -261,9 +321,40 @@ function qrGetGradientSettings() {
     };
 }
 
+function qrGetImageSettings() {
+    const read = (id, fallback, min, max) => {
+        const value = parseFloat(document.getElementById(id)?.value);
+        if (!Number.isFinite(value)) return fallback;
+        return Math.min(max, Math.max(min, value));
+    };
+    return {
+        data: _qrImageData,
+        opacity: read('qrImageOpacity', 1, 0.2, 1),
+        tint: read('qrImageTint', 0.35, 0, 0.8),
+    };
+}
+
+function qrEscapeXml(value) {
+    return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/'/g, '&#39;');
+}
+
 function qrCheckContrast() {
     const warnEl = document.getElementById('qrContrastWarning');
     if (!warnEl) return;
+    const imageSettings = qrGetImageSettings();
+    if (_qrFillStyle === 'image' && imageSettings.data) {
+        warnEl.style.display = 'flex';
+        warnEl.style.background = 'var(--warning-bg)';
+        warnEl.style.color = '#b45309';
+        warnEl.innerHTML = `<i data-lucide="scan-line" class="icon-sm" style="flex-shrink:0;margin-top:1px;"></i><span>Image fill is decorative and may contain light areas. Keep the tint visible and use High error correction for reliable scanning.</span>`;
+        refreshIcons();
+        return;
+    }
     const fg = qrGetHex('qrFgHex', '#000000');
     const fg2 = qrGetHex('qrFg2Hex', fg);
     const bg = qrGetHex('qrBgHex', '#ffffff');
@@ -443,16 +534,25 @@ function qrGradientCoordinates(size, angle) {
     };
 }
 
-function qrBuildSvgString(matrix, fg, fg2, bg, style, eyeStyle, fillStyle, gradientSettings, pxSize) {
+function qrBuildSvgString(matrix, fg, fg2, bg, style, eyeStyle, fillStyle, gradientSettings, pxSize, imageSettings) {
     const count = matrix.getModuleCount();
-    const fill = fillStyle === 'gradient' ? 'url(#qrForegroundGradient)' : fg;
-    const gradient = gradientSettings || { angle: 135, startOpacity: 1, endOpacity: 1 };
+    const image = imageSettings || { data: '', opacity: 1, tint: 0.35 };
+    const fill = fillStyle === 'image' && image.data
+        ? 'url(#qrImageFillPattern)'
+        : fillStyle === 'gradient'
+            ? 'url(#qrForegroundGradient)'
+            : fg;
+    const gradient = gradientSettings || { angle: 135, opacity: 1 };
     const coordinates = qrGradientCoordinates(count, gradient.angle);
-    const defs = fillStyle === 'gradient'
-        ? `<defs><linearGradient id="qrForegroundGradient" gradientUnits="userSpaceOnUse" x1="${coordinates.x1}" y1="${coordinates.y1}" x2="${coordinates.x2}" y2="${coordinates.y2}">`
-            + `<stop offset="0%" stop-color="${fg}" stop-opacity="${gradient.opacity}"/>`
-            + `<stop offset="100%" stop-color="${fg2}" stop-opacity="${gradient.opacity}"/></linearGradient></defs>`
+    const gradientDef = `<linearGradient id="qrForegroundGradient" gradientUnits="userSpaceOnUse" x1="${coordinates.x1}" y1="${coordinates.y1}" x2="${coordinates.x2}" y2="${coordinates.y2}">`
+        + `<stop offset="0%" stop-color="${fg}" stop-opacity="${gradient.opacity}"/>`
+        + `<stop offset="100%" stop-color="${fg2}" stop-opacity="${gradient.opacity}"/></linearGradient>`;
+    const imageDef = image.data
+        ? `<pattern id="qrImageFillPattern" patternUnits="userSpaceOnUse" patternContentUnits="userSpaceOnUse" x="0" y="0" width="${count}" height="${count}">`
+            + `<image href="${qrEscapeXml(image.data)}" x="0" y="0" width="${count}" height="${count}" preserveAspectRatio="xMidYMid slice" opacity="${image.opacity}"/>`
+            + `<rect width="${count}" height="${count}" fill="${fg}" fill-opacity="${image.tint}"/></pattern>`
         : '';
+    const defs = `<defs>${fillStyle === 'gradient' ? gradientDef : ''}${fillStyle === 'image' && image.data ? imageDef : ''}</defs>`;
     let inner = '';
 
     if (style === 'dots') {
@@ -542,6 +642,7 @@ async function qrGenerate() {
     const fg2 = qrGetHex('qrFg2Hex', fg);
     const bg = qrGetHex('qrBgHex', '#ffffff');
     const gradientSettings = qrGetGradientSettings();
+    const imageSettings = qrGetImageSettings();
     const size = parseInt(document.getElementById('qrSizeRange').value) || 300;
     const displaySize = Math.min(size, 280);
 
@@ -549,7 +650,7 @@ async function qrGenerate() {
         const qr = qrcode(0, _qrErrorLevel); // typeNumber 0 = auto-detect smallest size that fits
         qr.addData(data);
         qr.make();
-        const svgStr = qrBuildSvgString(qr, fg, fg2, bg, _qrStyle, _qrEyeStyle, _qrFillStyle, gradientSettings, displaySize);
+        const svgStr = qrBuildSvgString(qr, fg, fg2, bg, _qrStyle, _qrEyeStyle, _qrFillStyle, gradientSettings, displaySize, imageSettings);
         previewBox.innerHTML = `<div style="background:${escapeHtml(bg)};display:inline-block;padding:10px;border-radius:8px;">${svgStr}</div>`;
         _qrGenerated = true;
         document.getElementById('qrDownloadBtns').style.display = '';
@@ -607,6 +708,7 @@ async function qrDownload(format) {
     const fg   = qrGetHex('qrFgHex', '#000000');
     const fg2  = qrGetHex('qrFg2Hex', fg);
     const gradientSettings = qrGetGradientSettings();
+    const imageSettings = qrGetImageSettings();
     const data = qrBuildData();
     if (!data) return;
 
@@ -614,7 +716,7 @@ async function qrDownload(format) {
     const qr = qrcode(0, _qrErrorLevel);
     qr.addData(data);
     qr.make();
-    const svgStr = qrBuildSvgString(qr, fg, fg2, bg, _qrStyle, _qrEyeStyle, _qrFillStyle, gradientSettings, size);
+    const svgStr = qrBuildSvgString(qr, fg, fg2, bg, _qrStyle, _qrEyeStyle, _qrFillStyle, gradientSettings, size, imageSettings);
 
     if (format === 'svg') {
         const blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });

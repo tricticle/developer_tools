@@ -327,6 +327,9 @@
                                 <button class="case-btn" id="qrFill_gradient" onclick="qrSetFill('gradient')">
                                     <i data-lucide="blend" class="icon-sm"></i> Gradient
                                 </button>
+                                <button class="case-btn" id="qrFill_image" onclick="qrSetFill('image')">
+                                    <i data-lucide="image" class="icon-sm"></i> Image
+                                </button>
                             </div>
 
                             <div id="qrGradientColorWrap" class="qr-gradient-panel" style="display:none;">
@@ -354,6 +357,40 @@
                                     </div>
                                 </div>
                                 <p class="qr-gradient-note"><i data-lucide="info" class="icon-sm"></i> The gradient flows across the whole QR code as one continuous fill. Overall opacity affects both colors, every module, and all corner markers.</p>
+                            </div>
+
+                            <div id="qrImageFillWrap" class="qr-gradient-panel qr-image-fill-panel" style="display:none;">
+                                <div class="qr-gradient-heading">
+                                    <div>
+                                        <strong>Image fill</strong>
+                                        <span>The image is blended inside the QR shapes, never placed behind the code.</span>
+                                    </div>
+                                    <i data-lucide="image-plus" class="icon-sm"></i>
+                                </div>
+                                <div class="qr-image-picker-row">
+                                    <label class="qr-upload-button" for="qrImageInput">
+                                        <i data-lucide="upload" class="icon-sm"></i> Choose image
+                                    </label>
+                                    <input type="file" id="qrImageInput" accept="image/png,image/jpeg,image/webp" onchange="qrHandleImageUpload(this)" style="display:none;">
+                                    <button type="button" class="case-btn" id="qrImageClear" onclick="qrClearImage()" style="display:none;">
+                                        <i data-lucide="x" class="icon-sm"></i> Remove
+                                    </button>
+                                </div>
+                                <div id="qrImageFileStatus" class="qr-image-file-status">PNG, JPG, or WebP · up to 6 MB</div>
+                                <div id="qrImagePreviewWrap" class="qr-image-preview-wrap" style="display:none;">
+                                    <img id="qrImagePreview" alt="Selected QR image preview">
+                                </div>
+                                <div class="qr-range-grid qr-range-grid--two">
+                                    <div>
+                                        <label class="qr-range-label">Image opacity <output id="qrImageOpacityLabel">100%</output></label>
+                                        <input type="range" id="qrImageOpacity" min="0.2" max="1" value="1" step="0.05" oninput="document.getElementById('qrImageOpacityLabel').textContent=Math.round(this.value*100)+'%';qrGenerate()">
+                                    </div>
+                                    <div>
+                                        <label class="qr-range-label">Color blend <output id="qrImageTintLabel">35%</output></label>
+                                        <input type="range" id="qrImageTint" min="0" max="0.8" value="0.35" step="0.05" oninput="document.getElementById('qrImageTintLabel').textContent=Math.round(this.value*100)+'%';qrGenerate()">
+                                    </div>
+                                </div>
+                                <p class="qr-gradient-note"><i data-lucide="scan-line" class="icon-sm"></i> A tint keeps light parts of the image dark enough to scan. High error correction is recommended.</p>
                             </div>
 
                             <div class="qr-control-label qr-subheading">Quick palette</div>
