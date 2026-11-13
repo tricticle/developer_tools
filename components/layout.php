@@ -89,8 +89,8 @@
 <link rel="stylesheet" href="assets/css/app.css">
 
 <!-- Google AdSense -->
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5885950581818992" crossorigin="anonymous"></script>
-<meta name="google-adsense-account" content="ca-pub-5885950581818992">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5155394355398247" crossorigin="anonymous"></script>
+<meta name="google-adsense-account" content="ca-pub-5155394355398247">
 
 <!-- Google Tag Manager -->
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
