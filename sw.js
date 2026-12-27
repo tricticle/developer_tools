@@ -1,4 +1,4 @@
-const CACHE = 'devtoolz-v4';
+const CACHE = 'devtoolz-v5';
 const STATIC = [
   '/',
   '/assets/css/app.css',

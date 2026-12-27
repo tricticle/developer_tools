@@ -96,6 +96,14 @@
   --sp-10: 40px;
   --sp-12: 48px;
 
+  /* Global layout & spacing contract (shared across ALL 42 tabs) */
+  --container-max: 1200px;
+  --container-pad-x: clamp(16px, 3vw, 32px);
+  --container-pad-y: clamp(20px, 3vw, 32px);
+  --card-pad: clamp(16px, 2vw, 22px);
+  --section-gap: 20px;
+  --header-gap: 24px;
+
   /* Fluid type scale */
   --fs-xs: 12px;
   --fs-sm: 13px;
@@ -217,7 +225,7 @@ a {
   align-items: center;
   justify-content: space-between;
   gap: var(--sp-3);
-  padding: 0 clamp(16px, 3vw, 32px);
+  padding: 0 var(--container-pad-x);
   background: var(--color-paper);
   border-bottom: 1px solid var(--color-rule);
 }
@@ -540,9 +548,9 @@ a {
 
 .page-wrap.top {
   width: 100%;
-  max-width: 1200px;
+  max-width: var(--container-max);
   margin: 0 auto;
-  padding: clamp(20px, 3vw, 32px) clamp(16px, 3vw, 32px) var(--sp-12);
+  padding: var(--container-pad-y) var(--container-pad-x) var(--sp-12);
   flex: 1;
 }
 
@@ -806,8 +814,26 @@ a {
 /* ═══════════════════════════════════════════════════════════════════════════
    5. HOME PAGE — Cobalt Hero + Search + Category Filter + Uniform Tool Grid
    ═══════════════════════════════════════════════════════════════════════════ */
-.page-section { display: none; }
-.page-section.active { display: block; animation: cbFadeIn 0.18s ease-out; }
+.page-section {
+  display: none;
+  width: 100%;
+  min-width: 0;
+}
+.page-section.active {
+  display: block;
+  animation: cbFadeIn 0.18s ease-out;
+}
+.page-section > .flex.items-center.gap-3.mb-6 {
+  margin-bottom: var(--header-gap);
+}
+.page-section > .glass-card,
+.page-section > .cb-panel {
+  margin-bottom: var(--section-gap);
+}
+.page-section > .glass-card:last-child,
+.page-section > .cb-panel:last-child {
+  margin-bottom: 0;
+}
 
 @keyframes cbFadeIn {
   from { opacity: 0; transform: translateY(4px); }
@@ -1701,11 +1727,11 @@ pre,
 
 .footer-brand-strip {
   border-bottom: 1px solid var(--color-rule-on-dark);
-  padding: 28px clamp(16px, 3vw, 32px);
+  padding: var(--sp-8) var(--container-pad-x);
 }
 
 .footer-brand-inner {
-  max-width: 1200px;
+  max-width: var(--container-max);
   margin: 0 auto;
   display: flex;
   flex-wrap: wrap;
@@ -1768,9 +1794,9 @@ pre,
 }
 
 .footer-links-wrap {
-  max-width: 1200px;
+  max-width: var(--container-max);
   margin: 0 auto;
-  padding: 28px clamp(16px, 3vw, 32px);
+  padding: var(--sp-8) var(--container-pad-x);
 }
 
 .footer-links-grid {
@@ -1815,11 +1841,11 @@ pre,
 
 .footer-bottom {
   border-top: 1px solid var(--color-rule-on-dark);
-  padding: 16px clamp(16px, 3vw, 32px);
+  padding: var(--sp-4) var(--container-pad-x);
 }
 
 .footer-bottom-inner {
-  max-width: 1200px;
+  max-width: var(--container-max);
   margin: 0 auto;
   display: flex;
   flex-wrap: wrap;
