@@ -1,4 +1,4 @@
-const CACHE = 'devtoolz-v6';
+const CACHE = 'devtoolz-v7';
 const STATIC = [
   '/',
   '/assets/css/app.css',
@@ -60,7 +60,35 @@ const STATIC = [
   '/assets/js/svgopt.js',
   '/assets/js/contrast.js',
   '/assets/js/borderradius.js',
-  '/assets/js/imgcompress.js'
+  '/assets/js/imgcompress.js',
+  '/assets/js/gstcalc.js',
+  '/assets/js/margincalc.js',
+  '/assets/js/emicalc.js',
+  '/assets/js/compound.js',
+  '/assets/js/breakeven.js',
+  '/assets/js/salarycalc.js',
+  '/assets/js/invoice.js',
+  '/assets/js/billsplit.js',
+  '/assets/js/freelancerate.js',
+  '/assets/js/subscriptioncalc.js',
+  '/assets/js/agecalc.js',
+  '/assets/js/datediff.js',
+  '/assets/js/timezone.js',
+  '/assets/js/timesheet.js',
+  '/assets/js/pomodoro.js',
+  '/assets/js/workdays.js',
+  '/assets/js/percentcalc.js',
+  '/assets/js/unitconvert.js',
+  '/assets/js/numwords.js',
+  '/assets/js/fuelcalc.js',
+  '/assets/js/gpacalc.js',
+  '/assets/js/aspectratio.js',
+  '/assets/js/barcode.js',
+  '/assets/js/emailsig.js',
+  '/assets/js/sigpad.js',
+  '/assets/js/meetingcost.js',
+  '/assets/js/quicktotals.js',
+  '/assets/js/checklist.js'
 ];
 
 self.addEventListener('install', e => {

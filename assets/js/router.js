@@ -71,9 +71,43 @@ const TOOL_CATALOG = [
     { id: 'readability',  label: 'Readability Analyzer',    cat: 'Text',             icon: 'book-open',      desc: 'Compute Flesch-Kincaid reading ease, grade level, and sentence complexity.', kw: 'readability flesch kincaid grade text' },
     { id: 'wordcount',    label: 'Word Counter',            cat: 'Text',             icon: 'align-left',     desc: 'Count words, characters, sentences, paragraphs, and estimated reading time.', kw: 'word count character sentence reading time' },
     { id: 'qr',           label: 'QR Code Generator',       cat: 'Text',             icon: 'qr-code',        desc: 'Generate downloadable QR codes for URLs, Wi-Fi credentials, email, and text.', kw: 'qr code wifi url png generator' },
+
+    // Finance & Business
+    { id: 'gstcalc',          label: 'GST / VAT / Tax Calc',    cat: 'Finance',          icon: 'receipt',          desc: 'Add or reverse-calculate GST, VAT, or sales tax with CGST/SGST split breakdown.', kw: 'gst vat sales tax inclusive exclusive calculator', isNew: true },
+    { id: 'margincalc',       label: 'Discount, Markup & Margin', cat: 'Finance',        icon: 'percent',          desc: 'Calculate stacked discounts, sale prices, profit margin %, and markup %.', kw: 'discount sale price markup margin profit retail', isNew: true },
+    { id: 'emicalc',          label: 'Loan / EMI & Mortgage',   cat: 'Finance',          icon: 'landmark',         desc: 'Compute monthly loan payments, total interest, and year-by-year payoff schedule.', kw: 'loan emi mortgage interest amortization payment', isNew: true },
+    { id: 'compound',         label: 'Compound Interest & SIP', cat: 'Finance',          icon: 'trending-up',      desc: 'Project lump-sum and monthly SIP investment growth with ROI breakdown.', kw: 'compound interest sip investment savings growth', isNew: true },
+    { id: 'breakeven',        label: 'Break-Even & ROI Calc',   cat: 'Finance',          icon: 'scale',            desc: 'Find break-even units, revenue threshold, net profit, and return on investment.', kw: 'break even roi contribution margin profit cost', isNew: true },
+    { id: 'salarycalc',       label: 'Salary & Hourly Calc',    cat: 'Finance',          icon: 'wallet',           desc: 'Convert annual, monthly, weekly, daily, and hourly pay with optional tax estimate.', kw: 'salary hourly wage annual paycheck overtime', isNew: true },
+    { id: 'invoice',          label: 'Invoice & Quote Builder', cat: 'Finance',          icon: 'file-spreadsheet', desc: 'Build clean itemized invoices with tax/discount totals, print, or export HTML.', kw: 'invoice quote billing pdf print receipt business', isNew: true },
+    { id: 'billsplit',        label: 'Tip & Bill Splitter',     cat: 'Finance',          icon: 'utensils',         desc: 'Split restaurant or team bills evenly with optional tip and tax percentages.', kw: 'tip bill split restaurant group share', isNew: true },
+    { id: 'freelancerate',    label: 'Freelance Rate Calc',     cat: 'Finance',          icon: 'briefcase',        desc: 'Calculate your minimum hourly and day rate from target income, taxes, and expenses.', kw: 'freelance hourly day rate pricing consultant', isNew: true },
+    { id: 'subscriptioncalc', label: 'Burn Rate & Runway',      cat: 'Finance',          icon: 'flame',            desc: 'Estimate net monthly burn, cash runway months, and growth break-even timeline.', kw: 'saas burn rate runway cashflow startup mrr', isNew: true },
+
+    // Date & Time
+    { id: 'agecalc',          label: 'Age Calculator',          cat: 'Date & Time',      icon: 'cake',             desc: 'Calculate exact age in years, months, days, total days lived, and next birthday.', kw: 'age birthday dob years months days countdown', isNew: true },
+    { id: 'datediff',         label: 'Date Diff & Biz Days',    cat: 'Date & Time',      icon: 'calendar-range',   desc: 'Count total or weekday-only business days between dates, or add/subtract days.', kw: 'date difference business days working days add subtract', isNew: true },
+    { id: 'timezone',         label: 'Time Zone Planner',       cat: 'Date & Time',      icon: 'globe',            desc: 'Compare meeting times across global cities with live working-hours indicators.', kw: 'time zone converter meeting planner utc est pst ist', isNew: true },
+    { id: 'timesheet',        label: 'Timesheet & Work Hours',  cat: 'Date & Time',      icon: 'calendar-clock',   desc: 'Sum weekly shift hours minus breaks with automatic overtime pay calculation.', kw: 'timesheet work hours shift break overtime payroll', isNew: true },
+    { id: 'pomodoro',         label: 'Pomodoro & Stopwatch',    cat: 'Date & Time',      icon: 'timer',            desc: 'Focus timer with 25/5/15 presets plus a millisecond lap stopwatch in one view.', kw: 'pomodoro focus timer stopwatch lap countdown', isNew: true },
+    { id: 'workdays',         label: 'Week # & Countdown',      cat: 'Date & Time',      icon: 'calendar-days',    desc: 'Check ISO week number, day of year, quarter progress, and event countdowns.', kw: 'iso week number quarter countdown day of year', isNew: true },
+
+    // Everyday & Office
+    { id: 'percentcalc',      label: 'Percentage Calculator',   cat: 'Everyday & Office', icon: 'calculator',      desc: 'Solve X% of Y, ratios, percentage change, and increase/decrease calculations fast.', kw: 'percentage math ratio change increase decrease', isNew: true },
+    { id: 'unitconvert',      label: 'Unit Converter',          cat: 'Everyday & Office', icon: 'arrow-left-right', desc: 'Convert length, weight, temperature, data size, area, and speed units instantly.', kw: 'unit converter length weight temp kg lb km mi gb mb', isNew: true },
+    { id: 'numwords',         label: 'Number to Words',         cat: 'Everyday & Office', icon: 'spell-check',     desc: 'Convert check or invoice numbers into plain, USD, EUR, or INR written English words.', kw: 'number to words check cheque invoice amount spelling', isNew: true },
+    { id: 'fuelcalc',         label: 'Fuel Cost & Trip Calc',   cat: 'Everyday & Office', icon: 'fuel',            desc: 'Estimate fuel required, trip cost, cost per mile/km, and cost per passenger.', kw: 'fuel gas mileage trip cost mpg kmpl travel', isNew: true },
+    { id: 'gpacalc',          label: 'GPA & Weighted Average',  cat: 'Everyday & Office', icon: 'graduation-cap',  desc: 'Compute weighted averages, KPI scores, letter grades, and 4.0 GPA scale values.', kw: 'gpa grade weighted average kpi score calculator', isNew: true },
+    { id: 'aspectratio',      label: 'Aspect Ratio & Scale',    cat: 'Everyday & Office', icon: 'maximize-2',      desc: 'Find simplified aspect ratios, pixel counts, and proportional resize dimensions.', kw: 'aspect ratio 16:9 4:3 resize image video scale', isNew: true },
+    { id: 'barcode',          label: 'Barcode Generator',       cat: 'Everyday & Office', icon: 'barcode',         desc: 'Generate Code 128 and EAN-13 barcodes locally and export sharp SVG or PNG files.', kw: 'barcode code128 ean13 upc inventory sku label', isNew: true },
+    { id: 'emailsig',         label: 'Email Signature Builder', cat: 'Everyday & Office', icon: 'mail',            desc: 'Design a clean corporate HTML email signature with live preview and copy markup.', kw: 'email signature html gmail outlook business card', isNew: true },
+    { id: 'sigpad',           label: 'Digital Signature Pad',   cat: 'Everyday & Office', icon: 'pen-tool',        desc: 'Draw smooth handwritten signatures and download transparent or white PNG files.', kw: 'signature pad draw sign png transparent document', isNew: true },
+    { id: 'meetingcost',      label: 'Meeting Cost Calc',       cat: 'Everyday & Office', icon: 'users',           desc: 'Estimate total and annual meeting costs or track live spend per second.', kw: 'meeting cost attendees salary hourly rate live', isNew: true },
+    { id: 'quicktotals',      label: 'Quick Totals Sheet',      cat: 'Everyday & Office', icon: 'sigma',           desc: 'Paste expense lists or columns to compute sum, tax total, average, median, and min/max.', kw: 'sum totals expense sheet average median numbers csv', isNew: true },
+    { id: 'checklist',        label: 'Daily Checklist & Notes', cat: 'Everyday & Office', icon: 'check-square',    desc: 'Track daily tasks and scratchpad notes saved locally in your browser storage.', kw: 'checklist todo tasks notes scratchpad daily local', isNew: true },
 ];
 
-const CATEGORIES = ['All', 'SEO & Domain', 'Security', 'Encode & Convert', 'Developer', 'Network', 'CSS & Design', 'Text'];
+const CATEGORIES = ['All', 'SEO & Domain', 'Security', 'Encode & Convert', 'Developer', 'Network', 'CSS & Design', 'Text', 'Finance', 'Date & Time', 'Everyday & Office'];
 
 const PAGE_META = {
     home:    { label: 'All Tools',      icon: 'home' },
