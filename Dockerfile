@@ -1,44 +1,38 @@
-FROM php:8.2-apache
+# Production Dockerfile for DEV Toolz Pro (Node.js 22 + Express 5)
+# Ready for Render and any container host that injects PORT at runtime.
+FROM node:22-alpine
 
-# Install system deps — include nghttp2 (HTTP/2), curl dev headers,
-# and zip/gd/icu as before
-RUN apt-get update && apt-get install -y \
-    libcurl4-openssl-dev \
-    libnghttp2-dev \
-    libzip-dev \
-    libpng-dev \
-    libjpeg-dev \
-    libfreetype6-dev \
-    libicu-dev \
-    unzip \
-    && docker-php-ext-configure gd --with-freetype --with-jpeg \
-    && docker-php-ext-configure curl \
-    && docker-php-ext-install -j$(nproc) \
-        curl \
-        zip \
-        gd \
-        pdo_mysql \
-        mysqli \
-        exif \
-        intl \
-        bcmath \
-    && docker-php-ext-enable opcache \
-    && a2enmod rewrite \
-    && apt-get clean && rm -rf /var/lib/apt/lists/*
+ENV NODE_ENV=production
+ENV PORT=3000
 
-# Copy custom php.ini settings
-COPY php.ini /usr/local/etc/php/conf.d/custom.ini
+WORKDIR /app
 
-# Set working directory
-WORKDIR /var/www/html
+# Install production dependencies only (handles repos with or without package-lock.json)
+COPY package*.json ./
+RUN if [ -f package-lock.json ]; then \
+      npm ci --omit=dev --no-audit --no-fund; \
+    else \
+      npm install --omit=dev --no-audit --no-fund; \
+    fi
 
-# Copy application code
-COPY . /var/www/html/
+# Copy application source (.dockerignore excludes .hallmark-dev, .git, .env, downloads, node_modules)
+COPY server.js ./
+COPY api ./api
+COPY assets ./assets
+COPY views ./views
+COPY sw.js manifest.json robots.txt sitemap.xml ads.txt llms.txt ./
 
-# Create downloads directory with correct permissions for www-data
-RUN mkdir -p /var/www/html/downloads \
-    && chown -R www-data:www-data /var/www/html \
-    && chmod -R 755 /var/www/html \
-    && chmod -R 777 /var/www/html/downloads
+# Verify server & API syntax during image build
+RUN npm run build
 
-EXPOSE 80
+# Ensure writable temp downloads directory owned by non-root node user
+RUN mkdir -p /app/downloads && chown -R node:node /app
+
+USER node
+
+EXPOSE 3000
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+  CMD node -e "fetch('http://127.0.0.1:' + (process.env.PORT || 3000) + '/').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+
+CMD ["node", "server.js"]
