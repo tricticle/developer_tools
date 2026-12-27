@@ -7,7 +7,7 @@ async function runSslCheck() {
     if (!domain) return;
 
     btn.disabled = true;
-    btn.innerHTML = '<span class="progress-bar" style="width:20px;height:20px;border-radius:50%;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;animation:spin .8s linear infinite;display:inline-block;"></span> Checking…';
+    btn.innerHTML = '<span style="width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;animation:spin .8s linear infinite;display:inline-block;"></span> Checking…';
     res.style.display = '';
     res.innerHTML = '<div class="glass-card p-5"><div class="progress-bar" style="height:3px;border-radius:3px;"></div><p style="margin-top:10px;font-size:13px;color:var(--muted);">Checking SSL certificate for <strong>' + escapeHtml(domain) + '</strong>…</p></div>';
 

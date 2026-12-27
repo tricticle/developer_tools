@@ -55,7 +55,7 @@ function jwtDecode() {
             <pre style="font-family:'DM Mono',monospace;font-size:12px;background:var(--surface);border-radius:8px;padding:12px;overflow:auto;white-space:pre-wrap;word-break:break-word;color:var(--ink);">${escapeHtml(JSON.stringify(payload, null, 2))}</pre>
         </div>
     </div>
-    <div class="glass-card mb-4">
+    <div class="glass-card p-4 sm:p-5 mb-4">
         <div class="section-head"><i data-lucide="clock" style="width:14px;height:14px;"></i> Claims & Timing</div>
         ${expiryHtml}
         ${claims.map(([k,v]) => `<div class="result-card"><div class="flex justify-between gap-2"><span class="meta-key">${escapeHtml(k)}</span><span class="meta-val">${escapeHtml(String(v))}</span></div></div>`).join('')}

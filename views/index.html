@@ -252,7 +252,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     </header>
 
 <div class="page-wrap top">
-<div class="page-wrap">
 
 <div id="page-home" class="page-section">
     <section class="cb-hero cb-cut" itemscope itemtype="https://schema.org/WebApplication">
@@ -397,7 +396,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <div id="page-dns" class="page-section">
         <div class="flex items-center gap-3 mb-6">
             <div style="width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 14px rgba(99,102,241,.3);">
-                <i data-lucide="terminal" style="width:22px;height:22px;color:#fff;"></i>
+                <i data-lucide="terminal" style="width:22px;height:22px;color:var(--color-accent);"></i>
             </div>
             <div>
                 <h2 class="heading font-bold text-xl" style="color:var(--ink);">DNS Record Lookup</h2>
@@ -414,7 +413,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                         oninput="syncDomainInput('dnsInput')"
                         onkeydown="if(event.key==='Enter')runDnsLookup()">
                 </div>
-                <select id="dnsType" style="display:none;font-family:var(--font-sans);font-size:14px;font-weight:600;color:var(--ink);background:#fff;border:2px solid var(--border);border-radius:14px;padding:0 16px;height:50px;outline:none;cursor:pointer;min-width:140px;transition:border-color .2s;" onfocus="this.style.borderColor='var(--accent)'" onblur="this.style.borderColor='var(--border)'">
+                <select id="dnsType" style="display:none;font-family:var(--font-sans);font-size:14px;font-weight:600;color:var(--ink);background:var(--color-key-face);border:1px solid var(--color-rule-2);border-radius:8px;padding:0 12px;height:46px;outline:none;cursor:pointer;min-width:140px;transition:border-color .2s;" onfocus="this.style.borderColor='var(--accent)'" onblur="this.style.borderColor='var(--border)'">
                     <option value="ALL">All Records</option>
                     <option value="A">A — IPv4 Address</option>
                     <option value="AAAA">AAAA — IPv6 Address</option>
@@ -451,7 +450,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <div id="page-mx" class="page-section">
         <div class="flex items-center gap-3 mb-6">
             <div style="width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 14px rgba(14,165,233,.3);">
-                <i data-lucide="mail-check" style="width:22px;height:22px;color:#fff;"></i>
+                <i data-lucide="mail-check" style="width:22px;height:22px;color:var(--color-accent);"></i>
             </div>
             <div>
                 <h2 class="heading font-bold text-xl" style="color:var(--ink);">Check MX — Email Deliverability</h2>
@@ -480,7 +479,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <div id="page-whois" class="page-section">
         <div class="flex items-center gap-3 mb-6">
             <div style="width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 14px rgba(5,150,105,.3);">
-                <i data-lucide="id-card" style="width:22px;height:22px;color:#fff;"></i>
+                <i data-lucide="id-card" style="width:22px;height:22px;color:var(--color-accent);"></i>
             </div>
             <div>
                 <h2 class="heading font-bold text-xl" style="color:var(--ink);">WHOIS &amp; Nameserver Lookup</h2>
@@ -496,7 +495,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                         oninput="syncDomainInput('whoisInput')"
                         onkeydown="if(event.key==='Enter')runWhois()">
                 </div>
-                <button onclick="runWhois()" id="whoisBtn" class="btn-primary" style="box-shadow:0 4px 14px rgba(5,150,105,.35);">
+                <button onclick="runWhois()" id="whoisBtn" class="btn-primary">
                     <i data-lucide="search" class="icon"></i> WHOIS Lookup
                 </button>
             </div>
@@ -509,7 +508,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <div id="page-browser" class="page-section">
         <div class="flex items-center gap-3 mb-6">
             <div style="width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 14px rgba(16,185,129,.3);">
-                <i data-lucide="monitor" style="width:22px;height:22px;color:#fff;"></i>
+                <i data-lucide="monitor" style="width:22px;height:22px;color:var(--color-accent);"></i>
             </div>
             <div>
                 <h2 class="heading font-bold text-xl" style="color:var(--ink);">Browser &amp; User Agent</h2>
@@ -562,7 +561,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <div id="page-ip" class="page-section">
         <div class="flex items-center gap-3 mb-6">
             <div style="width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 14px rgba(124,58,237,.3);">
-                <i data-lucide="wifi" style="width:22px;height:22px;color:#fff;"></i>
+                <i data-lucide="wifi" style="width:22px;height:22px;color:var(--color-accent);"></i>
             </div>
             <div>
                 <h2 class="heading font-bold text-xl" style="color:var(--ink);">IP Address Info</h2>
@@ -637,7 +636,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                     </button>
                 </div>
                 <!-- Coordinates bar -->
-                <div id="ipCoordsBar" style="display:none;padding:8px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+                <div id="ipCoordsBar" style="display:none;padding:8px 16px;align-items:center;gap:12px;flex-wrap:wrap;">
                     <span style="color:rgba(255,255,255,.6);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;">Coordinates</span>
                     <span id="ipCoordsLat" style="color:#a5b4fc;font-family:monospace;font-size:13px;font-weight:700;"></span>
                     <span style="color:rgba(255,255,255,.3);">•</span>
@@ -670,7 +669,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <div id="page-downloader" class="page-section">
     <div class="flex items-center gap-3 mb-6">
         <div style="width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 14px rgba(59,91,219,.3);">
-            <i data-lucide="download" style="width:22px;height:22px;color:#fff;"></i>
+            <i data-lucide="download" style="width:22px;height:22px;color:var(--color-accent);"></i>
         </div>
         <div>
             <h2 class="heading font-bold text-xl" style="color:var(--ink);">Website Asset Downloader</h2>
@@ -795,7 +794,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                     <div id="dlZipExpiry" class="text-sm" style="color:rgba(255,255,255,.6);">ZIP auto-deletes in 5 minutes</div>
                 </div>
             </div>
-            <a id="dlZipBtn" href="#" class="btn-primary" style="box-shadow:0 4px 14px rgba(14,159,110,.35);text-decoration:none;white-space:nowrap;">
+            <a id="dlZipBtn" href="#" class="btn-primary" style="text-decoration:none;white-space:nowrap;">
                 <i data-lucide="archive" class="icon"></i>
                 <span id="dlZipLabel">Download ZIP</span>
             </a>
@@ -849,7 +848,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <div id="page-caseconvert" class="page-section">
         <div class="flex items-center gap-3 mb-6">
             <div style="width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 14px rgba(245,158,11,.3);">
-                <i data-lucide="case-sensitive" style="width:22px;height:22px;color:#fff;"></i>
+                <i data-lucide="case-sensitive" style="width:22px;height:22px;color:var(--color-accent);"></i>
             </div>
             <div>
                 <h2 class="heading font-bold" style="font-size:var(--fs-xl);color:var(--ink);">Text Case Converter</h2>
@@ -928,7 +927,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <div id="page-qr" class="page-section">
         <div class="flex items-center gap-3 mb-6">
             <div style="width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 14px rgba(14,165,233,.3);">
-                <i data-lucide="qr-code" style="width:22px;height:22px;color:#fff;"></i>
+                <i data-lucide="qr-code" style="width:22px;height:22px;color:var(--color-accent);"></i>
             </div>
             <div>
                 <h2 class="heading font-bold" style="font-size:var(--fs-xl);color:var(--ink);">QR Code Generator</h2>
@@ -944,7 +943,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                     <label class="font-bold" style="font-size:var(--fs-sm);color:var(--ink);display:block;margin-bottom:8px;">Content to Encode</label>
                     <div style="position:relative;">
                         <i data-lucide="pencil-line" style="position:absolute;left:13px;top:13px;width:15px;height:15px;color:var(--muted);pointer-events:none;z-index:1;"></i>
-                        <textarea id="qrInput" class="case-textarea" rows="3" style="padding-left:36px;" placeholder="https://yourwebsite.com — URL, text, phone, email…" oninput="qrGenerate()"></textarea>
+                        <textarea id="qrInput" class="case-textarea" rows="3" style="padding-left:40px;" placeholder="https://yourwebsite.com — URL, text, phone, email…" oninput="qrGenerate()"></textarea>
                     </div>
                 </div>
                 <!-- Type tabs -->
@@ -994,14 +993,14 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                             <label class="font-bold" style="font-size:var(--fs-xs);color:var(--muted);display:block;margin-bottom:5px;">SSID (Network Name)</label>
                             <div style="position:relative;">
                                 <i data-lucide="wifi" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--muted);pointer-events:none;"></i>
-                                <input id="qrWifiSSID" class="search-input" style="padding-left:36px;" placeholder="MyNetwork" oninput="qrGenerate()">
+                                <input id="qrWifiSSID" class="search-input" style="padding-left:40px;" placeholder="MyNetwork" oninput="qrGenerate()">
                             </div>
                         </div>
                         <div>
                             <label class="font-bold" style="font-size:var(--fs-xs);color:var(--muted);display:block;margin-bottom:5px;">Password</label>
                             <div style="position:relative;">
                                 <i data-lucide="lock" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--muted);pointer-events:none;"></i>
-                                <input id="qrWifiPass" class="search-input" style="padding-left:36px;" type="password" placeholder="Password" oninput="qrGenerate()">
+                                <input id="qrWifiPass" class="search-input" style="padding-left:40px;" type="password" placeholder="Password" oninput="qrGenerate()">
                             </div>
                         </div>
                     </div>
@@ -1019,28 +1018,28 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                             <label class="font-bold" style="font-size:var(--fs-xs);color:var(--muted);display:block;margin-bottom:5px;">Full Name</label>
                             <div style="position:relative;">
                                 <i data-lucide="user" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--muted);pointer-events:none;"></i>
-                                <input id="qrVcName" class="search-input" style="padding-left:36px;" placeholder="Jane Doe" oninput="qrGenerate()">
+                                <input id="qrVcName" class="search-input" style="padding-left:40px;" placeholder="Jane Doe" oninput="qrGenerate()">
                             </div>
                         </div>
                         <div>
                             <label class="font-bold" style="font-size:var(--fs-xs);color:var(--muted);display:block;margin-bottom:5px;">Phone</label>
                             <div style="position:relative;">
                                 <i data-lucide="phone" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--muted);pointer-events:none;"></i>
-                                <input id="qrVcPhone" class="search-input" style="padding-left:36px;" placeholder="+1 555 000 0000" oninput="qrGenerate()">
+                                <input id="qrVcPhone" class="search-input" style="padding-left:40px;" placeholder="+1 555 000 0000" oninput="qrGenerate()">
                             </div>
                         </div>
                         <div>
                             <label class="font-bold" style="font-size:var(--fs-xs);color:var(--muted);display:block;margin-bottom:5px;">Email</label>
                             <div style="position:relative;">
                                 <i data-lucide="mail" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--muted);pointer-events:none;"></i>
-                                <input id="qrVcEmail" class="search-input" style="padding-left:36px;" placeholder="jane@example.com" oninput="qrGenerate()">
+                                <input id="qrVcEmail" class="search-input" style="padding-left:40px;" placeholder="jane@example.com" oninput="qrGenerate()">
                             </div>
                         </div>
                         <div>
                             <label class="font-bold" style="font-size:var(--fs-xs);color:var(--muted);display:block;margin-bottom:5px;">Organization</label>
                             <div style="position:relative;">
                                 <i data-lucide="building-2" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--muted);pointer-events:none;"></i>
-                                <input id="qrVcOrg" class="search-input" style="padding-left:36px;" placeholder="Acme Inc." oninput="qrGenerate()">
+                                <input id="qrVcOrg" class="search-input" style="padding-left:40px;" placeholder="Acme Inc." oninput="qrGenerate()">
                             </div>
                         </div>
                     </div>
@@ -1055,7 +1054,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                             </label>
                             <div style="position:relative;">
                                 <i data-lucide="at-sign" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--muted);pointer-events:none;"></i>
-                                <input id="qrUpiId" class="search-input" style="padding-left:36px;" placeholder="yourname@bank"
+                                <input id="qrUpiId" class="search-input" style="padding-left:40px;" placeholder="yourname@bank"
                                     autocomplete="off" autocapitalize="off" spellcheck="false"
                                     oninput="qrValidateUpiId();qrGenerate()">
                             </div>
@@ -1067,7 +1066,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                             <label class="font-bold" style="font-size:var(--fs-xs);color:var(--muted);display:block;margin-bottom:5px;">Payee Name</label>
                             <div style="position:relative;">
                                 <i data-lucide="user" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--muted);pointer-events:none;"></i>
-                                <input id="qrUpiName" class="search-input" style="padding-left:36px;" placeholder="Jane Doe" maxlength="60" oninput="qrGenerate()">
+                                <input id="qrUpiName" class="search-input" style="padding-left:40px;" placeholder="Jane Doe" maxlength="60" oninput="qrGenerate()">
                             </div>
                         </div>
                         <div>
@@ -1075,7 +1074,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                             <div style="position:relative;">
                                 <i data-lucide="indian-rupee" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--muted);pointer-events:none;"></i>
                                 <input id="qrUpiAmount" type="number" min="0" step="0.01" inputmode="decimal"
-                                    class="search-input" style="padding-left:36px;" placeholder="Leave blank — payer enters amount"
+                                    class="search-input" style="padding-left:40px;" placeholder="Leave blank — payer enters amount"
                                     oninput="qrGenerate()">
                             </div>
                         </div>
@@ -1083,7 +1082,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                             <label class="font-bold" style="font-size:var(--fs-xs);color:var(--muted);display:block;margin-bottom:5px;">Note (optional)</label>
                             <div style="position:relative;">
                                 <i data-lucide="message-square" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--muted);pointer-events:none;"></i>
-                                <input id="qrUpiNote" class="search-input" style="padding-left:36px;" maxlength="50" placeholder="Payment for…" oninput="qrGenerate()">
+                                <input id="qrUpiNote" class="search-input" style="padding-left:40px;" maxlength="50" placeholder="Payment for…" oninput="qrGenerate()">
                             </div>
                         </div>
                     </div>
@@ -1101,7 +1100,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                             </label>
                             <div style="position:relative;">
                                 <i data-lucide="phone" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--muted);pointer-events:none;"></i>
-                                <input id="qrWaNumber" class="search-input" style="padding-left:36px;" placeholder="+14155552671" inputmode="tel"
+                                <input id="qrWaNumber" class="search-input" style="padding-left:40px;" placeholder="+14155552671" inputmode="tel"
                                     oninput="qrValidateWaNumber();qrGenerate()">
                             </div>
                             <p id="qrWaNumberError" style="display:none;color:var(--danger);font-size:11px;margin-top:4px;">Enter a full number with country code (7–15 digits)</p>
@@ -1110,7 +1109,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                             <label class="font-bold" style="font-size:var(--fs-xs);color:var(--muted);display:block;margin-bottom:5px;">Pre-filled Message (optional)</label>
                             <div style="position:relative;">
                                 <i data-lucide="message-circle" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--muted);pointer-events:none;"></i>
-                                <input id="qrWaMsg" class="search-input" style="padding-left:36px;" maxlength="200" placeholder="Hi! I'd like to…" oninput="qrGenerate()">
+                                <input id="qrWaMsg" class="search-input" style="padding-left:40px;" maxlength="200" placeholder="Hi! I'd like to…" oninput="qrGenerate()">
                             </div>
                         </div>
                     </div>
@@ -1124,14 +1123,14 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                             <label class="font-bold" style="font-size:var(--fs-xs);color:var(--muted);display:block;margin-bottom:5px;">Phone Number <span style="color:var(--danger);">*</span></label>
                             <div style="position:relative;">
                                 <i data-lucide="phone" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--muted);pointer-events:none;"></i>
-                                <input id="qrSmsNumber" class="search-input" style="padding-left:36px;" placeholder="+15550001234" inputmode="tel" oninput="qrGenerate()">
+                                <input id="qrSmsNumber" class="search-input" style="padding-left:40px;" placeholder="+15550001234" inputmode="tel" oninput="qrGenerate()">
                             </div>
                         </div>
                         <div>
                             <label class="font-bold" style="font-size:var(--fs-xs);color:var(--muted);display:block;margin-bottom:5px;">Message (optional)</label>
                             <div style="position:relative;">
                                 <i data-lucide="message-square" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--muted);pointer-events:none;"></i>
-                                <input id="qrSmsMsg" class="search-input" style="padding-left:36px;" maxlength="160" placeholder="Text message…" oninput="qrGenerate()">
+                                <input id="qrSmsMsg" class="search-input" style="padding-left:40px;" maxlength="160" placeholder="Text message…" oninput="qrGenerate()">
                             </div>
                         </div>
                     </div>
@@ -1144,14 +1143,14 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                             <label class="font-bold" style="font-size:var(--fs-xs);color:var(--muted);display:block;margin-bottom:5px;">Latitude <span style="color:var(--danger);">*</span></label>
                             <div style="position:relative;">
                                 <i data-lucide="map-pin" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--muted);pointer-events:none;"></i>
-                                <input id="qrGeoLat" type="number" step="any" min="-90" max="90" class="search-input" style="padding-left:36px;" placeholder="28.6139" oninput="qrGenerate()">
+                                <input id="qrGeoLat" type="number" step="any" min="-90" max="90" class="search-input" style="padding-left:40px;" placeholder="28.6139" oninput="qrGenerate()">
                             </div>
                         </div>
                         <div>
                             <label class="font-bold" style="font-size:var(--fs-xs);color:var(--muted);display:block;margin-bottom:5px;">Longitude <span style="color:var(--danger);">*</span></label>
                             <div style="position:relative;">
                                 <i data-lucide="map-pin" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--muted);pointer-events:none;"></i>
-                                <input id="qrGeoLon" type="number" step="any" min="-180" max="180" class="search-input" style="padding-left:36px;" placeholder="77.2090" oninput="qrGenerate()">
+                                <input id="qrGeoLon" type="number" step="any" min="-180" max="180" class="search-input" style="padding-left:40px;" placeholder="77.2090" oninput="qrGenerate()">
                             </div>
                         </div>
                     </div>
@@ -1165,7 +1164,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                             <label class="font-bold" style="font-size:var(--fs-xs);color:var(--muted);display:block;margin-bottom:5px;">Event Title <span style="color:var(--danger);">*</span></label>
                             <div style="position:relative;">
                                 <i data-lucide="calendar" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--muted);pointer-events:none;"></i>
-                                <input id="qrEvTitle" class="search-input" style="padding-left:36px;" maxlength="100" placeholder="Team Meeting" oninput="qrGenerate()">
+                                <input id="qrEvTitle" class="search-input" style="padding-left:40px;" maxlength="100" placeholder="Team Meeting" oninput="qrGenerate()">
                             </div>
                         </div>
                         <div>
@@ -1180,7 +1179,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                             <label class="font-bold" style="font-size:var(--fs-xs);color:var(--muted);display:block;margin-bottom:5px;">Location (optional)</label>
                             <div style="position:relative;">
                                 <i data-lucide="map-pin" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--muted);pointer-events:none;"></i>
-                                <input id="qrEvLocation" class="search-input" style="padding-left:36px;" maxlength="150" placeholder="Conference Room A" oninput="qrGenerate()">
+                                <input id="qrEvLocation" class="search-input" style="padding-left:40px;" maxlength="150" placeholder="Conference Room A" oninput="qrGenerate()">
                             </div>
                         </div>
                         <div>
@@ -1209,7 +1208,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                             </label>
                             <div style="position:relative;">
                                 <i data-lucide="wallet" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--muted);pointer-events:none;"></i>
-                                <input id="qrCryptoAddr" class="search-input" style="padding-left:36px;font-family:var(--font-mono);font-size:12px!important;" placeholder="bc1q… or 0x…"
+                                <input id="qrCryptoAddr" class="search-input" style="padding-left:40px;font-family:var(--font-mono);font-size:12px!important;" placeholder="bc1q… or 0x…"
                                     autocomplete="off" autocapitalize="off" spellcheck="false"
                                     oninput="qrValidateCryptoAddr();qrGenerate()">
                             </div>
@@ -1434,7 +1433,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <div id="page-codeformat" class="page-section">
     <div class="flex items-center gap-3 mb-6">
         <div style="width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 14px rgba(99,102,241,.3);">
-            <i data-lucide="code-2" style="width:22px;height:22px;color:#fff;"></i>
+            <i data-lucide="code-2" style="width:22px;height:22px;color:var(--color-accent);"></i>
         </div>
         <div>
             <h2 class="heading font-bold text-xl" style="color:var(--ink);">Code Formatter</h2>
@@ -1561,7 +1560,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <div id="page-numgen" class="page-section">
     <div class="flex items-center gap-3 mb-6">
         <div style="width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 14px rgba(245,158,11,.3);">
-            <i data-lucide="hash" style="width:22px;height:22px;color:#fff;"></i>
+            <i data-lucide="hash" style="width:22px;height:22px;color:var(--color-accent);"></i>
         </div>
         <div>
             <h2 class="heading font-bold text-xl" style="color:var(--ink);">Number Generator</h2>
@@ -1834,7 +1833,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <div id="page-colorgen" class="page-section">
     <div class="flex items-center gap-3 mb-6">
         <div style="width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 14px rgba(236,72,153,.3);">
-            <i data-lucide="palette" style="width:22px;height:22px;color:#fff;"></i>
+            <i data-lucide="palette" style="width:22px;height:22px;color:var(--color-accent);"></i>
         </div>
         <div>
             <h2 class="heading font-bold text-xl" style="color:var(--ink);">Colour Code Generator</h2>
@@ -2138,7 +2137,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <div class="legal-header">
       <div class="flex items-center gap-3 mb-4">
         <div style="width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-          <i data-lucide="info" style="width:22px;height:22px;color:#fff;"></i>
+          <i data-lucide="info" style="width:22px;height:22px;color:var(--color-accent);"></i>
         </div>
         <div>
           <h1 style="font-size:var(--fs-xl);font-weight:800;color:var(--ink);">About DEV Toolz Pro</h1>
@@ -2153,48 +2152,48 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <div class="about-grid">
 
       <div class="about-card">
-        <div class="about-icon" style="">
-          <i data-lucide="target" style="width:20px;height:20px;color:#fff;"></i>
+        <div class="about-icon">
+          <i data-lucide="target" style="width:20px;height:20px;color:var(--color-accent);"></i>
         </div>
         <h2>Our Mission</h2>
         <p>Technical SEO and web diagnostics shouldn't require expensive subscriptions or complex software. We built DEV Toolz Pro to give developers and site owners immediate, accurate insights about their websites — for free, from any browser, on any device.</p>
       </div>
 
       <div class="about-card">
-        <div class="about-icon" style="">
-          <i data-lucide="shield-check" style="width:20px;height:20px;color:#fff;"></i>
+        <div class="about-icon">
+          <i data-lucide="shield-check" style="width:20px;height:20px;color:var(--color-accent);"></i>
         </div>
         <h2>Privacy First</h2>
         <p>Several of our tools — including the text case converter, code formatter, colour picker, number generator, and QR code generator — run entirely in your browser. Nothing leaves your device. For server-side tools, inputs are used only to fulfill your request and are not logged or stored.</p>
       </div>
 
       <div class="about-card">
-        <div class="about-icon" style="">
-          <i data-lucide="layers" style="width:20px;height:20px;color:#fff;"></i>
+        <div class="about-icon">
+          <i data-lucide="layers" style="width:20px;height:20px;color:var(--color-accent);"></i>
         </div>
         <h2>What We Offer</h2>
         <p>DEV Toolz Pro includes 12 free tools covering technical SEO auditing, DNS and WHOIS lookups, email deliverability checks, IP geolocation, QR code generation, text transformation, code formatting, colour conversion, and website asset downloading.</p>
       </div>
 
       <div class="about-card">
-        <div class="about-icon" style="">
-          <i data-lucide="code-2" style="width:20px;height:20px;color:#fff;"></i>
+        <div class="about-icon">
+          <i data-lucide="code-2" style="width:20px;height:20px;color:var(--color-accent);"></i>
         </div>
         <h2>How It's Built</h2>
         <p>The platform is built with PHP (server-side API actions), vanilla JavaScript (client-side tools and routing), and plain CSS. DNS lookups use Google DNS-over-HTTPS. WHOIS data is fetched from RDAP registries. No external JavaScript frameworks are required for core functionality.</p>
       </div>
 
       <div class="about-card">
-        <div class="about-icon" style="">
-          <i data-lucide="trending-up" style="width:20px;height:20px;color:#fff;"></i>
+        <div class="about-icon">
+          <i data-lucide="trending-up" style="width:20px;height:20px;color:var(--color-accent);"></i>
         </div>
         <h2>Continuously Improved</h2>
         <p>We regularly add new tools and improve existing ones based on user feedback. Recent additions include the Colour Code Generator, Code Formatter, Number &amp; UUID Generator, and Website Asset Downloader. If you have a suggestion, we'd love to hear it.</p>
       </div>
 
       <div class="about-card">
-        <div class="about-icon" style="">
-          <i data-lucide="heart" style="width:20px;height:20px;color:#fff;"></i>
+        <div class="about-icon">
+          <i data-lucide="heart" style="width:20px;height:20px;color:var(--color-accent);"></i>
         </div>
         <h2>Supporting the Site</h2>
         <p>DEV Toolz Pro is free to use and supported by non-intrusive advertising via Google AdSense. Displaying ads allows us to cover server costs and continue developing new tools. We never put tools behind a paywall or require sign-up to access any feature.</p>
@@ -2257,7 +2256,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <div class="legal-header">
       <div class="flex items-center gap-3 mb-4">
         <div style="width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-          <i data-lucide="shield-check" style="width:22px;height:22px;color:#fff;"></i>
+          <i data-lucide="shield-check" style="width:22px;height:22px;color:var(--color-accent);"></i>
         </div>
         <div>
           <h1 style="font-size:var(--fs-xl);font-weight:800;color:var(--ink);">Privacy Policy</h1>
@@ -2377,7 +2376,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <div id="page-hash" class="page-section">
   <div class="flex items-center gap-3 mb-6">
     <div style="width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 14px rgba(220,38,38,.3);">
-      <i data-lucide="lock" style="width:22px;height:22px;color:#fff;"></i>
+      <i data-lucide="lock" style="width:22px;height:22px;color:var(--color-accent);"></i>
     </div>
     <div>
       <h2 class="heading font-bold text-xl" style="color:var(--ink);">Hash Generator</h2>
@@ -2428,7 +2427,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <div id="page-jwt" class="page-section">
   <div class="flex items-center gap-3 mb-6">
     <div style="width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 14px rgba(124,58,237,.3);">
-      <i data-lucide="key-round" style="width:22px;height:22px;color:#fff;"></i>
+      <i data-lucide="key-round" style="width:22px;height:22px;color:var(--color-accent);"></i>
     </div>
     <div>
       <h2 class="heading font-bold text-xl" style="color:var(--ink);">JWT Decoder &amp; Inspector</h2>
@@ -2458,7 +2457,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <div id="page-ssl" class="page-section">
   <div class="flex items-center gap-3 mb-6">
     <div style="width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 14px rgba(5,150,105,.3);">
-      <i data-lucide="shield-check" style="width:22px;height:22px;color:#fff;"></i>
+      <i data-lucide="shield-check" style="width:22px;height:22px;color:var(--color-accent);"></i>
     </div>
     <div>
       <h2 class="heading font-bold text-xl" style="color:var(--ink);">SSL / TLS Certificate Checker</h2>
@@ -2487,7 +2486,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <div id="page-secheaders" class="page-section">
   <div class="flex items-center gap-3 mb-6">
     <div style="width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 14px rgba(14,165,233,.3);">
-      <i data-lucide="shield-half" style="width:22px;height:22px;color:#fff;"></i>
+      <i data-lucide="shield-half" style="width:22px;height:22px;color:var(--color-accent);"></i>
     </div>
     <div>
       <h2 class="heading font-bold text-xl" style="color:var(--ink);">HTTP Security Headers</h2>
@@ -2515,7 +2514,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <div id="page-base64" class="page-section">
   <div class="flex items-center gap-3 mb-6">
     <div style="width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 14px rgba(245,158,11,.3);">
-      <i data-lucide="binary" style="width:22px;height:22px;color:#fff;"></i>
+      <i data-lucide="binary" style="width:22px;height:22px;color:var(--color-accent);"></i>
     </div>
     <div>
       <h2 class="heading font-bold text-xl" style="color:var(--ink);">Base64 Encoder / Decoder</h2>
@@ -2563,7 +2562,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <div id="page-urlencode" class="page-section">
   <div class="flex items-center gap-3 mb-6">
     <div style="width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 14px rgba(59,91,219,.3);">
-      <i data-lucide="link" style="width:22px;height:22px;color:#fff;"></i>
+      <i data-lucide="link" style="width:22px;height:22px;color:var(--color-accent);"></i>
     </div>
     <div>
       <h2 class="heading font-bold text-xl" style="color:var(--ink);">URL Encoder / Decoder</h2>
@@ -2602,7 +2601,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <div id="page-jsonconvert" class="page-section">
   <div class="flex items-center gap-3 mb-6">
     <div style="width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 14px rgba(236,72,153,.3);">
-      <i data-lucide="shuffle" style="width:22px;height:22px;color:#fff;"></i>
+      <i data-lucide="shuffle" style="width:22px;height:22px;color:var(--color-accent);"></i>
     </div>
     <div>
       <h2 class="heading font-bold text-xl" style="color:var(--ink);">JSON ↔ YAML ↔ TOML Converter</h2>
@@ -2664,7 +2663,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <div id="page-csvconvert" class="page-section">
   <div class="flex items-center gap-3 mb-6">
     <div style="width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 14px rgba(16,185,129,.3);">
-      <i data-lucide="table" style="width:22px;height:22px;color:#fff;"></i>
+      <i data-lucide="table" style="width:22px;height:22px;color:var(--color-accent);"></i>
     </div>
     <div>
       <h2 class="heading font-bold text-xl" style="color:var(--ink);">CSV / JSON / XML Converter</h2>
@@ -2720,7 +2719,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <div id="page-timestamp" class="page-section">
   <div class="flex items-center gap-3 mb-6">
     <div style="width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 14px rgba(14,165,233,.3);">
-      <i data-lucide="clock" style="width:22px;height:22px;color:#fff;"></i>
+      <i data-lucide="clock" style="width:22px;height:22px;color:var(--color-accent);"></i>
     </div>
     <div>
       <h2 class="heading font-bold text-xl" style="color:var(--ink);">Unix Timestamp Converter</h2>
@@ -2772,7 +2771,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <div id="page-regex" class="page-section">
   <div class="flex items-center gap-3 mb-6">
     <div style="width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 14px rgba(139,92,246,.3);">
-      <i data-lucide="regex" style="width:22px;height:22px;color:#fff;"></i>
+      <i data-lucide="regex" style="width:22px;height:22px;color:var(--color-accent);"></i>
     </div>
     <div>
       <h2 class="heading font-bold text-xl" style="color:var(--ink);">Regex Tester &amp; Explainer</h2>
@@ -2827,7 +2826,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <div id="page-diffcheck" class="page-section">
   <div class="flex items-center gap-3 mb-6">
     <div style="width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 14px rgba(249,115,22,.3);">
-      <i data-lucide="diff" style="width:22px;height:22px;color:#fff;"></i>
+      <i data-lucide="diff" style="width:22px;height:22px;color:var(--color-accent);"></i>
     </div>
     <div>
       <h2 class="heading font-bold text-xl" style="color:var(--ink);">Text / Code Diff Checker</h2>
@@ -2875,7 +2874,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <div id="page-cron" class="page-section">
   <div class="flex items-center gap-3 mb-6">
     <div style="width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 14px rgba(99,102,241,.3);">
-      <i data-lucide="timer" style="width:22px;height:22px;color:#fff;"></i>
+      <i data-lucide="timer" style="width:22px;height:22px;color:var(--color-accent);"></i>
     </div>
     <div>
       <h2 class="heading font-bold text-xl" style="color:var(--ink);">Cron Expression Builder</h2>
@@ -2956,7 +2955,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <div id="page-lorem" class="page-section">
   <div class="flex items-center gap-3 mb-6">
     <div style="width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 14px rgba(168,85,247,.3);">
-      <i data-lucide="text" style="width:22px;height:22px;color:#fff;"></i>
+      <i data-lucide="text" style="width:22px;height:22px;color:var(--color-accent);"></i>
     </div>
     <div>
       <h2 class="heading font-bold text-xl" style="color:var(--ink);">Lorem Ipsum Generator</h2>
@@ -3013,7 +3012,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <div id="page-markdown" class="page-section">
   <div class="flex items-center gap-3 mb-6">
     <div style="width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 14px rgba(30,39,54,.3);">
-      <i data-lucide="file-text" style="width:22px;height:22px;color:#fff;"></i>
+      <i data-lucide="file-text" style="width:22px;height:22px;color:var(--color-accent);"></i>
     </div>
     <div>
       <h2 class="heading font-bold text-xl" style="color:var(--ink);">Markdown Preview &amp; Editor</h2>
@@ -3063,7 +3062,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <div id="page-gradient" class="page-section">
   <div class="flex items-center gap-3 mb-6">
     <div style="width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 14px rgba(236,72,153,.3);">
-      <i data-lucide="paintbrush" style="width:22px;height:22px;color:#fff;"></i>
+      <i data-lucide="paintbrush" style="width:22px;height:22px;color:var(--color-accent);"></i>
     </div>
     <div>
       <h2 class="heading font-bold text-xl" style="color:var(--ink);">CSS Gradient Generator</h2>
@@ -3127,7 +3126,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <div id="page-boxshadow" class="page-section">
   <div class="flex items-center gap-3 mb-6">
     <div style="width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 14px rgba(99,102,241,.3);">
-      <i data-lucide="square-dashed" style="width:22px;height:22px;color:#fff;"></i>
+      <i data-lucide="square-dashed" style="width:22px;height:22px;color:var(--color-accent);"></i>
     </div>
     <div>
       <h2 class="heading font-bold text-xl" style="color:var(--ink);">Box Shadow &amp; Filter Builder</h2>
@@ -3176,7 +3175,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <div id="page-ogpreview" class="page-section">
   <div class="flex items-center gap-3 mb-6">
     <div style="width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 14px rgba(59,91,219,.3);">
-      <i data-lucide="image" style="width:22px;height:22px;color:#fff;"></i>
+      <i data-lucide="image" style="width:22px;height:22px;color:var(--color-accent);"></i>
     </div>
     <div>
       <h2 class="heading font-bold text-xl" style="color:var(--ink);">OG Image &amp; Meta Card Preview</h2>
@@ -3204,7 +3203,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <div id="page-favicon" class="page-section">
   <div class="flex items-center gap-3 mb-6">
     <div style="width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 14px rgba(249,115,22,.3);">
-      <i data-lucide="star" style="width:22px;height:22px;color:#fff;"></i>
+      <i data-lucide="star" style="width:22px;height:22px;color:var(--color-accent);"></i>
     </div>
     <div>
       <h2 class="heading font-bold text-xl" style="color:var(--ink);">Favicon Generator</h2>
@@ -3236,7 +3235,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <div id="page-httpinspect" class="page-section">
   <div class="flex items-center gap-3 mb-6">
     <div style="width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 14px rgba(14,165,233,.3);">
-      <i data-lucide="activity" style="width:22px;height:22px;color:#fff;"></i>
+      <i data-lucide="activity" style="width:22px;height:22px;color:var(--color-accent);"></i>
     </div>
     <div>
       <h2 class="heading font-bold text-xl" style="color:var(--ink);">HTTP Response &amp; Headers Inspector</h2>
@@ -3252,7 +3251,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           onkeydown="if(event.key==='Enter')runHttpInspect()">
       </div>
       <select id="httpMethod"
-        style="font-family:var(--font-sans);font-size:14px;font-weight:600;color:var(--ink);background:#fff;border:2px solid var(--border);border-radius:14px;padding:0 16px;height:50px;outline:none;cursor:pointer;min-width:100px;">
+        style="font-family:var(--font-sans);font-size:14px;font-weight:600;color:var(--ink);background:var(--color-key-face);border:1px solid var(--color-rule-2);border-radius:8px;padding:0 12px;height:46px;outline:none;cursor:pointer;min-width:100px;">
         <option>GET</option><option>HEAD</option><option>POST</option>
       </select>
       <button onclick="runHttpInspect()" id="httpBtn" class="btn-primary">
@@ -3271,7 +3270,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <div id="page-pagespeed" class="page-section">
   <div class="flex items-center gap-3 mb-6">
     <div style="width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 14px rgba(16,185,129,.3);">
-      <i data-lucide="gauge" style="width:22px;height:22px;color:#fff;"></i>
+      <i data-lucide="gauge" style="width:22px;height:22px;color:var(--color-accent);"></i>
     </div>
     <div>
       <h2 class="heading font-bold text-xl" style="color:var(--ink);">Page Speed &amp; Core Web Vitals</h2>
@@ -3307,7 +3306,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <div id="page-readability" class="page-section">
   <div class="flex items-center gap-3 mb-6">
     <div style="width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 14px rgba(6,182,212,.3);">
-      <i data-lucide="book-open" style="width:22px;height:22px;color:#fff;"></i>
+      <i data-lucide="book-open" style="width:22px;height:22px;color:var(--color-accent);"></i>
     </div>
     <div>
       <h2 class="heading font-bold text-xl" style="color:var(--ink);">Readability &amp; Content Analyzer</h2>
@@ -3337,7 +3336,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <div id="page-wordcount" class="page-section">
   <div class="flex items-center gap-3 mb-6">
     <div style="width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 14px rgba(236,72,153,.3);">
-      <i data-lucide="align-left" style="width:22px;height:22px;color:#fff;"></i>
+      <i data-lucide="align-left" style="width:22px;height:22px;color:var(--color-accent);"></i>
     </div>
     <div>
       <h2 class="heading font-bold text-xl" style="color:var(--ink);">Advanced Word &amp; Character Counter</h2>
@@ -3677,8 +3676,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     </div>
   </div>
 </div>
-
-</div><!-- /page-wrap -->
 
 <footer class="site-footer" itemscope itemtype="https://schema.org/WPFooter">
 

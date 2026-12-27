@@ -73,7 +73,7 @@ async function runPageSpeed() {
         </div>
 
         <!-- Core Web Vitals -->
-        ${d.vitals ? `<div class="glass-card mb-4">
+        ${d.vitals ? `<div class="glass-card p-4 sm:p-5 mb-4">
             <div class="section-head"><i data-lucide="activity" style="width:14px;height:14px;"></i> Core Web Vitals <span style="font-size:11px;color:var(--muted);font-weight:400;">(estimated from page analysis)</span></div>
             ${Object.entries(d.vitals).map(([k, v]) => `<div class="result-card meta-row">
                 <span class="meta-key">${escapeHtml(k)}</span>
@@ -85,9 +85,9 @@ async function runPageSpeed() {
         </div>` : ''}
 
         <!-- Page Audit Stats -->
-        ${m && Object.keys(m).length ? `<div class="glass-card mb-4">
+        ${m && Object.keys(m).length ? `<div class="glass-card p-4 sm:p-5 mb-4">
             <div class="section-head"><i data-lucide="bar-chart-2" style="width:14px;height:14px;"></i> Page Audit</div>
-            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:0;">
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;">
                 <div class="result-card meta-row"><span class="meta-key">TTFB</span><span class="meta-val" style="color:${scoreColor(m.ttfb_ms<=800?100:m.ttfb_ms<=1800?70:20)};">${m.ttfb_ms} ms</span></div>
                 <div class="result-card meta-row"><span class="meta-key">Total load time</span><span class="meta-val">${m.total_time_ms} ms</span></div>
                 <div class="result-card meta-row"><span class="meta-key">Page size (HTML)</span><span class="meta-val">${m.page_size_kb} KB</span></div>
@@ -115,7 +115,7 @@ async function runPageSpeed() {
         </div>` : ''}
 
         <!-- Opportunities -->
-        ${d.opportunities && d.opportunities.length ? `<div class="glass-card">
+        ${d.opportunities && d.opportunities.length ? `<div class="glass-card p-4 sm:p-5">
             <div class="section-head"><i data-lucide="lightbulb" style="width:14px;height:14px;"></i> Opportunities & Diagnostics</div>
             ${d.opportunities.map(o => `<div class="result-card">
                 <div style="font-weight:700;font-size:13px;margin-bottom:3px;">${escapeHtml(o.title)}</div>

@@ -33,7 +33,7 @@ async function runHttpInspect() {
         </div>
 
         <!-- Redirect chain -->
-        ${d.redirects && d.redirects.length ? `<div class="glass-card mb-4">
+        ${d.redirects && d.redirects.length ? `<div class="glass-card p-4 sm:p-5 mb-4">
             <div class="section-head"><i data-lucide="arrow-right" style="width:14px;height:14px;"></i> Redirect Chain (${d.redirects.length})</div>
             ${d.redirects.map(r => `<div class="result-card meta-row">
                 <span class="tag ${r.status < 400 ? 'tag-neutral' : 'tag-issue'}">${r.status}</span>
@@ -42,7 +42,7 @@ async function runHttpInspect() {
         </div>` : ''}
 
         <!-- Response headers -->
-        <div class="glass-card mb-4">
+        <div class="glass-card p-4 sm:p-5 mb-4">
             <div class="section-head"><i data-lucide="list" style="width:14px;height:14px;"></i> Response Headers (${Object.keys(d.headers||{}).length})</div>
             ${Object.entries(d.headers || {}).map(([k,v]) => `<div class="result-card meta-row">
                 <span class="meta-key" style="font-family:'DM Mono',monospace;font-size:11px;">${escapeHtml(k)}</span>
