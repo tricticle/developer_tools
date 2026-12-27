@@ -221,19 +221,12 @@ function buildResultCard(data) {
                     ${sslTag}
                 </div>
             </div>
-            <div class="flex items-center gap-2 flex-shrink-0">
+            <div class="flex items-center gap-3 flex-shrink-0">
                 <span class="heading font-extrabold text-lg" style="color:${scColor};">${scLabel}</span>
-                <button onclick="toggleDetails('${id}')" class="btn-secondary" style="padding:8px 12px;font-size:12px!important;">
-                    <i data-lucide="chevron-down" class="icon-sm"></i> Details
-                </button>
                 ${fullReportBtn}
             </div>
         </div>
-        <div id="${id}" class="details-content mt-4 pt-4" style="border-top:1px solid var(--border);">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                ${detailsInner}
-            </div>
-        </div>
+        <div id="${id}" class="details-content" style="display:none;"></div>
     </div>`;
 }
 
@@ -252,9 +245,8 @@ function addSkeletonCard() {
                     <div class="skel" style="width:48px;height:11px;border-radius:5px;"></div>
                 </div>
             </div>
-            <div class="flex items-center gap-2 flex-shrink-0">
+            <div class="flex items-center gap-3 flex-shrink-0">
                 <div class="skel" style="width:38px;height:22px;border-radius:6px;"></div>
-                <div class="skel" style="width:80px;height:34px;border-radius:10px;"></div>
                 <div class="skel" style="width:100px;height:34px;border-radius:10px;"></div>
             </div>
         </div>
@@ -269,9 +261,11 @@ function showFullReport(cardId) {
     const actualData = indexedData.find(d => d.url === pageUrl) || indexedData[indexedData.length-1];
     if (!actualData) return;
 
+    const modalHeading = document.querySelector('#seoModal .modal-header span.heading');
+    if (modalHeading) modalHeading.textContent = 'Detailed SEO Report';
     document.getElementById('modalUrl').textContent = actualData.url;
     const modalLink = document.getElementById('modalOpenLink');
-    if (modalLink) modalLink.href = actualData.url;
+    if (modalLink) { modalLink.href = actualData.url; modalLink.style.display = ''; }
     const seo = actualData.seo;
     const scoreClass = seo.score>=80?'good':(seo.score>=50?'warning':'issue');
     const host = (() => { try { return new URL(actualData.url).hostname; } catch(e) { return actualData.url; } })();
@@ -814,7 +808,14 @@ function showFullReport(cardId) {
 
     refreshIcons();
     renderCopyCards(seo);
-    document.getElementById('seoModal').style.display = 'block';
+    const modal = document.getElementById('seoModal');
+    if (modal) {
+        modal.classList.add('open');
+        modal.style.display = 'flex';
+        modal.style.alignItems = 'center';
+        modal.style.justifyContent = 'center';
+        modal.style.padding = '20px';
+    }
     document.body.style.overflow = 'hidden';
 }
 
@@ -829,7 +830,11 @@ function showTab(tabName) {
 }
 
 function closeModal() {
-    document.getElementById('seoModal').style.display = 'none';
+    const modal = document.getElementById('seoModal');
+    if (modal) {
+        modal.classList.remove('open');
+        modal.style.display = 'none';
+    }
     document.body.style.overflow = 'auto';
 }
 

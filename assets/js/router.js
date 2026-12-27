@@ -105,9 +105,16 @@ const TOOL_CATALOG = [
     { id: 'meetingcost',      label: 'Meeting Cost Calc',       cat: 'Everyday & Office', icon: 'users',           desc: 'Estimate total and annual meeting costs or track live spend per second.', kw: 'meeting cost attendees salary hourly rate live', isNew: true },
     { id: 'quicktotals',      label: 'Quick Totals Sheet',      cat: 'Everyday & Office', icon: 'sigma',           desc: 'Paste expense lists or columns to compute sum, tax total, average, median, and min/max.', kw: 'sum totals expense sheet average median numbers csv', isNew: true },
     { id: 'checklist',        label: 'Daily Checklist & Notes', cat: 'Everyday & Office', icon: 'check-square',    desc: 'Track daily tasks and scratchpad notes saved locally in your browser storage.', kw: 'checklist todo tasks notes scratchpad daily local', isNew: true },
+
+    // Images & Media
+    { id: 'img2pdf',          label: 'Images to PDF Builder',   cat: 'Images & Media',   icon: 'file-plus-2',     desc: 'Drop multiple JPG, PNG, or WebP images, reorder pages, and export one clean PDF.', kw: 'images to pdf jpg png webp merge combine export pdf', isNew: true },
+    { id: 'imageresize',      label: 'Image Resize & Crop',     cat: 'Images & Media',   icon: 'crop',            desc: 'Resize to exact pixels, crop by aspect ratio, rotate, flip, and export PNG/JPG/WebP.', kw: 'image resize crop rotate flip aspect ratio photo editor', isNew: true },
+    { id: 'paletteextract',   label: 'Photo Palette Extractor', cat: 'Images & Media',   icon: 'pipette',         desc: 'Upload any photo to extract dominant HEX/RGB color swatches and CSS variables.', kw: 'color palette extractor image photo dominant hex rgb', isNew: true },
+    { id: 'ogmaker',          label: 'Social Banner / OG Maker', cat: 'Images & Media',  icon: 'layout-template', desc: 'Design 1200×630 OG cards, thumbnails, and announcements and download crisp PNGs.', kw: 'og image banner social card thumbnail generator png', isNew: true },
+    { id: 'videoframe',       label: 'Video Frame Grabber',     cat: 'Images & Media',   icon: 'film',            desc: 'Open any local video file, step to an exact timestamp, and save full-res PNG stills.', kw: 'video frame screenshot snapshot capture png thumbnail', isNew: true },
 ];
 
-const CATEGORIES = ['All', 'SEO & Domain', 'Security', 'Encode & Convert', 'Developer', 'Network', 'CSS & Design', 'Text', 'Finance', 'Date & Time', 'Everyday & Office'];
+const CATEGORIES = ['All', 'SEO & Domain', 'Security', 'Encode & Convert', 'Developer', 'Network', 'CSS & Design', 'Images & Media', 'Text', 'Finance', 'Date & Time', 'Everyday & Office'];
 
 const PAGE_META = {
     home:    { label: 'All Tools',      icon: 'home' },

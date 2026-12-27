@@ -124,7 +124,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                 <i data-lucide="x" style="width:14px;height:14px;"></i>
             </button>
         </div>
-        <p class="sp-sub">85 free SEO, dev &amp; business utilities</p>
+        <p class="sp-sub">90 free SEO, dev &amp; business utilities</p>
         <div class="sp-filter-wrap">
             <i data-lucide="search"></i>
             <input type="search" id="sidebarFilterInput" placeholder="Filter tools…" aria-label="Filter tools in sidebar" autocomplete="off">
@@ -240,6 +240,13 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <a class="sp-item" href="?page=quicktotals" data-page="quicktotals" onclick="return navigateTo('quicktotals')"><i data-lucide="sigma"></i> Quick Totals Sheet</a>
         <a class="sp-item" href="?page=checklist" data-page="checklist" onclick="return navigateTo('checklist')"><i data-lucide="check-square"></i> Daily Checklist &amp; Notes</a>
         <div class="sp-divider"></div>
+        <div class="sp-label">Images &amp; Media</div>
+        <a class="sp-item" href="?page=img2pdf" data-page="img2pdf" onclick="return navigateTo('img2pdf')"><i data-lucide="file-plus-2"></i> Images to PDF Builder</a>
+        <a class="sp-item" href="?page=imageresize" data-page="imageresize" onclick="return navigateTo('imageresize')"><i data-lucide="crop"></i> Image Resize &amp; Crop</a>
+        <a class="sp-item" href="?page=paletteextract" data-page="paletteextract" onclick="return navigateTo('paletteextract')"><i data-lucide="pipette"></i> Photo Palette Extractor</a>
+        <a class="sp-item" href="?page=ogmaker" data-page="ogmaker" onclick="return navigateTo('ogmaker')"><i data-lucide="layout-template"></i> Social Banner / OG Maker</a>
+        <a class="sp-item" href="?page=videoframe" data-page="videoframe" onclick="return navigateTo('videoframe')"><i data-lucide="film"></i> Video Frame Grabber</a>
+        <div class="sp-divider"></div>
         <div class="sp-label">Info</div>
         <a class="sp-item" href="?page=about" data-page="about" onclick="return navigateTo('about')"><i data-lucide="info"></i> About</a>
         <a class="sp-item" href="?page=privacy" data-page="privacy" onclick="return navigateTo('privacy')"><i data-lucide="shield-check"></i> Privacy Policy</a>
@@ -291,7 +298,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             <button type="button" class="cb-search-trigger" onclick="openGlobalSearch()" aria-label="Search all tools">
                 <span class="cb-search-trigger-left">
                     <i data-lucide="search" style="width:15px;height:15px;flex-shrink:0;"></i>
-                    <span>Search all 85 tools…</span>
+                    <span>Search all 90 tools…</span>
                 </span>
                 <span class="cb-kbd">Ctrl K</span>
             </button>
@@ -327,7 +334,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                 </button>
             </div>
             <div class="cb-hero-stats">
-                <span><strong id="heroToolCount">85</strong> working tools</span>
+                <span><strong id="heroToolCount">90</strong> working tools</span>
                 <span><strong>5</strong> new developer utilities</span>
                 <span><strong>Zero</strong> sign-in required</span>
             </div>
@@ -337,7 +344,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <section aria-label="Tool catalog">
         <div class="cb-catalog-bar">
             <div id="homeFilterTray" class="cb-filter-tray" role="tablist" aria-label="Filter tools by category"></div>
-            <div id="homeResultCount" class="cb-result-count">85 of 85 tools</div>
+            <div id="homeResultCount" class="cb-result-count">90 of 90 tools</div>
         </div>
         <div id="homeToolsGrid" class="cb-tools-grid"></div>
     </section>
@@ -5309,6 +5316,179 @@ Software license: 29.00</textarea>
   </div>
 </div>
 
+
+<!-- ══ IMAGES & MEDIA ══ -->
+<div id="page-img2pdf" class="page-section">
+  <div class="flex items-center gap-3 mb-6">
+    <div class="tool-icon-frame w-11 h-11 flex items-center justify-center flex-shrink-0"><i data-lucide="file-plus-2" style="width:20px;height:20px;"></i></div>
+    <div>
+      <h1 class="heading font-semibold text-2xl">Images to PDF Builder</h1>
+      <p class="text-sm" style="color:var(--muted);">Drop multiple JPG, PNG, or WebP images, reorder pages, and export a single PDF directly in your browser.</p>
+    </div>
+  </div>
+  <div class="cb-panel p-5">
+    <label id="i2pDropZone" for="i2pInput" class="block mb-4 cursor-pointer" style="border:2px dashed var(--color-rule-2);padding:28px 20px;text-align:center;background:var(--color-surface-2);">
+      <div class="heading font-semibold text-base mb-1">Drop images here or click to browse</div>
+      <div class="text-xs" style="color:var(--muted);">Supports JPG, PNG, and WebP · Processed 100% locally</div>
+      <input type="file" id="i2pInput" accept="image/*" multiple style="display:none;" onchange="i2pHandleFiles(this)">
+    </label>
+    <div class="grid sm:grid-cols-4 gap-3 mb-4">
+      <div><label class="text-xs font-medium block mb-1" style="color:var(--muted);" for="i2pPageSize">Page Size</label><select id="i2pPageSize" class="search-input"><option value="a4" selected>A4</option><option value="letter">US Letter</option><option value="fit">Fit Image</option></select></div>
+      <div><label class="text-xs font-medium block mb-1" style="color:var(--muted);" for="i2pOrientation">Orientation</label><select id="i2pOrientation" class="search-input"><option value="auto" selected>Auto</option><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></div>
+      <div><label class="text-xs font-medium block mb-1" style="color:var(--muted);" for="i2pMargin">Margin (pt)</label><input type="number" id="i2pMargin" class="search-input mono" min="0" max="72" value="24"></div>
+      <div><label class="text-xs font-medium block mb-1" style="color:var(--muted);" for="i2pQuality">JPEG Quality (%)</label><input type="number" id="i2pQuality" class="search-input mono" min="40" max="98" value="85"></div>
+    </div>
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+      <span id="i2pCount" class="text-xs mono" style="color:var(--muted);">0 pages queued</span>
+      <div class="flex gap-2">
+        <button type="button" class="btn-secondary" onclick="i2pClear()">Clear All</button>
+        <button type="button" id="i2pExportBtn" class="btn-primary" onclick="i2pExport()" disabled>Export PDF</button>
+      </div>
+    </div>
+    <div id="i2pList" class="cb-kv-list"></div>
+  </div>
+</div>
+
+<div id="page-imageresize" class="page-section">
+  <div class="flex items-center gap-3 mb-6">
+    <div class="tool-icon-frame w-11 h-11 flex items-center justify-center flex-shrink-0"><i data-lucide="crop" style="width:20px;height:20px;"></i></div>
+    <div>
+      <h1 class="heading font-semibold text-2xl">Image Resizer, Cropper & Rotator</h1>
+      <p class="text-sm" style="color:var(--muted);">Resize to exact pixel dimensions, crop by aspect ratio, rotate or flip, and export PNG, JPEG, or WebP.</p>
+    </div>
+  </div>
+  <div class="cb-panel p-5">
+    <div class="grid sm:grid-cols-4 gap-3 mb-4 items-end">
+      <div><label class="text-xs font-medium block mb-1" style="color:var(--muted);" for="irFile">Choose Image</label><input type="file" id="irFile" accept="image/*" class="search-input" style="padding:9px 12px;" onchange="irHandleFile(this)"></div>
+      <div><label class="text-xs font-medium block mb-1" style="color:var(--muted);" for="irWidth">Width (px)</label><input type="number" id="irWidth" class="search-input mono" min="1" max="8000" placeholder="Width" oninput="irDimChange('w')"></div>
+      <div><label class="text-xs font-medium block mb-1" style="color:var(--muted);" for="irHeight">Height (px)</label><input type="number" id="irHeight" class="search-input mono" min="1" max="8000" placeholder="Height" oninput="irDimChange('h')"></div>
+      <div><label class="text-xs font-medium block mb-1" style="color:var(--muted);" for="irFormat">Format</label><select id="irFormat" class="search-input" onchange="irRender()"><option value="image/png" selected>PNG</option><option value="image/jpeg">JPEG</option><option value="image/webp">WebP</option></select></div>
+    </div>
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+      <div class="flex flex-wrap gap-2">
+        <button type="button" class="tab-btn active" data-ir-crop="free" onclick="irSetCrop('free')">Free</button>
+        <button type="button" class="tab-btn" data-ir-crop="1:1" onclick="irSetCrop('1:1')">1:1</button>
+        <button type="button" class="tab-btn" data-ir-crop="16:9" onclick="irSetCrop('16:9')">16:9</button>
+        <button type="button" class="tab-btn" data-ir-crop="4:3" onclick="irSetCrop('4:3')">4:3</button>
+        <button type="button" class="tab-btn" data-ir-crop="4:5" onclick="irSetCrop('4:5')">4:5</button>
+        <button type="button" class="tab-btn" data-ir-crop="9:16" onclick="irSetCrop('9:16')">9:16</button>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" class="cb-mini-btn" onclick="irRotate(-90)">Rotate L</button>
+        <button type="button" class="cb-mini-btn" onclick="irRotate(90)">Rotate R</button>
+        <button type="button" class="cb-mini-btn" onclick="irFlip('h')">Flip H</button>
+        <button type="button" class="cb-mini-btn" onclick="irFlip('v')">Flip V</button>
+      </div>
+    </div>
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+      <div class="flex flex-wrap items-center gap-4 text-sm">
+        <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="irLockAspect" checked> Lock aspect ratio</label>
+        <label class="flex items-center gap-2">Quality <strong id="irQualityVal" class="mono">90%</strong> <input type="range" id="irQuality" min="20" max="100" value="90" oninput="irRender()" style="accent-color:var(--color-accent);"></label>
+      </div>
+      <button type="button" id="irDownloadBtn" class="btn-primary" onclick="irDownload()" disabled>Download Image</button>
+    </div>
+    <div id="irStats" class="mb-3"></div>
+    <div class="stat-card flex items-center justify-center" style="min-height:200px;background:var(--color-surface-2);">
+      <canvas id="irCanvas" style="display:none;max-width:100%;max-height:420px;border:1px solid var(--color-rule);"></canvas>
+    </div>
+  </div>
+</div>
+
+<div id="page-paletteextract" class="page-section">
+  <div class="flex items-center gap-3 mb-6">
+    <div class="tool-icon-frame w-11 h-11 flex items-center justify-center flex-shrink-0"><i data-lucide="pipette" style="width:20px;height:20px;"></i></div>
+    <div>
+      <h1 class="heading font-semibold text-2xl">Photo Palette Extractor</h1>
+      <p class="text-sm" style="color:var(--muted);">Upload any photo to extract its dominant HEX and RGB color swatches and copy CSS variables.</p>
+    </div>
+  </div>
+  <div class="cb-panel p-5">
+    <div class="grid lg:grid-cols-3 gap-4 mb-5 items-start">
+      <div class="lg:col-span-1">
+        <label class="text-xs font-medium block mb-1" style="color:var(--muted);" for="peFile">Upload Photo</label>
+        <input type="file" id="peFile" accept="image/*" class="search-input mb-3" style="padding:9px 12px;" onchange="peHandleFile(this)">
+        <div class="stat-card flex items-center justify-center" style="min-height:180px;background:var(--color-surface-2);">
+          <img id="pePreviewImg" alt="Uploaded photo preview" style="display:none;max-width:100%;max-height:240px;object-fit:contain;">
+        </div>
+      </div>
+      <div class="lg:col-span-2 flex flex-col gap-4">
+        <div id="peSwatches" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="tag tag-neutral">Upload any image to extract dominant colors.</div>
+        </div>
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-medium" style="color:var(--muted);">CSS Custom Properties</span>
+            <button type="button" class="cb-mini-btn" onclick="peCopyCss()">Copy CSS</button>
+          </div>
+          <textarea id="peCssOut" class="case-textarea mono" rows="5" readonly placeholder=":root { --palette-1: ... }"></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="page-ogmaker" class="page-section">
+  <div class="flex items-center gap-3 mb-6">
+    <div class="tool-icon-frame w-11 h-11 flex items-center justify-center flex-shrink-0"><i data-lucide="layout-template" style="width:20px;height:20px;"></i></div>
+    <div>
+      <h1 class="heading font-semibold text-2xl">Social Banner / OG Card Maker</h1>
+      <p class="text-sm" style="color:var(--muted);">Create clean Open Graph images, blog headers, and announcement thumbnails and download PNG.</p>
+    </div>
+  </div>
+  <div class="grid lg:grid-cols-5 gap-5">
+    <div class="cb-panel p-5 lg:col-span-2 flex flex-col gap-3">
+      <div class="grid grid-cols-2 gap-3">
+        <div><label class="text-xs font-medium block mb-1" style="color:var(--muted);" for="omSize">Canvas Size</label><select id="omSize" class="search-input" onchange="omRender()"><option value="1200x630" selected>OG 1200×630</option><option value="1280x720">YouTube 1280×720</option><option value="1080x1080">Square 1080×1080</option></select></div>
+        <div><label class="text-xs font-medium block mb-1" style="color:var(--muted);" for="omTheme">Theme</label><select id="omTheme" class="search-input" onchange="omRender()"><option value="cobalt" selected>Cobalt Dark</option><option value="paper">Clean Paper</option><option value="graphite">Graphite</option><option value="emerald">Emerald</option></select></div>
+      </div>
+      <div class="grid grid-cols-3 gap-3">
+        <div class="col-span-2"><label class="text-xs font-medium block mb-1" style="color:var(--muted);" for="omBadge">Badge Label</label><input type="text" id="omBadge" class="search-input" value="New Release" oninput="omRender()"></div>
+        <div><label class="text-xs font-medium block mb-1" style="color:var(--muted);" for="omAccent">Accent</label><input type="color" id="omAccent" value="#4C7DFF" oninput="omRender()" style="width:100%;height:46px;border:1px solid var(--color-rule);padding:2px;cursor:pointer;"></div>
+      </div>
+      <div><label class="text-xs font-medium block mb-1" style="color:var(--muted);" for="omTitle">Headline</label><textarea id="omTitle" class="case-textarea" rows="3" oninput="omRender()">Ship Faster With 90 Free Developer &amp; Business Tools</textarea></div>
+      <div><label class="text-xs font-medium block mb-1" style="color:var(--muted);" for="omSub">Subtitle</label><textarea id="omSub" class="case-textarea" rows="2" oninput="omRender()">SEO checks, PDF tools, calculators, and code utilities right in your browser.</textarea></div>
+      <div><label class="text-xs font-medium block mb-1" style="color:var(--muted);" for="omFooter">Author / Domain</label><input type="text" id="omFooter" class="search-input mono" value="devtoolz.pro" oninput="omRender()"></div>
+      <button type="button" class="btn-primary mt-1" onclick="omDownload()">Download PNG</button>
+    </div>
+    <div class="cb-panel p-5 lg:col-span-3 flex items-center justify-center">
+      <canvas id="omCanvas" style="width:100%;height:auto;max-width:100%;border:1px solid var(--color-rule);"></canvas>
+    </div>
+  </div>
+</div>
+
+<div id="page-videoframe" class="page-section">
+  <div class="flex items-center gap-3 mb-6">
+    <div class="tool-icon-frame w-11 h-11 flex items-center justify-center flex-shrink-0"><i data-lucide="film" style="width:20px;height:20px;"></i></div>
+    <div>
+      <h1 class="heading font-semibold text-2xl">Video Frame Snapshot Grabber</h1>
+      <p class="text-sm" style="color:var(--muted);">Open any local video file, step to the exact frame, and save full-resolution PNG stills offline.</p>
+    </div>
+  </div>
+  <div class="cb-panel p-5">
+    <div class="grid sm:grid-cols-2 gap-3 mb-4 items-end">
+      <div><label class="text-xs font-medium block mb-1" style="color:var(--muted);" for="vfFile">Choose Local Video</label><input type="file" id="vfFile" accept="video/*" class="search-input" style="padding:9px 12px;" onchange="vfHandleFile(this)"></div>
+      <div id="vfInfo" class="flex flex-wrap gap-2"></div>
+    </div>
+    <video id="vfVideo" controls style="display:none;width:100%;max-height:420px;background:#0F172A;border:1px solid var(--color-rule);margin-bottom:14px;" ontimeupdate="vfUpdateTime()"></video>
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+      <div class="flex flex-wrap gap-2 items-center">
+        <button type="button" class="cb-mini-btn" onclick="vfStep(-1)">−1s</button>
+        <button type="button" class="cb-mini-btn" onclick="vfStep(-0.1)">−0.1s</button>
+        <button type="button" class="cb-mini-btn" onclick="vfStep(0.1)">+0.1s</button>
+        <button type="button" class="cb-mini-btn" onclick="vfStep(1)">+1s</button>
+        <span id="vfTime" class="mono text-xs ml-2" style="color:var(--muted);">00:00.0 / 00:00.0</span>
+      </div>
+      <div class="flex gap-2">
+        <button type="button" class="btn-secondary" onclick="vfClearGallery()">Clear Captures</button>
+        <button type="button" id="vfCaptureBtn" class="btn-primary" onclick="vfCapture()" disabled>Capture PNG Frame</button>
+      </div>
+    </div>
+    <div id="vfGallery" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+      <div class="tag tag-neutral">Captured PNG stills will appear here for one-click download.</div>
+    </div>
+  </div>
+</div>
+
 </div><!-- /page-wrap top -->
 
 <footer class="site-footer" itemscope itemtype="https://schema.org/WPFooter">
@@ -5478,6 +5658,18 @@ Software license: 29.00</textarea>
         </div>
       </details>
 
+
+      <details class="footer-group" open>
+        <summary class="footer-group-head">Images &amp; Media <i data-lucide="chevron-down" class="fg-chev"></i></summary>
+        <div class="footer-group-links">
+          <a href="?page=img2pdf"        onclick="return navigateTo('img2pdf')">Images to PDF</a>
+          <a href="?page=imageresize"    onclick="return navigateTo('imageresize')">Resize &amp; Crop</a>
+          <a href="?page=paletteextract" onclick="return navigateTo('paletteextract')">Palette Extractor</a>
+          <a href="?page=ogmaker"        onclick="return navigateTo('ogmaker')">OG Card Maker</a>
+          <a href="?page=videoframe"     onclick="return navigateTo('videoframe')">Video Frame Grab</a>
+        </div>
+      </details>
+
     </nav>
   </div>
 
@@ -5521,13 +5713,13 @@ Software license: 29.00</textarea>
     <div class="cb-cmd-panel cb-cut">
         <div class="cb-cmd-input-row">
             <i data-lucide="search"></i>
-            <input type="search" id="globalSearchInput" placeholder="Search 85 tools by name, category, or keyword…" autocomplete="off" aria-label="Search all tools">
+            <input type="search" id="globalSearchInput" placeholder="Search 90 tools by name, category, or keyword…" autocomplete="off" aria-label="Search all tools">
             <button type="button" class="cb-mini-btn" onclick="closeGlobalSearch()">Esc</button>
         </div>
         <div id="globalSearchResults" class="cb-cmd-list"></div>
         <div class="cb-cmd-foot">
             <span>Use arrow keys to navigate and Enter to open</span>
-            <span>85 tools</span>
+            <span>90 tools</span>
         </div>
     </div>
 </div>
@@ -5649,6 +5841,11 @@ Software license: 29.00</textarea>
 <script src="assets/js/meetingcost.js"></script>
 <script src="assets/js/quicktotals.js"></script>
 <script src="assets/js/checklist.js"></script>
+<script src="assets/js/img2pdf.js"></script>
+<script src="assets/js/imageresize.js"></script>
+<script src="assets/js/paletteextract.js"></script>
+<script src="assets/js/ogmaker.js"></script>
+<script src="assets/js/videoframe.js"></script>
 
 <!-- ── PWA Install Banner ── -->
 <div id="pwaInstallBanner">

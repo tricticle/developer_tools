@@ -658,8 +658,8 @@ a {
   inset: 0;
   z-index: 900;
   background: var(--color-overlay);
-  padding: clamp(24px, 8vh, 72px) 16px 24px;
-  align-items: flex-start;
+  padding: 20px;
+  align-items: center;
   justify-content: center;
 }
 
@@ -670,13 +670,14 @@ a {
 .cb-cmd-panel {
   width: 100%;
   max-width: 600px;
+  margin: auto;
   background: var(--color-key-face);
   border: 1px solid var(--color-rule-2);
   box-shadow: var(--shadow-modal);
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  max-height: min(74vh, 560px);
+  max-height: min(78vh, 560px);
 }
 
 .cb-cmd-input-row {
@@ -1589,6 +1590,7 @@ pre,
   width: 100%;
   max-width: 900px;
   max-height: 90vh;
+  margin: auto;
   display: flex;
   flex-direction: column;
   overflow: hidden;

@@ -1,4 +1,4 @@
-const CACHE = 'devtoolz-v7';
+const CACHE = 'devtoolz-v8';
 const STATIC = [
   '/',
   '/assets/css/app.css',
@@ -88,7 +88,12 @@ const STATIC = [
   '/assets/js/sigpad.js',
   '/assets/js/meetingcost.js',
   '/assets/js/quicktotals.js',
-  '/assets/js/checklist.js'
+  '/assets/js/checklist.js',
+  '/assets/js/img2pdf.js',
+  '/assets/js/imageresize.js',
+  '/assets/js/paletteextract.js',
+  '/assets/js/ogmaker.js',
+  '/assets/js/videoframe.js'
 ];
 
 self.addEventListener('install', e => {
