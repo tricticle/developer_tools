@@ -1,0 +1,16 @@
+# Exclude dev-only tools and local artifacts from production image
+.git
+.gitignore
+.hallmark-dev
+hallmark
+.hallmark
+.skills
+skills
+downloads
+node_modules
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+README.md

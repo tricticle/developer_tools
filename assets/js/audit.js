@@ -936,7 +936,10 @@ async function validateDomainBeforeSitemap() {
 }
 
 function downloadSitemapPHP() {
-    if (indexedData.length === 0) { alert('No data to generate sitemap.'); return; }
+    if (indexedData.length === 0) {
+        if (typeof showNotifToast === 'function') showNotifToast('error', 'No data', 'Run an SEO audit first to generate a sitemap.');
+        return;
+    }
     const form = document.createElement('form');
     form.method = 'POST'; form.action = '?action=download_sitemap';
     const inp = document.createElement('input');

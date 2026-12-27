@@ -1,0 +1,23 @@
+{
+  "name": "dev-toolz-pro",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "DEV Toolz Pro — Free SEO & Developer Toolbox migrated from PHP to Node.js/Express",
+  "main": "server.js",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "node --check server.js && node --check api/helpers.js && node --check api/crawl.js && node --check api/network.js && node --check api/pageSpeed.js && node --check api/downloader.js",
+    "lint": "node --check server.js && node --check api/helpers.js && node --check api/crawl.js && node --check api/network.js && node --check api/pageSpeed.js && node --check api/downloader.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "archiver": "^8.0.0",
+    "cheerio": "^1.2.0",
+    "express": "^5.3.0",
+    "multer": "^2.5.0"
+  }
+}

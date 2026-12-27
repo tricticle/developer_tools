@@ -1,1 +1,18 @@
-/downloads
+# Runtime & generated artifacts
+node_modules/
+/downloads/
+downloads/
+*.log
+.DS_Store
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Dev-only design reference tools (never ship to production)
+.hallmark-dev/
+hallmark/
+.hallmark/
+.skills/
+skills/

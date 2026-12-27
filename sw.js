@@ -1,4 +1,4 @@
-const CACHE = 'devtoolz-v1';
+const CACHE = 'devtoolz-v2';
 const STATIC = [
   '/',
   '/assets/css/app.css',
@@ -37,7 +37,12 @@ const STATIC = [
   '/assets/js/pagespeed.js',
   '/assets/js/readability.js',
   '/assets/js/wordcount.js',
-  '/assets/js/downloader.js'
+  '/assets/js/downloader.js',
+  '/assets/js/cidr.js',
+  '/assets/js/chmod.js',
+  '/assets/js/htmlentities.js',
+  '/assets/js/cssunits.js',
+  '/assets/js/password.js'
 ];
 
 self.addEventListener('install', e => {

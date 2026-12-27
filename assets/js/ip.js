@@ -260,7 +260,7 @@ function requestDeviceLocation() {
             try {
                 const rgUrl = `https://nominatim.openstreetmap.org/reverse?lat=${deviceGeo.latitude}&lon=${deviceGeo.longitude}&format=json&addressdetails=1`;
                 const rgRes = await fetch(rgUrl, {
-                    headers: { 'Accept-Language': 'en', 'User-Agent': 'SEOAuditorPro/2.0' },
+                    headers: { 'Accept-Language': 'en' },
                     cache: 'no-store'
                 });
                 const rg = await rgRes.json();
